@@ -1,0 +1,287 @@
+# VIRA's AI router settings. Copied from BQUBE-AI/llm-router-mcp (commit ad1f5e6, 2026-12-14) and used inside VIRA
+# directly (no MCP server): every VIRA answer that goes through llm.call_gemini_chat is routed by these rules.
+# VIRA additions are marked 'VIRA:'. Turn routing off with LLM_ROUTER=off in .env (VIRA then calls Claude, VIRA_CLAUDE_MODEL,
+# directly). Admins see readiness, usage and a routing preview in Configuration > AI models.
+#
+# Which model answers each prompt, across Anthropic, OpenAI, Google Gemini and Amazon Bedrock.
+#
+# Every prompt is rated at one of four levels:  simple -> moderate -> complex -> expert
+# (and a category: chat, factual, writing, coding, analysis, maths, planning or other).
+#
+# For each prompt the router ranks every usable model:
+#   1. models listed for the prompt's level, then the levels above it, then below it
+#   2. within a level: models whose good_at lists the prompt's category first,
+#      then the cheapest (prefer = "cost") or the earliest in this file (prefer = "order")
+# A model is skipped when its provider has no credentials or SDK, or the prompt is too
+# long for its context window. If a call fails (outage, rate limit, no access), the next
+# model in the ranking answers instead.
+#
+# Model IDs and prices were checked against each provider's own docs on 2026-12-14.
+# Prices are USD per million tokens and only feed ranking and cost estimates; a model
+# without prices ranks after priced ones. Recheck before relying on them:
+#   https://platform.claude.com/docs/en/about-claude/pricing
+#   https://developers.openai.com/api/docs/pricing
+#   https://aistudio.google.com/docs/pricing
+#   https://aws.amazon.com/bedrock/pricing/
+
+[router]
+# heuristic: rules only, free and instant
+# llm:       a small model (classifier_models) rates every prompt
+# hybrid:    rules first; the classifier rates only prompts the rules are unsure about
+strategy = "hybrid"
+# cost: cheapest suitable model first   order: first suitable model in this file
+prefer = "cost"
+# Try the next model when one fails, up to max_attempts models per prompt.
+failover = true
+max_attempts = 3
+# hybrid only: ask the classifier when the rules' confidence (0-1) is below this.
+hybrid_min_confidence = 0.6
+# The classifier sees at most this many characters of a long prompt (its start and end,
+# with the full length stated). The answering model always gets the whole prompt.
+classifier_max_chars = 12000
+# Cheap models that rate prompts, tried in order until one is usable.
+classifier_models = ["claude-haiku", "gpt-luna", "gemini-flash-lite", "nova-micro"]
+
+# Credentials come from the environment or .env:
+#   anthropic: ANTHROPIC_API_KEY (or `ant auth login`)
+#   openai:    OPENAI_API_KEY
+#   gemini:    GEMINI_API_KEY (or GOOGLE_API_KEY)
+#   bedrock:   the normal AWS chain (AWS_PROFILE, ~/.aws/credentials, SSO, `aws login`...)
+# Set enabled = false to stop using a provider even when credentials are present.
+
+[providers.anthropic]
+enabled = true
+
+[providers.openai]
+enabled = false                # VIRA: Claude only (2026-12-17)
+# base_url = "https://..."   # optional: a compatible endpoint such as Azure OpenAI
+
+[providers.gemini]
+enabled = false                # VIRA: Claude only (2026-12-17)
+# api_version = "v1beta"     # optional: google-genai 3.x defaults to v1
+
+[providers.bedrock]
+enabled = false                # VIRA: Claude only (2026-12-17)
+region = "eu-west-1"
+# profile = "my-aws-profile" # optional: a named profile from ~/.aws/config
+
+# ---------------------------------------------------------------- Anthropic (Claude API)
+
+[[models]]
+name = "claude-haiku"
+provider = "anthropic"
+model = "claude-haiku-5-5"
+levels = ["simple"]
+effort = "low"
+max_tokens = 16000
+context_window = 1000000
+server_fallback = false        # Claude Haiku 5.5 has no server-side fallback
+prices = { input = 0.10, output = 0.50, long_above = 100000, long_input = 0.50, long_output = 2.50 }
+description = "Quick facts, greetings, translation, rewording, classification, short extraction."
+
+[[models]]
+name = "claude-sonnet"
+provider = "anthropic"
+model = "claude-sonnet-5-5"
+levels = ["moderate"]
+effort = "medium"
+max_tokens = 32000
+context_window = 1000000
+server_fallback = true
+prices = { input = 2.00, output = 10.00 }
+description = "Everyday coding, explanations, summaries, drafting and editing."
+
+[[models]]
+name = "claude-opus"
+provider = "anthropic"
+model = "claude-opus-5-5"
+levels = ["complex"]
+effort = "high"
+max_tokens = 64000
+context_window = 1000000
+server_fallback = true
+prices = { input = 4.00, output = 20.00 }
+description = "Multi-step reasoning, hard debugging, design with trade-offs, maths, long analysis."
+
+[[models]]
+name = "claude-opus-xhigh"
+provider = "anthropic"
+model = "claude-opus-5-5"
+levels = ["expert"]
+effort = "xhigh"
+max_tokens = 64000
+context_window = 1000000
+server_fallback = true
+prices = { input = 4.00, output = 20.00 }
+description = "Proofs, architecture at scale, subtle concurrency or security problems."
+
+[[models]]
+name = "claude-fable"
+provider = "anthropic"
+model = "claude-fable-5-2"
+levels = ["expert"]
+effort = "high"
+max_tokens = 64000
+context_window = 1000000
+server_fallback = true
+prices = { input = 8.00, output = 40.00 }
+enabled = false                # about twice the price of Opus; turn on for the hardest work
+description = "The hardest long-horizon problems, where quality matters far more than cost."
+
+# ---------------------------------------------------------------- OpenAI (Responses API)
+# effort -> reasoning.effort. Luna and Terra also accept "none"; Sol and Astra start at "low".
+# Prompts over 272K tokens are billed at the long rates.
+
+[[models]]
+name = "gpt-luna"
+provider = "openai"
+model = "gpt-6-luna"
+levels = ["simple"]
+effort = "low"
+max_tokens = 16000
+context_window = 1050000
+prices = { input = 0.10, output = 0.50, long_above = 272000, long_input = 0.20, long_output = 0.75 }
+description = "OpenAI's cheapest, high-volume model."
+
+[[models]]
+name = "gpt-terra"
+provider = "openai"
+model = "gpt-6.1-terra"
+levels = ["moderate"]
+effort = "medium"
+max_tokens = 32000
+context_window = 1050000
+prices = { input = 1.00, output = 5.00, long_above = 272000, long_input = 2.00, long_output = 7.50 }
+description = "OpenAI's fast, efficient model."
+
+[[models]]
+name = "gpt-sol"
+provider = "openai"
+model = "gpt-6.2-sol"
+levels = ["complex"]
+effort = "high"
+max_tokens = 64000
+context_window = 1050000
+prices = { input = 2.00, output = 10.00, long_above = 272000, long_input = 4.00, long_output = 15.00 }
+description = "OpenAI's go-to model."
+
+[[models]]
+name = "gpt-astra"
+provider = "openai"
+model = "gpt-6.3-astra"
+levels = ["expert"]
+effort = "xhigh"
+max_tokens = 64000
+context_window = 1050000
+prices = { input = 8.00, output = 40.00, long_above = 272000, long_input = 16.00, long_output = 60.00 }
+description = "OpenAI's flagship, for complex work."
+
+# ---------------------------------------------------------------- Google Gemini (Gemini API)
+# effort -> thinking_config.thinking_level. Left unset here (model default) because the
+# accepted values differ by model; Gemini 4 Neon lists low, medium, high and xhigh.
+# Output prices include thinking tokens.
+
+[[models]]
+name = "gemini-flash-lite"
+provider = "gemini"
+model = "gemini-3.5-flash-lite"
+levels = ["simple"]
+max_tokens = 16000
+context_window = 1048576
+prices = { input = 0.30, output = 2.50 }
+description = "Gemini's cheapest model."
+
+[[models]]
+name = "gemini-flash"
+provider = "gemini"
+model = "gemini-3.8-flash"
+levels = ["moderate"]
+max_tokens = 32000
+context_window = 1048576       # not confirmed on the model page
+prices = { input = 1.50, output = 7.50 }  # list price from 2027-01-01 (half that until 2026-12-31)
+description = "Gemini's fast everyday model."
+
+[[models]]
+name = "gemini-neon"
+provider = "gemini"
+model = "gemini-4-neon"
+levels = ["complex"]
+max_tokens = 64000
+context_window = 1048576
+prices = { input = 3.00, output = 15.00 }
+description = "Gemini 4 Neon."
+
+[[models]]
+name = "gemini-carbon"
+provider = "gemini"
+model = "gemini-4-carbon"
+levels = ["expert"]
+max_tokens = 64000
+context_window = 1000000
+prices = { input = 4.00, output = 20.00 }
+description = "Gemini 4 Carbon, the most capable Gemini model."
+
+# VIRA: the model VIRA used before routing. No price, so it ranks last at its level and acts as a safety net:
+# when every routed model fails, this one answers.
+[[models]]
+name = "gemini-3.6-flash"
+provider = "gemini"
+model = "gemini-3.6-flash"
+levels = ["moderate"]
+max_tokens = 32000
+context_window = 1048576
+description = "VIRA's previous default model; kept as a failover."
+
+# ---------------------------------------------------------------- Amazon Bedrock (Converse API)
+# From eu-west-1 these models are reached through EU inference profiles (eu. prefix).
+# Prices aren't listed because they couldn't be confirmed, so Bedrock models rank after
+# priced models at the same level and act mainly as failover: for example, the same
+# Claude models through AWS when the Claude API is unavailable. Add them to see costs.
+# Meta Llama 4 and Mistral Large 3 aren't offered from eu-west-1 (December 2026); to use
+# them, point the provider at a US region and add e.g. us.meta.llama4-maverick-17b-instruct-v1:0.
+# Model-specific request fields go in extra (sent as additionalModelRequestFields).
+
+[[models]]
+name = "nova-micro"
+provider = "bedrock"
+model = "eu.amazon.nova-micro-v1:0"
+levels = ["simple"]
+max_tokens = 10000
+context_window = 128000
+description = "Amazon Nova Micro: text only, lowest latency."
+
+[[models]]
+name = "nova-2-lite"
+provider = "bedrock"
+model = "eu.amazon.nova-2-lite-v1:0"
+levels = ["moderate"]
+max_tokens = 32000
+context_window = 1000000
+description = "Amazon Nova 2 Lite."
+
+[[models]]
+name = "bedrock-claude-haiku"
+provider = "bedrock"
+model = "eu.anthropic.claude-haiku-5-5"
+levels = ["simple"]
+max_tokens = 16000
+context_window = 1000000
+description = "Claude Haiku 5.5 through AWS."
+
+[[models]]
+name = "bedrock-claude-sonnet"
+provider = "bedrock"
+model = "eu.anthropic.claude-sonnet-5-5"
+levels = ["moderate"]
+max_tokens = 32000
+context_window = 1000000
+description = "Claude Sonnet 5.5 through AWS."
+
+[[models]]
+name = "bedrock-claude-opus"
+provider = "bedrock"
+model = "eu.anthropic.claude-opus-5-5"
+levels = ["complex", "expert"]
+max_tokens = 64000
+context_window = 1000000
+description = "Claude Opus 5.5 through AWS."

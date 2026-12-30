@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cash flow projection checks · VIRA</title>
+<script src="/static/js/vira-ui.js"></script>
+<link rel="icon" href="/static/pwa/favicon-32.png?v=2" sizes="32x32">
+<style>
+  :root { --bg:#f5f6fb; --surface:#ffffff; --surface2:#f1f1f8; --ink:#14122a; --muted:#625f7d; --faint:#9a98b3; --line:#e8e7f3;
+          --accent:#5b5bd6; --ok:#0f9d58; --okbg:#ecfdf5;
+          --hi:#b42318; --hibg:#fef3f2; --md:#b54708; --mdbg:#fffaeb; --lo:#175cd3; --lobg:#eff8ff;
+          --shadow:0 1px 2px rgba(20,18,42,.04), 0 12px 32px -16px rgba(20,18,42,.22); color-scheme: light; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg:#0b0a16; --surface:#15142a; --surface2:#1e1c36; --ink:#efeefb; --muted:#a6a3c8; --faint:#6f6c92; --line:#2a2846;
+    --accent:#8a8ffb; --ok:#34d399; --okbg:#0d2a20; --hi:#fda29b; --hibg:#3a1513; --md:#fec84b; --mdbg:#33250a; --lo:#84caff; --lobg:#0b2540;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 14px 34px -16px rgba(0,0,0,.75); color-scheme: dark; } }
+  :root[data-theme="dark"] { --bg:#0b0a16; --surface:#15142a; --surface2:#1e1c36; --ink:#efeefb; --muted:#a6a3c8; --faint:#6f6c92; --line:#2a2846;
+    --accent:#8a8ffb; --ok:#34d399; --okbg:#0d2a20; --hi:#fda29b; --hibg:#3a1513; --md:#fec84b; --mdbg:#33250a; --lo:#84caff; --lobg:#0b2540;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 14px 34px -16px rgba(0,0,0,.75); color-scheme: dark; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  @font-face { font-family: "Inter"; src: url("/static/vendor/fonts/InterVariable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.55 "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+         font-feature-settings: "cv11", "ss01"; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { letter-spacing: -.015em; } h1 { font-weight: 750; } h2 { font-weight: 700; }
+  .tbl, .stats, .kv, .num, .ctbl, .bars .c { font-variant-numeric: tabular-nums; }
+  input, select, textarea, button { font-family: inherit; }
+  .i { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .i.sm { width: 14px; height: 14px; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 20px 20px 60px; }
+  .hero { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+  .hero .ic { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, #3e3ea8, var(--accent)); }
+  .hero .t { flex: 1; min-width: 220px; } .hero h1 { margin: 0; font-size: 22px; } .hero p { margin: 2px 0 0; color: var(--muted); }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 16px; overflow-x: auto; }
+  .tabs button { border: 0; background: none; font: inherit; font-weight: 600; color: var(--muted); padding: 10px 14px; cursor: pointer; border-bottom: 2px solid transparent;
+                 display: inline-flex; gap: 7px; align-items: center; white-space: nowrap; }
+  .tabs button.on { color: var(--accent); border-bottom-color: var(--accent); }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 18px 20px; margin-bottom: 16px; }
+  .card h2 { margin: 0 0 4px; font-size: 17px; display: flex; gap: 8px; align-items: center; }
+  .card h3 { margin: 0 0 8px; font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .sub { margin: 0 0 14px; color: var(--muted); font-size: 13.5px; }
+  .btn { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 11px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+         cursor: pointer; font: inherit; font-weight: 600; text-decoration: none; white-space: nowrap; }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; } .btn.primary:hover { filter: brightness(1.07); color: #fff; }
+  .btn.sm { padding: 5px 10px; font-size: 13px; border-radius: 9px; } .btn.icon { padding: 6px; }
+  .btn.danger:hover { border-color: var(--hi); color: var(--hi); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  input[type=text], input[type=date], input[type=time], input[type=number], select, textarea {
+    padding: 8px 11px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface2); color: var(--ink); font: inherit; font-size: 13.5px; min-width: 0; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 60px; width: 100%; }
+  label.f, div.f { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+  label.f > input, label.f > select, label.f > textarea { width: 100%; }
+  .grid { display: grid; gap: 12px 14px; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); align-items: end; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .grow { flex: 1; }
+  .small { font-size: 12.5px; color: var(--muted); }
+  .chk { display: inline-flex; gap: 7px; align-items: center; font-size: 13.5px; cursor: pointer; }
+  .chk input { width: 17px; height: 17px; accent-color: var(--accent); }
+  .err { margin-top: 10px; padding: 10px 13px; border-radius: 11px; background: var(--hibg); color: var(--hi); font-size: 13.5px; }
+  .warnbox { margin-top: 10px; padding: 10px 13px; border-radius: 11px; background: var(--mdbg); color: var(--md); font-size: 13.5px; }
+  .okbox { margin-top: 10px; padding: 10px 13px; border-radius: 11px; background: var(--okbg); color: var(--ok); font-size: 13.5px; }
+  .err ul, .warnbox ul { margin: 6px 0 0; padding-left: 18px; } .err b, .warnbox b { font-weight: 700; }
+  .sev { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 99px; letter-spacing: .02em; white-space: nowrap; }
+  .sev::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .sev.High { background: var(--hibg); color: var(--hi); } .sev.Medium { background: var(--mdbg); color: var(--md); } .sev.Low { background: var(--lobg); color: var(--lo); }
+  .tag { display: inline-flex; gap: 4px; align-items: center; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px;
+         background: color-mix(in srgb, var(--accent) 13%, transparent); color: var(--accent); white-space: nowrap; }
+  .tag.grey { background: var(--surface2); color: var(--muted); }
+  /* report */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 14px 0 4px; }
+  .stat { border-radius: 14px; padding: 12px 14px; background: var(--surface2); }
+  .stat b { display: block; font-size: 26px; line-height: 1.1; } .stat span { font-size: 12.5px; color: var(--muted); }
+  .stat.High { background: var(--hibg); color: var(--hi); } .stat.Medium { background: var(--mdbg); color: var(--md); } .stat.Low { background: var(--lobg); color: var(--lo); }
+  .stat.High span, .stat.Medium span, .stat.Low span { color: inherit; opacity: .85; }
+  .two { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; } @media (max-width: 860px) { .two { grid-template-columns: 1fr; } }
+  .bars .b { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding: 7px 8px; border-radius: 10px; cursor: pointer; }
+  .bars .b { transition: opacity .15s, background .15s; } .bars .b:hover { background: var(--surface2); }
+  .bars .b:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .bars:has(.b.on) .b:not(.on) { opacity: .45; } .bars:has(.b.on) .b:not(.on):is(:hover, :focus-visible) { opacity: 1; }
+  .bars .b.on { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .bars .b.on .n, .bars .b.on .c { color: var(--accent); } .bars .b.on .c { font-weight: 600; }
+  .bars .b.on .bar { background: color-mix(in srgb, var(--accent) 18%, var(--surface)); }
+  .bars .b .n > .i { vertical-align: -2px; margin-right: 6px; stroke-width: 3; }
+  .active { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; padding: 9px 12px; border-radius: 12px; font-size: 13px;
+            background: color-mix(in srgb, var(--accent) 9%, var(--surface)); }
+  .active .fchip { display: inline-flex; gap: 6px; align-items: center; max-width: 100%; border: 1px solid var(--accent); background: var(--surface); color: var(--accent);
+                   border-radius: 99px; padding: 4px 9px 4px 12px; font: inherit; font-weight: 600; cursor: pointer; text-align: left; }
+  .active .fchip:hover { background: var(--accent); color: var(--surface); } .active .fchip small { font-weight: 500; opacity: .8; }
+  .active .all { margin-left: auto; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; } .active .all:hover { text-decoration: underline; }
+  .filters select.set { border-color: var(--accent); color: var(--accent); font-weight: 600; box-shadow: inset 0 0 0 1px var(--accent); }
+  .bars .b .n { font-size: 13.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bars .b .c { font-size: 12.5px; color: var(--muted); text-align: right; }
+  .bars .b .bar { grid-column: 1 / -1; height: 6px; border-radius: 9px; background: var(--surface2); overflow: hidden; }
+  .bars .b .bar i { display: block; height: 100%; border-radius: 9px; background: var(--accent); }
+  .bars .b .bar i.High { background: var(--hi); } .bars .b .bar i.Medium { background: var(--md); } .bars .b .bar i.Low { background: var(--lo); }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 11px; overflow: hidden; }
+  .seg button { border: 0; background: var(--surface); font: inherit; font-size: 13px; font-weight: 600; padding: 7px 12px; color: var(--muted); cursor: pointer; }
+  .seg button.on { background: var(--accent); color: #fff; } .seg button:disabled { opacity: .45; cursor: not-allowed; }
+  .group { border: 1px solid var(--line); border-left: 4px solid var(--faint); border-radius: 14px; background: var(--surface); margin-bottom: 12px; overflow: hidden; }
+  .group.High { border-left-color: var(--hi); } .group.Medium { border-left-color: var(--md); } .group.Low { border-left-color: var(--lo); }
+  .group > header { display: flex; gap: 10px; align-items: center; padding: 12px 14px; cursor: pointer; flex-wrap: wrap; }
+  .group > header .t { font-weight: 700; flex: 1; min-width: 200px; }
+  .group > header .who { font-size: 13px; color: var(--muted); }
+  .group .why { padding: 0 14px 10px; font-size: 13px; color: var(--muted); }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .tbl th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); padding: 7px 10px; border-bottom: 1px solid var(--line);
+            background: var(--surface2); white-space: nowrap; }
+  .tbl td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .tbl tr:last-child td { border-bottom: 0; }
+  .tbl tr.click { cursor: pointer; } .tbl tr.click:hover td { background: var(--surface2); }
+  .tbl tr.click .rchev { transition: transform .15s; color: var(--faint); vertical-align: -2px; margin-right: 4px; }
+  .tbl tr.click.open td { background: var(--surface2); border-bottom: 0; } .tbl tr.click.open .rchev { transform: rotate(90deg); color: var(--accent); }
+  .tbl tr.detail > td { background: var(--surface2); padding: 0 10px 12px 10px; }
+  .drawer { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .drawer .kv { margin-bottom: 10px; }
+  .drawer .none { font-size: 13px; color: var(--muted); display: flex; gap: 6px; align-items: center; margin: 4px 0 8px; }
+  .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; } .tbl th.num { text-align: right; }
+  .scroll { overflow-x: auto; }
+  .entry { border: 1px solid var(--line); border-left: 5px solid var(--faint); border-radius: 16px; background: var(--surface); margin-bottom: 20px;
+           box-shadow: var(--shadow); overflow: hidden; }
+  .entry.High { border-left-color: var(--hi); } .entry.Medium { border-left-color: var(--md); } .entry.Low { border-left-color: var(--lo); }
+  .entry .top { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 12px 18px; background: var(--surface2); border-bottom: 1px solid var(--line); }
+  .entry .id { font-weight: 800; font-size: 15.5px; } .entry .id small { font-weight: 600; color: var(--muted); font-size: 12px; margin-right: 4px; }
+  .entry .who { color: var(--muted); font-size: 13px; display: inline-flex; gap: 5px; align-items: center; }
+  .entry .body { padding: 14px 18px 16px; }
+  .kv { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px 16px; font-size: 13px; margin-bottom: 12px; }
+  .kv div span { display: block; font-size: 10.5px; color: var(--faint); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 1px; }
+  .kv div b { font-weight: 600; word-break: break-word; }
+  .desc { font-size: 13px; color: var(--muted); background: var(--surface2); border-radius: 10px; padding: 9px 12px; margin-bottom: 14px; white-space: pre-wrap; word-break: break-word; max-height: 140px; overflow: auto; }
+  .whyh { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 8px; }
+  .flag { padding: 12px 14px; border-radius: 12px; margin-bottom: 8px; font-size: 13.5px; background: color-mix(in srgb, var(--faint) 8%, transparent); }
+  .flag .fh { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } .flag .fh .sev { margin-left: auto; }
+  .flag .fp { margin-top: 3px; }
+  .flag .fe { margin-top: 8px; font-size: 12.5px; color: var(--muted); display: flex; gap: 6px 8px; flex-wrap: wrap; align-items: baseline; }
+  .flag .fe > b { font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--faint); }
+  .flag .fe code { font: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 7px; padding: 1px 7px; color: var(--ink); }
+  .flag .ff { margin-top: 6px; font-size: 12.5px; color: var(--ok); font-weight: 600; display: flex; gap: 6px; align-items: center; }
+  .flag.High { background: color-mix(in srgb, var(--hibg) 70%, transparent); } .flag.Medium { background: color-mix(in srgb, var(--mdbg) 75%, transparent); }
+  .flag.Low { background: color-mix(in srgb, var(--lobg) 75%, transparent); }
+  .flag .rname { font-weight: 700; }
+  .passed { font-size: 12.5px; color: var(--muted); margin-top: 6px; } .passed summary { cursor: pointer; font-weight: 600; }
+  .passed ul { margin: 6px 0 0; padding-left: 4px; list-style: none; } .passed li { margin: 3px 0; display: flex; gap: 6px; align-items: center; }
+  .passed li svg { color: var(--ok); }
+  .empty { text-align: center; padding: 36px 10px; color: var(--muted); }
+
+  /* VIRA: shown while a check runs */
+  .doc { display: flex; gap: 26px; align-items: center; padding: 18px 22px; }
+  .doc svg.scene { width: 270px; height: 190px; flex: none; overflow: visible; }
+  .doc .glass { animation: sweep 6s ease-in-out infinite; }
+  @keyframes sweep { 0%,6% { transform: translate(0,0) } 16%,24% { transform: translate(0,30px) } 34%,42% { transform: translate(0,60px) }
+                     52%,60% { transform: translate(0,90px) } 70%,86% { transform: translate(0,120px) } 100% { transform: translate(0,0) } }
+  .doc .mk { opacity: 0; animation: mark 6s infinite; }
+  .doc .mk1 { animation-delay: 0s } .doc .mk2 { animation-name: mark2 } .doc .mk3 { animation-name: mark3 } .doc .mk4 { animation-name: mark4 } .doc .mk5 { animation-name: mark5 }
+  @keyframes mark  { 0%,5% { opacity: 0 } 8%,92% { opacity: 1 } 100% { opacity: 0 } }
+  @keyframes mark2 { 0%,18% { opacity: 0 } 21%,92% { opacity: 1 } 100% { opacity: 0 } }
+  @keyframes mark3 { 0%,36% { opacity: 0 } 39%,92% { opacity: 1 } 100% { opacity: 0 } }
+  @keyframes mark4 { 0%,54% { opacity: 0 } 57%,92% { opacity: 1 } 100% { opacity: 0 } }
+  @keyframes mark5 { 0%,72% { opacity: 0 } 75%,92% { opacity: 1 } 100% { opacity: 0 } }
+  .doc .head { animation: bob 3s ease-in-out infinite; transform-origin: 80px 170px; }
+  @keyframes bob { 0%,100% { transform: rotate(-2deg) } 50% { transform: rotate(3deg) translateY(-2px) } }
+  .doc .shine { animation: shine 2.4s ease-in-out infinite; }
+  @keyframes shine { 0%,100% { opacity: .15 } 50% { opacity: .7 } }
+  .doc h3 { margin: 0 0 4px; font-size: 17px; text-transform: none; letter-spacing: -.01em; color: var(--ink); } .doc .sub { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; font-size: 13.5px; }
+  .steps li { display: flex; gap: 10px; align-items: center; color: var(--faint); transition: color .3s; }
+  .steps li .dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; flex: none; background: var(--surface); }
+  .steps li.now { color: var(--ink); font-weight: 600; } .steps li.now .dot { border-color: var(--accent); border-top-color: transparent; animation: s .8s linear infinite; }
+  .steps li.done { color: var(--muted); } .steps li.done .dot { border-color: var(--ok); background: var(--ok); color: #fff; }
+  .steps li.done .dot::after { content: "✓"; font-size: 11px; font-weight: 800; }
+  @media (max-width: 640px) { .doc { flex-direction: column; align-items: flex-start; } }
+  @media (prefers-reduced-motion: reduce) { .doc .glass, .doc .head, .doc .shine, .doc .mk { animation: none; } .doc .mk { opacity: 1; } }
+  .fpick { position: relative; margin-top: 6px; }
+  .fbox { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 46px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface2); cursor: text; }
+  .fbox:focus-within { border-color: var(--accent); background: var(--surface); }
+  .fchips { display: contents; }
+  .fchip2 { display: inline-flex; align-items: center; gap: 4px; padding: 4px 6px 4px 11px; border-radius: 999px; font-size: 13px; font-weight: 600;
+            background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
+  .fchip2 button { border: 0; background: none; color: inherit; padding: 2px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; opacity: .7; }
+  .fchip2 button:hover { opacity: 1; background: color-mix(in srgb, var(--accent) 18%, transparent); } .fchip2 .i { width: 13px; height: 13px; }
+  .fbox .fin { flex: 1; min-width: 160px; border: 0 !important; background: transparent !important; padding: 6px 4px !important; box-shadow: none; }
+  .fmenu { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 6px); max-height: 260px; overflow: auto; background: var(--surface);
+           border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 6px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 2px; }
+  .fopt { display: flex; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 8px; font-size: 13.5px; cursor: pointer; }
+  .fopt .i { width: 14px; height: 14px; color: var(--faint); } .fopt.hi, .fopt:hover { background: var(--surface2); } .fopt.hi .i, .fopt:hover .i { color: var(--accent); }
+  .fnone { padding: 10px; color: var(--muted); font-size: 13px; }
+
+  /* rule book tour */
+  .tournudge { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 14px; padding: 11px 14px; border-radius: 12px; font-size: 13.5px;
+               background: color-mix(in srgb, var(--accent) 9%, transparent); color: var(--ink); }
+  .tournudge > .i { color: var(--accent); } .tournudge span { flex: 1; min-width: 220px; }
+  .tourspot { position: fixed; z-index: 90; border-radius: 14px; pointer-events: none; transition: all .3s cubic-bezier(.3,.8,.3,1);
+              box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 55%, transparent), 0 0 0 9999px rgba(15,14,35,.5); }
+  .tourbub { position: fixed; z-index: 91; width: min(360px, calc(100vw - 24px)); background: var(--surface); color: var(--ink); border-radius: 16px;
+             padding: 16px 18px 14px; box-shadow: 0 18px 50px -12px rgba(15,14,35,.45); transition: top .3s, left .3s; }
+  .tourbub .k { font-size: 11.5px; font-weight: 700; color: var(--accent); letter-spacing: .04em; }
+  .tourbub h3 { margin: 3px 0 6px; font-size: 16px; text-transform: none; letter-spacing: -.01em; color: var(--ink); }
+  .tourbub p { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.5; } .tourbub p b { color: var(--ink); }
+  .tourbub .tb { display: flex; gap: 8px; align-items: center; margin-top: 14px; }
+  .tourbub .dots { display: flex; gap: 4px; flex: 1; } .tourbub .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
+  .tourbub .dots i.on { background: var(--accent); width: 16px; border-radius: 3px; }
+  dialog.types { border: 0; border-radius: 18px; padding: 20px 22px; width: min(760px, calc(100vw - 32px)); max-height: 86vh; background: var(--surface); color: var(--ink);
+                 box-shadow: 0 24px 70px -20px rgba(15,14,35,.5); }
+  dialog.types::backdrop { background: rgba(15,14,35,.45); }
+  dialog.types .th { display: flex; align-items: center; justify-content: space-between; } dialog.types h2 { margin: 0; }
+  .tcard { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-top: 10px; }
+  .tcard b.tn { font-size: 14.5px; } .tcard .tw { color: var(--muted); font-size: 13px; margin: 3px 0 8px; }
+  .tcard .tex { font-size: 13px; background: var(--surface2); border-radius: 10px; padding: 8px 11px; } .tcard .tex::before { content: "Example: "; font-weight: 700; color: var(--ink); }
+  .tcard .tuse { font-size: 12.5px; color: var(--muted); margin-top: 7px; }
+  @media (prefers-reduced-motion: reduce) { .tourspot, .tourbub { transition: none; } }
+  .rask { margin-top: 12px; padding: 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface2); font-size: 14px; }
+  .rask h4 { margin: 0 0 2px; font-size: 15px; } .rask .q { margin-top: 14px; font-weight: 600; } .rask .row { margin-top: 14px; }
+  .rask .opts { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .rask .opts button { border: 1px solid var(--line); background: var(--surface); color: inherit; font: inherit; font-size: 13.5px; border-radius: 99px; padding: 6px 13px; cursor: pointer; }
+  .rask .opts button.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); font-weight: 600; }
+  .rask input[type=text] { width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--line); }
+  #rTypesHelp { color: var(--accent); }
+  .rask .ex { display: grid; grid-template-columns: 110px 1fr; gap: 10px; margin-top: 10px; } .rask .ex b { font-weight: 600; }
+  .rask .was { margin-top: 8px; color: var(--muted); font-size: 13px; }
+  .okbox.hint { background: var(--surface2); color: var(--muted); border-color: var(--line); }
+  .spin { width: 18px; height: 18px; border: 2.5px solid color-mix(in srgb, var(--accent) 25%, transparent); border-top-color: var(--accent); border-radius: 50%; animation: s .8s linear infinite; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  .note { font-size: 12.5px; color: var(--muted); display: flex; gap: 6px; align-items: flex-start; margin-top: 8px; }
+  /* rule book */
+  .rule { border: 1px solid var(--line); border-radius: 16px; padding: 14px 18px; margin-bottom: 12px; background: var(--surface); box-shadow: var(--shadow); }
+  .rule.base { padding: 18px 20px 8px; }
+  .rule .sevl { display: inline-flex; gap: 6px; align-items: center; font-size: 11px; color: var(--faint); text-transform: uppercase; letter-spacing: .05em; font-weight: 600; }
+  .rule .sevl .sev { text-transform: none; letter-spacing: .02em; font-size: 11.5px; }
+  .rule.rc { padding: 16px 20px 0; } .rule.rc .h { gap: 12px; }
+  .rule.rc.off { opacity: 1; } .rule.rc.off .n, .rule.rc.off .sentence, .rule.rc.off .rdesc { opacity: .5; }
+  .rule .acts { display: inline-flex; gap: 6px; }
+  .tog { display: inline-flex; gap: 8px; align-items: center; cursor: pointer; } .tog .st { font-size: 12px; font-weight: 700; color: var(--muted); width: 22px; }
+  .rule:not(.off) .tog .st { color: var(--accent); }
+  .sentence { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 14px; line-height: 1.9; }
+  .fchip { background: color-mix(in srgb, var(--accent) 11%, transparent); color: var(--accent); font-weight: 700; padding: 1px 10px; border-radius: 8px; font-size: 13px; }
+  .vchip { background: var(--surface2); border: 1px solid var(--line); padding: 0 9px; border-radius: 8px; font-weight: 600; font-size: 12.5px; }
+  .sentence .only { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); }
+  .aiq { display: flex; gap: 8px; align-items: flex-start; color: var(--muted); font-size: 13.5px; line-height: 1.55; } .aiq svg { color: var(--accent); margin-top: 3px; }
+  .rdesc { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .rmeta { display: flex; gap: 6px 20px; flex-wrap: wrap; margin: 14px -20px 0; padding: 10px 20px; border-top: 1px solid var(--line); background: var(--surface2);
+           font-size: 12px; color: var(--muted); border-radius: 0 0 16px 16px; }
+  .rmeta span { display: inline-flex; gap: 6px; align-items: center; } .rmeta svg { color: var(--faint); }
+  .rule.base { padding: 16px 20px; } .rule.base .h .acts { margin-left: auto; } #baseToggle svg { transition: .15s; }
+  .rule.base.open #baseToggle svg { transform: rotate(180deg); }
+  .bsum { display: flex; gap: 8px 12px; flex-wrap: wrap; align-items: center; margin-top: 8px; font-size: 13px; color: var(--muted); }
+  .bchips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; } .bchips .vchip { cursor: help; font-weight: 500; }
+  .rule.base .bdet { display: none; } .rule.base.open .bdet { display: block; margin-top: 14px; } .rule.base.open .bchips { display: none; }
+  .ctbl tr.off .cn, .ctbl tr.off .cd, .ctbl tr.off .cf { opacity: .5; } .vchip.off { opacity: .55; text-decoration: line-through; }
+  .bedit .ctbl td { vertical-align: middle; } .bedit .ctbl .con { width: 54px; } .bedit .ctbl select { height: 36px; padding: 0 8px; width: 116px; } .bedit .switch { display: inline-block; }
+  .bedit .grid { margin-top: 16px; grid-template-columns: 1.35fr 1.15fr 210px; } @media (max-width: 860px) { .bedit .grid { grid-template-columns: 1fr; } } .bedit .full { margin-top: 12px; }
+  .breq { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); padding: 16px 20px; margin-bottom: 12px; }
+  .breq .bh { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; } .breq .bh b { font-weight: 700; } .breq .bh .when { font-size: 12.5px; color: var(--muted); margin-left: auto; }
+  .breq .why { font-size: 13.5px; color: var(--muted); margin-top: 6px; overflow-wrap: anywhere; }
+  .bdiff { margin-top: 12px; font-size: 13.5px; display: grid; gap: 7px; } .bdiff div { display: grid; grid-template-columns: 230px 1fr; gap: 12px; } .bdiff span { overflow-wrap: anywhere; }
+  .bdiff s { color: var(--faint); } .bdiff b { font-weight: 600; } .breq .row { margin-top: 14px; }
+  @media (max-width: 760px) { .bdiff div { grid-template-columns: 1fr; gap: 2px; } }
+  #tabs .cnt { background: var(--accent); color: #fff; border-radius: 99px; font-size: 11px; font-weight: 700; padding: 1px 7px; }
+  .setgrid { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 20px; align-items: start; }
+  .setnav { display: flex; flex-direction: column; gap: 4px; position: sticky; top: 12px; }
+  .setnav button { display: flex; gap: 10px; align-items: flex-start; text-align: left; border: 1px solid transparent; background: none; font: inherit; color: var(--muted);
+                   padding: 10px 12px; border-radius: 12px; cursor: pointer; }
+  .setnav button svg { margin-top: 3px; } .setnav button b { display: block; color: var(--ink); font-weight: 600; font-size: 13.5px; } .setnav button small { font-size: 12px; }
+  .setnav button:hover { background: var(--surface); } .setnav button.on { background: var(--surface); border-color: var(--line); box-shadow: var(--shadow); }
+  .setnav button.on svg, .setnav button.on b { color: var(--accent); }
+  @media (max-width: 820px) { .setgrid { grid-template-columns: 1fr; } .setnav { flex-direction: row; position: static; overflow-x: auto; } .setnav small { display: none; } }
+  label.f, div.f { font-size: 12px; } label.f > input, label.f > select { height: 42px; }
+  .basealert { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 50; width: min(680px, calc(100% - 28px)); display: flex; gap: 12px;
+                align-items: flex-start; padding: 14px 16px; border-radius: 16px; background: var(--surface); color: var(--ink); font-size: 13.5px;
+                border: 1px solid color-mix(in srgb, var(--hi) 35%, transparent); border-left: 5px solid var(--hi);
+                box-shadow: 0 18px 44px -14px rgba(180,35,24,.45), 0 2px 6px rgba(20,18,42,.08); }
+  .basealert.in { animation: drop .38s cubic-bezier(.2,.9,.3,1.2), nudge .5s .45s ease-in-out 2; }
+  .basealert.out { animation: lift .25s ease-in forwards; }
+  .basealert .bai { width: 34px; height: 34px; flex: none; border-radius: 10px; display: grid; place-items: center; background: var(--hibg); color: var(--hi);
+                    animation: pulse 1.6s ease-in-out infinite; }
+  .basealert .bat { flex: 1; min-width: 0; } .basealert .bat > b { display: block; color: var(--hi); } .basealert .bat > span { color: var(--muted); font-size: 13px; }
+  .basealert ul { margin: 6px 0 0; padding-left: 18px; } .basealert li { margin: 2px 0; }
+  .basealert .bax { border: 0; background: none; color: var(--muted); cursor: pointer; padding: 4px; border-radius: 8px; } .basealert .bax:hover { background: var(--surface2); }
+  @keyframes drop { from { transform: translate(-50%, -140%); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+  @keyframes lift { to { transform: translate(-50%, -140%); opacity: 0; } }
+  @keyframes nudge { 0%, 100% { transform: translate(-50%, 0); } 25% { transform: translate(calc(-50% - 6px), 0); } 75% { transform: translate(calc(-50% + 6px), 0); } }
+  @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--hi) 35%, transparent); } 50% { box-shadow: 0 0 0 7px transparent; } }
+  .shake { animation: shake .45s ease-in-out; }
+  @keyframes shake { 0%, 100% { transform: none; } 20% { transform: translateX(-6px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+  @media (prefers-reduced-motion: reduce) { .basealert.in, .basealert .bai, .shake { animation: none; } }
+  .ctbl { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 13px; }
+  .ctbl th { text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--faint); font-weight: 700; padding: 0 10px 8px 0; border-bottom: 1px solid var(--line); }
+  .ctbl td { padding: 11px 10px 11px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .ctbl tr:last-child td { border-bottom: 0; }
+  .ctbl .cn { font-weight: 600; width: 210px; } .ctbl .cd { color: var(--muted); } .ctbl .cs { width: 110px; } .ctbl .cf { width: 150px; color: var(--muted); white-space: nowrap; }
+  .ctbl .none { color: var(--faint); }
+  @media (max-width: 760px) { .ctbl .cd { display: none; } .ctbl .cn { width: auto; } }
+  .rule.off { opacity: .6; }
+  .rule .h { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .rule .h .n { font-weight: 700; flex: 1; min-width: 200px; }
+  .rule .s { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .rule .m { font-size: 12px; color: var(--faint); margin-top: 4px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .sublist { margin: 8px 0 0; padding: 0; list-style: none; }
+  .sublist li { display: flex; gap: 10px; align-items: baseline; padding: 6px 0; border-top: 1px dashed var(--line); font-size: 13px; }
+  .sublist li .n { font-weight: 600; min-width: 210px; } .sublist li .d { color: var(--muted); flex: 1; }
+  .switch { position: relative; width: 38px; height: 22px; flex: none; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch span { position: absolute; inset: 0; background: var(--line); border-radius: 99px; cursor: pointer; transition: .15s; }
+  .switch span::after { content: ""; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: .15s; }
+  .switch input:checked + span { background: var(--accent); } .switch input:checked + span::after { left: 19px; }
+  .switch input:disabled + span { cursor: default; opacity: .6; }
+  .editor { border: 1.5px solid var(--accent); }
+  .cond { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+  .people { position: relative; }
+  .sugg { position: absolute; z-index: 5; left: 0; right: 0; top: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); margin-top: 4px; overflow: hidden; }
+  .sugg div { padding: 8px 12px; cursor: pointer; font-size: 13px; } .sugg div:hover { background: var(--surface2); } .sugg small { color: var(--muted); display: block; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .chip { display: inline-flex; gap: 6px; align-items: center; background: var(--surface2); border-radius: 99px; padding: 3px 6px 3px 11px; font-size: 12.5px; }
+  .chip button { border: 0; background: none; cursor: pointer; color: var(--muted); display: grid; place-items: center; padding: 2px; }
+  .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; z-index: 40; }
+  /* run panel */
+  .tabs { align-items: center; }
+  .tablink { margin-left: auto; display: inline-flex; gap: 6px; align-items: center; color: var(--muted); text-decoration: none; font-weight: 600; font-size: 13.5px;
+             padding: 7px 12px; border-radius: 10px; white-space: nowrap; }
+  .tablink:hover { color: var(--accent); background: var(--surface2); }
+  body.embedded .hero { display: none; } body.embedded .wrap { padding-top: 8px; }
+  .runcard { padding: 20px 22px 22px; }
+  .runhead { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; margin-bottom: 14px; }
+  .runhead .sub { margin: 2px 0 0; }
+  .aipill { display: inline-flex; gap: 6px; align-items: center; font-size: 12.5px; font-weight: 600; color: var(--accent); white-space: nowrap;
+            background: color-mix(in srgb, var(--accent) 10%, transparent); padding: 6px 12px; border-radius: 99px; }
+  .aipill.off { color: var(--muted); background: var(--surface2); }
+  .pills { display: inline-flex; gap: 4px; padding: 4px; background: var(--surface2); border-radius: 13px; margin-bottom: 16px; }
+  .pills button { display: inline-flex; gap: 7px; align-items: center; border: 0; background: transparent; font: inherit; font-size: 13.5px; font-weight: 600;
+                  color: var(--muted); padding: 7px 14px; border-radius: 10px; cursor: pointer; transition: .15s; }
+  .pills button.on { background: var(--surface); color: var(--accent); box-shadow: 0 1px 2px rgba(20,18,42,.08), 0 2px 8px -2px rgba(20,18,42,.12); }
+  .pills button:disabled { opacity: .45; cursor: not-allowed; }
+  .runbar { display: grid; grid-template-columns: minmax(220px, 1.3fr) minmax(160px, 1fr) minmax(160px, 1fr) auto; gap: 12px; align-items: end; }
+  .runbar.dates { grid-template-columns: repeat(2, minmax(160px, 220px)); margin-top: 12px; }
+  .fld { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .fld .lbl { font-size: 12px; font-weight: 600; color: var(--muted); } .fld .lbl i { font-style: normal; font-weight: 500; color: var(--faint); }
+  .fld input, .fld select { height: 42px; width: 100%; }
+  .go { height: 42px; padding: 0 20px; }
+  .drop { height: 42px; display: flex; gap: 8px; align-items: center; padding: 0 8px 0 12px; border: 1.5px dashed color-mix(in srgb, var(--faint) 70%, transparent); border-radius: 10px; background: var(--surface2);
+          color: var(--muted); font-size: 13px; cursor: pointer; min-width: 0; transition: .15s; }
+  .drop span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; } .drop u { color: var(--accent); text-decoration: none; font-weight: 600; }
+  .drop:hover, .drop.over { border-color: var(--accent); color: var(--ink); }
+  .drop.has { border-style: solid; border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 7%, transparent); color: var(--ink); font-weight: 600; }
+  .dropx { border: 0; background: none; color: var(--muted); cursor: pointer; display: grid; place-items: center; padding: 4px; border-radius: 7px; }
+  .dropx:hover { background: var(--surface2); color: var(--ink); }
+  .notice { display: flex; gap: 14px; align-items: center; padding: 14px 16px; border-radius: 16px; margin-bottom: 14px; background: var(--mdbg);
+            border: 1px solid color-mix(in srgb, var(--md) 22%, transparent); color: var(--ink); font-size: 13.5px; }
+  .notice .nic { width: 36px; height: 36px; flex: none; border-radius: 11px; display: grid; place-items: center; background: color-mix(in srgb, var(--md) 16%, transparent); color: var(--md); }
+  .notice .ntx { flex: 1; min-width: 0; } .notice .ntx b { display: block; margin-bottom: 1px; } .notice .ntx span { color: var(--muted); }
+  @media (max-width: 860px) { .runbar { grid-template-columns: 1fr 1fr; } .go { grid-column: 1 / -1; } .notice { flex-wrap: wrap; } }
+  @media (max-width: 520px) { .runbar, .runbar.dates { grid-template-columns: 1fr; } }
+  .printhead { display: none; }
+  @media print {
+    body { background: #fff; font-size: 12px; } .tabs, .hero, .noprint, .filters, .runcard { display: none !important; }
+    .card, .group, .entry { box-shadow: none; break-inside: avoid; } .printhead { display: block; margin-bottom: 10px; }
+    .wrap { max-width: none; padding: 0; }
+  }
+  .pwrow { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin-top: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface2, var(--bg)); }
+  .pwrow input { flex: 1; min-width: 160px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface, #fff); color: inherit; font: inherit; }
+  .pwrow .pwmsg { flex-basis: 100%; font-size: 12.5px; color: var(--muted); }
+  .pwrow .pwmsg.bad { color: #e5484d; font-weight: 600; }
+</style>
+</head>
+<body>
+__ICONS__
+<div class="wrap">
+  <section class="hero" id="hero">
+    <span class="ic"><svg class="i"><use href="#i-filter"/></svg></span>
+    <div class="t"><h1>Cash flow projection checks</h1><p>Find inconsistencies in the Finance PR projections. Flags are for review only: nothing is changed in the list.</p></div>
+  </section>
+  <nav class="tabs" id="tabs">
+    <button data-tab="report" class="on"><svg class="i sm"><use href="#i-circle-check"/></svg>Validation check</button>
+    <button data-tab="history"><svg class="i sm"><use href="#i-history"/></svg>Reports</button>
+    <button data-tab="rules"><svg class="i sm"><use href="#i-list"/></svg>Rule book<span class="cnt" id="baseCnt" hidden></span></button>
+    <button data-tab="settings"><svg class="i sm"><use href="#i-settings"/></svg>Settings</button>
+    <a class="tablink noprint" id="listLink" target="_blank" rel="noopener"><svg class="i sm"><use href="#i-external-link"/></svg>Open the list</a>
+  </nav>
+
+  <!-- ===================== check / report ===================== -->
+  <section data-pane="report">
+    <div class="notice noprint" id="accessNote" hidden></div>
+    <div class="card runcard">
+      <div class="runhead">
+        <div><h2>Run a validation check</h2><p class="sub">Every entry is validated against the rule book, then reviewed by AI.</p></div>
+        <span class="aipill" id="aiNote"><svg class="i sm"><use href="#i-sparkles"/></svg>AI review included</span>
+      </div>
+      <div class="pills" id="srcSeg"><button data-src="list" class="on"><svg class="i sm"><use href="#i-list"/></svg>From the list</button>
+        <button data-src="file"><svg class="i sm"><use href="#i-paperclip"/></svg>Upload an export</button></div>
+      <div class="runbar">
+        <div class="fld" data-for="list"><span class="lbl">Uploaded</span>
+          <select id="period"><option value="today">Today</option><option value="this_week">This week</option>
+            <option value="last_7_days" selected>Last 7 days</option><option value="last_30_days">Last 30 days</option><option value="custom">Choose dates…</option></select></div>
+        <div class="fld" data-for="file" hidden><span class="lbl">Export file</span>
+          <label class="drop" id="drop"><input type="file" id="file" accept=".csv,.xlsx,.xlsm" hidden>
+            <svg class="i sm"><use href="#i-paperclip"/></svg><span id="dropText">Drop the CSV or Excel here, or <u>browse</u></span>
+            <button type="button" class="dropx" id="dropX" hidden title="Remove"><svg class="i sm"><use href="#i-x"/></svg></button></label></div>
+        <div class="fld"><span class="lbl">Uploader</span><select id="uploader"><option value="">All uploaders</option></select></div>
+        <div class="fld"><span class="lbl">Company</span><select id="company"><option value="">All companies</option></select></div>
+        <button class="btn primary go" id="runBtn"><svg class="i sm"><use href="#i-circle-check"/></svg>Run validation</button>
+      </div>
+      <div class="runbar dates" data-for="custom" hidden>
+        <div class="fld"><span class="lbl">From</span><input type="date" id="start"></div>
+        <div class="fld"><span class="lbl">To</span><input type="date" id="end"></div>
+      </div>
+      <div class="pwrow" id="pwRow" hidden>
+        <svg class="i sm"><use href="#i-lock"/></svg><b>This file is password-protected.</b>
+        <input type="password" id="pwIn" placeholder="Password" aria-label="Password" autocomplete="off">
+        <button type="button" class="btn primary" id="pwGo">Unlock</button>
+        <span class="pwmsg" id="pwMsg">Only used to read the file. It isn't saved.</span>
+      </div>
+      <div id="runErr" class="err" hidden></div>
+    </div>
+    <div id="busy" class="card" hidden><div class="doc">
+      <svg class="scene" viewBox="0 0 270 190" aria-hidden="true">
+        <defs><radialGradient id="mirror" cx=".35" cy=".35" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#cfd6e2"/><stop offset="1" stop-color="#8a94a6"/></radialGradient>
+          <radialGradient id="lens" cx=".35" cy=".35" r=".9"><stop offset="0" stop-color="#ffffff" stop-opacity=".9"/><stop offset="1" stop-color="#bfe3ff" stop-opacity=".35"/></radialGradient></defs>
+        <!-- clipboard of entries -->
+        <rect x="150" y="14" width="112" height="170" rx="10" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/>
+        <rect x="183" y="6" width="46" height="16" rx="5" fill="#8a94a6"/>
+        <g font-family="inherit">
+          <g transform="translate(162,36)"><rect width="66" height="7" rx="3.5" fill="var(--line)"/><rect y="11" width="44" height="5" rx="2.5" fill="var(--line)" opacity=".7"/></g>
+          <g transform="translate(162,66)"><rect width="66" height="7" rx="3.5" fill="var(--line)"/><rect y="11" width="50" height="5" rx="2.5" fill="var(--line)" opacity=".7"/></g>
+          <g transform="translate(162,96)"><rect width="66" height="7" rx="3.5" fill="var(--line)"/><rect y="11" width="38" height="5" rx="2.5" fill="var(--line)" opacity=".7"/></g>
+          <g transform="translate(162,126)"><rect width="66" height="7" rx="3.5" fill="var(--line)"/><rect y="11" width="48" height="5" rx="2.5" fill="var(--line)" opacity=".7"/></g>
+          <g transform="translate(162,156)"><rect width="66" height="7" rx="3.5" fill="var(--line)"/><rect y="11" width="42" height="5" rx="2.5" fill="var(--line)" opacity=".7"/></g>
+          <!-- results: a tick, or a flag where something is off -->
+          <g class="mk mk1" transform="translate(244,44)"><circle r="8" fill="var(--ok)"/><path d="M-3.5 0l2.5 2.5 4.5-5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+          <g class="mk mk2" transform="translate(244,74)"><circle r="8" fill="var(--ok)"/><path d="M-3.5 0l2.5 2.5 4.5-5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+          <g class="mk mk3" transform="translate(244,104)"><circle r="8" fill="var(--hi)"/><path d="M-2.5 -4.5v9M-2.5 -4.5h6l-1.5 2.2 1.5 2.2h-6" stroke="#fff" stroke-width="1.6" fill="#fff" stroke-linejoin="round"/></g>
+          <g class="mk mk4" transform="translate(244,134)"><circle r="8" fill="var(--ok)"/><path d="M-3.5 0l2.5 2.5 4.5-5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+          <g class="mk mk5" transform="translate(244,164)"><circle r="8" fill="var(--md)"/><path d="M0 -4v4.5M0 3.6v.4" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></g>
+        </g>
+        <!-- VIRA -->
+        <g class="head">
+          <path d="M34 128 C 30 178, 118 178, 114 128" fill="none" stroke="#3b4252" stroke-width="4" stroke-linecap="round"/>
+          <path d="M74 171 v8" stroke="#3b4252" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="74" cy="183" r="7" fill="url(#mirror)" stroke="#3b4252" stroke-width="2.5"/>
+          <image href="/static/brand/vira-head.png" x="6" y="4" width="136" height="148" preserveAspectRatio="xMidYMid meet"/>
+          <path d="M18 74 Q 74 52 130 74" fill="none" stroke="#3b4252" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="98" cy="56" r="17" fill="url(#mirror)" stroke="#5b6476" stroke-width="2.5"/>
+          <circle cx="98" cy="56" r="4" fill="#3b4252"/>
+          <circle class="shine" cx="92" cy="50" r="4" fill="#fff"/>
+        </g>
+        <!-- magnifying glass, moving down the entries -->
+        <g class="glass"><g transform="translate(196,40)">
+          <line x1="14" y1="14" x2="34" y2="34" stroke="#5b4a2e" stroke-width="7" stroke-linecap="round"/>
+          <circle r="19" fill="url(#lens)" stroke="var(--accent)" stroke-width="5"/>
+          <path d="M-9 -7 a12 12 0 0 1 9 -6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".9"/>
+        </g></g>
+      </svg>
+      <div class="grow"><h3>VIRA is examining your entries</h3>
+        <p class="sub" id="busyText">This usually takes under a minute.</p>
+        <ul class="steps" id="busySteps"></ul></div>
+    </div></div>
+    <div id="report"></div>
+  </section>
+
+  <!-- ===================== reports ===================== -->
+  <section data-pane="history" hidden>
+    <div class="card"><h2>Reports</h2><p class="sub">Every check run on this page, from chat, or on a schedule.</p>
+      <div class="scroll"><table class="tbl" id="reportsTbl"></table></div></div>
+  </section>
+
+  <!-- ===================== rule book ===================== -->
+  <section data-pane="rules" hidden>
+    <div class="card">
+      <div class="row"><div class="grow"><h2>Rule book</h2><p class="sub" style="margin:0">Every check uses the base rule plus the rules switched on below. Each flag in a report names the rule behind it.</p></div>
+        <button class="btn" id="tourBtn"><svg class="i sm"><use href="#i-circle-help"/></svg>How it works</button>
+        <button class="btn primary" id="addRule" hidden><svg class="i sm"><use href="#i-plus"/></svg>Add a rule</button></div>
+      <div class="tournudge" id="tourNudge" hidden><svg class="i sm"><use href="#i-sparkles"/></svg>
+        <span><b>New to the rule book?</b> A one-minute tour shows how rules work, how to add one and how conflicts are caught.</span>
+        <button class="btn sm primary" id="tourGo">Take the tour</button><button class="btn sm" id="typesGo">Rule types explained</button>
+        <button class="btn sm icon" id="tourNo" title="Don't show this again" aria-label="Dismiss"><svg class="i sm"><use href="#i-x"/></svg></button></div>
+    </div>
+    <div class="card editor" id="editor" hidden></div>
+    <div id="baseReqs"></div>
+    <div id="baseRule"></div>
+    <div id="ruleList"></div>
+    <div class="card"><h2><svg class="i"><use href="#i-history"/></svg>Changes to the rule book</h2><div class="scroll"><table class="tbl" id="ruleHist"></table></div></div>
+  </section>
+
+  <div class="tourspot" id="tourSpot" hidden></div>
+  <div class="tourbub" id="tourBub" hidden role="dialog" aria-live="polite"></div>
+  <dialog class="types" id="typesDlg"><div class="th"><h2>Rule types explained</h2><button class="btn sm icon" id="typesX" aria-label="Close"><svg class="i sm"><use href="#i-x"/></svg></button></div>
+    <p class="sub">Every rule is one of these. Pick the one that says what you want to catch; VIRA writes it back to you as a sentence before you save.</p>
+    <div id="typesList"></div></dialog>
+
+  <!-- ===================== settings ===================== -->
+  <section data-pane="settings" hidden>
+    <div class="setgrid">
+      <nav class="setnav" id="setNav">
+        <button data-sec="schedules" class="on"><svg class="i sm"><use href="#i-clock"/></svg><span><b>Scheduled checks</b><small>Emailed to you and colleagues</small></span></button>
+        <button data-sec="grouping"><svg class="i sm"><use href="#i-layout-dashboard"/></svg><span><b>Report layout</b><small>How flags are grouped</small></span></button>
+      </nav>
+      <div>
+        <div data-sec-pane="schedules">
+    <div class="warnbox" id="schedAccess" hidden style="margin:0 0 14px"></div>
+    <div class="card" id="schedForm">
+      <h2 id="schedTitle">Schedule a check</h2>
+      <p class="sub" id="senderNote"></p>
+      <div class="grid">
+        <label class="f">How often<select id="sFreq"><option value="daily">Every day</option><option value="weekly" selected>Every week</option><option value="monthly">Every month</option></select></label>
+        <label class="f" id="sWdWrap">On<select id="sWd"><option value="0">Monday</option><option value="1">Tuesday</option><option value="2">Wednesday</option>
+          <option value="3">Thursday</option><option value="4">Friday</option><option value="5">Saturday</option><option value="6">Sunday</option></select></label>
+        <label class="f" id="sMdWrap" hidden>Day<select id="sMd"></select></label>
+        <label class="f">At (Lagos time)<input type="time" id="sTime" value="08:00"></label>
+        <label class="f">Covers<select id="sPeriod"><option value="since_last_run">Uploads since the last run</option><option value="today">Today's uploads</option>
+          <option value="this_week">This week</option><option value="last_7_days">The last 7 days</option><option value="last_30_days">The last 30 days</option></select></label>
+        <label class="f">Uploader (optional)<input type="text" id="sUploader" placeholder="Name or email"></label>
+        <label class="f">Company (optional)<input type="text" id="sCompany"></label>
+      </div>
+      <div style="margin-top:12px" class="people">
+        <label class="f">Copy colleagues (they need the cash flow projection checks permission)<input type="text" id="sPeople" placeholder="Type a name…" autocomplete="off"></label>
+        <div class="sugg" id="sSugg" hidden></div>
+        <div class="chips" id="sChips"></div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <label class="chk"><input type="checkbox" id="sOnly" checked> Only email when something is flagged</label>
+        <span class="grow"></span>
+        <button class="btn" id="sCancel" hidden>Cancel</button>
+        <button class="btn primary" id="sSave"><svg class="i sm"><use href="#i-check"/></svg>Save schedule</button>
+      </div>
+      <div id="sErr" class="err" hidden></div>
+    </div>
+    <div class="card"><h2>My scheduled checks</h2><div id="schedList"></div></div>
+        </div>
+        <div data-sec-pane="grouping" hidden>
+    <div class="card">
+      <h2>How flags are grouped</h2>
+      <p class="sub">Grouped flags appear as one card listing every entry. An entry that breaks several rules appears in each group, but is counted once.</p>
+      <div class="grid">
+        <label class="f">Group by<select id="gBy"></select></label>
+        <label class="f">Smallest group<input type="number" id="gMin" min="1" max="50"></label>
+      </div>
+      <p class="small" style="margin-top:8px">Below the smallest group, flags are shown entry by entry.</p>
+      <div class="row" style="margin-top:12px"><span class="grow"></span><button class="btn primary" id="gSave">Save</button></div>
+      <div id="gErr" class="err" hidden></div><div id="gWarn" class="warnbox" hidden></div>
+    </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast" hidden></div>
+<div class="basealert" id="baseAlert" hidden role="alert"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ic = (n, cls = "sm") => `<svg class="i ${cls}"><use href="#i-${n}"/></svg>`;
+let S = null, R = null, view = "grouped", filt = { sev: "", rule: "", who: "", q: "" }, src = "list", copies = [], editingSched = null, editingRule = null;
+
+async function api(path, method = "GET", body, raw) {
+  const opts = { method, credentials: "same-origin" };
+  if (raw) opts.body = raw; else if (body) { opts.headers = { "Content-Type": "application/json" }; opts.body = JSON.stringify(body); }
+  const r = await fetch(path, opts);
+  if (r.status === 401) { location.href = "/auth/login?next=" + encodeURIComponent(location.pathname + location.search); throw new Error("signed out"); }
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(data.error || "Something went wrong. Please try again."); e.data = data; e.status = r.status; throw e; }
+  return data;
+}
+function toast(t) { const el = $("toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 2600); }
+function show(el, html) { el.innerHTML = html; el.hidden = !html; }
+
+// ---------------------------------------------------------------- tabs
+function section(name) {
+  document.querySelectorAll("#setNav button").forEach(b => b.classList.toggle("on", b.dataset.sec === name));
+  document.querySelectorAll("[data-sec-pane]").forEach(p => p.hidden = p.dataset.secPane !== name);
+}
+$("setNav").onclick = e => { const b = e.target.closest("button"); if (b) section(b.dataset.sec); };
+function tab(name) {
+  if (name === "schedules") { name = "settings"; section("schedules"); }        // old links (#schedules) and the chat's "manage" link
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
+  document.querySelectorAll("[data-pane]").forEach(p => p.hidden = p.dataset.pane !== name);
+  if (name === "rules") { loadRuleHistory(); $("tourNudge").hidden = !!localStorage.getItem("prcheck_tour_seen"); }
+}
+$("tabs").onclick = e => { const b = e.target.closest("button"); if (b) { tab(b.dataset.tab); history.replaceState(null, "", "#" + b.dataset.tab); } };
+
+// ---------------------------------------------------------------- running
+$("srcSeg").onclick = e => { const b = e.target.closest("button"); if (!b || b.disabled) return; src = b.dataset.src;
+  $("srcSeg").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); syncRun(); loadChoices(); };
+$("period").onchange = () => { syncRun(); loadChoices(); };
+$("start").onchange = $("end").onchange = () => loadChoices();
+function syncRun() {
+  document.querySelectorAll('[data-for="list"]').forEach(x => x.hidden = src !== "list");
+  document.querySelectorAll('[data-for="file"]').forEach(x => x.hidden = src !== "file");
+  document.querySelectorAll('[data-for="custom"]').forEach(x => x.hidden = src !== "list" || $("period").value !== "custom");
+  if (src !== "file") $("pwRow").hidden = true;
+  $("runErr").hidden = true;
+}
+let filePassword = null;                        // a password-protected export: sent with each request, never kept
+function askPassword(d) {
+  $("pwRow").hidden = false;
+  $("pwMsg").textContent = d.message || "Only used to read the file. It isn't saved.";
+  $("pwMsg").classList.toggle("bad", !!d.wrong);
+  $("pwIn").value = ""; $("pwIn").focus();
+}
+$("pwGo").onclick = () => { filePassword = $("pwIn").value; if (filePassword) loadChoices(); };
+$("pwIn").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("pwGo").click(); } });
+function setFile(f) {
+  filePassword = null; $("pwRow").hidden = true;
+  const dt = new DataTransfer(); if (f) dt.items.add(f); $("file").files = dt.files;
+  $("drop").classList.toggle("has", !!f); $("dropX").hidden = !f; $("runErr").hidden = true;
+  $("dropText").innerHTML = f ? esc(f.name) : "Drop the CSV or Excel here, or <u>browse</u>";
+  loadChoices();
+}
+// the filters' names come from the rows themselves (the dates chosen, or the file): no AI, and the server keeps the
+// list rows for a few minutes, so the check right after doesn't read them again
+let choiceSeq = 0;
+function fillChoices(list, sel, all, loading) {
+  const keep = sel.value;
+  sel.innerHTML = `<option value="">${loading ? "Loading names…" : all}</option>` +
+    (list || []).map(x => `<option value="${esc(x.value)}">${esc(x.name)}${x.email && x.email !== x.name ? " · " + esc(x.email) : ""} (${x.count})</option>`).join("");
+  sel.value = (list || []).some(x => x.value === keep) ? keep : "";
+  sel.disabled = !!loading;
+}
+async function loadChoices() {
+  const seq = ++choiceSeq, u = $("uploader"), c = $("company");
+  let req = null;
+  if (src === "file") {
+    const f = $("file").files[0];
+    if (f) { const fd = new FormData(); fd.append("file", f); if (filePassword) fd.append("password", filePassword);
+             req = () => api("/api/web/pr-check/choices", "POST", null, fd); }
+  } else if (S && S.list_access === "ok") {
+    const p = $("period").value;
+    if (p !== "custom" || ($("start").value && $("end").value))
+      req = () => api(`/api/web/pr-check/choices?period=${p}&start=${$("start").value}&end=${$("end").value}`);
+  }
+  if (!req) { fillChoices([], u, "All uploaders"); fillChoices([], c, "All companies"); return; }
+  fillChoices([], u, "", true); fillChoices([], c, "", true);
+  try {
+    const d = await req(); if (seq !== choiceSeq) return;
+    if (d.password_required) { filePassword = null; askPassword(d); fillChoices([], u, "All uploaders"); fillChoices([], c, "All companies"); return; }
+    if (src === "file") $("pwRow").hidden = true;
+    fillChoices(d.uploaders, u, `All uploaders (${d.uploaders.length})`); fillChoices(d.companies, c, `All companies (${d.companies.length})`);
+  } catch (e) { if (seq !== choiceSeq) return; fillChoices([], u, "All uploaders"); fillChoices([], c, "All companies"); }
+}
+$("file").onchange = () => setFile($("file").files[0]);
+$("dropX").onclick = e => { e.preventDefault(); e.stopPropagation(); setFile(null); };
+["dragenter", "dragover"].forEach(t => $("drop").addEventListener(t, e => { e.preventDefault(); $("drop").classList.add("over"); }));
+["dragleave", "drop"].forEach(t => $("drop").addEventListener(t, e => { e.preventDefault(); $("drop").classList.remove("over"); }));
+$("drop").addEventListener("drop", e => { const f = e.dataTransfer.files[0]; if (f) setFile(f); });
+["uploader", "company", "start", "end"].forEach(id => $(id).addEventListener("change", () => $("runErr").hidden = true));
+if (window.top !== window) document.body.classList.add("embedded");      // inside VIRA's pop-up, which already shows the title
+// The steps shown while a check runs. The server answers once at the end, so these follow its order
+// (read, rules, AI, report) on a rough clock and the last one waits until the report arrives.
+let stepTimer = null;
+function busySteps(fromFile) {
+  const steps = [fromFile ? "Reading your file" : "Reading the entries from the list", "Checking each entry against the rule book",
+                 "AI review for anything unusual", "Writing up the report"], at = [0, 2500, 6000, 24000];
+  const show = n => { $("busySteps").innerHTML = steps.map((t, i) => `<li class="${i < n ? "done" : i === n ? "now" : ""}"><span class="dot"></span>${esc(t)}</li>`).join(""); };
+  clearTimeout(stepTimer); show(0);
+  const t0 = Date.now(), tick = () => { const n = at.filter(x => Date.now() - t0 >= x).length - 1; show(n); if (n < steps.length - 1) stepTimer = setTimeout(tick, 400); };
+  stepTimer = setTimeout(tick, 400);
+}
+$("runBtn").onclick = async () => {
+  $("runErr").hidden = true; $("runBtn").disabled = true; $("busy").hidden = false; $("report").innerHTML = "";
+  $("busyText").textContent = "This usually takes under a minute."; busySteps(src === "file");
+  try {
+    let rep;
+    if (src === "file") {
+      const f = $("file").files[0]; if (!f) throw new Error("Choose the export file first.");
+      const fd = new FormData(); fd.append("file", f); fd.append("uploader", $("uploader").value); fd.append("company", $("company").value);
+      if (filePassword) fd.append("password", filePassword);
+      rep = await api("/api/web/pr-check/upload", "POST", null, fd);
+      if (rep.password_required) { askPassword(rep); throw new Error("Enter the file's password first."); }
+    } else {
+      rep = await api("/api/web/pr-check/run", "POST", { period: $("period").value, start: $("start").value, end: $("end").value,
+                                                        uploader: $("uploader").value, company: $("company").value });
+    }
+    openReport(rep); refreshState();
+  } catch (e) { showRunError(e); }
+  finally { $("runBtn").disabled = false; $("busy").hidden = true; clearTimeout(stepTimer); }
+};
+
+// Pick several fields: chosen ones as chips (× removes), a search box that lists the rest.
+function fieldPicker(box, start) {
+  const picked = start.filter(k => S.fields.some(f => f.key === k)); box.picked = picked;
+  const label = k => (S.fields.find(f => f.key === k) || {}).label || k;
+  box.innerHTML = `<div class="fbox"><span class="fchips"></span><input type="text" class="fin" placeholder="Search fields to add…" aria-label="Add a field" autocomplete="off"></div>
+    <div class="fmenu" hidden role="listbox"></div>`;
+  const chips = box.querySelector(".fchips"), input = box.querySelector(".fin"), menu = box.querySelector(".fmenu");
+  let hi = 0;
+  const changed = () => box.dispatchEvent(new Event("change", { bubbles: true }));
+  const drawChips = () => {
+    chips.innerHTML = picked.map(k => `<span class="fchip2">${esc(label(k))}<button type="button" data-k="${esc(k)}" title="Remove" aria-label="Remove ${esc(label(k))}">${ic("x")}</button></span>`).join("");
+    input.placeholder = picked.length ? "Add another field…" : "Search fields to add…";
+  };
+  const matches = () => { const q = input.value.trim().toLowerCase();
+    return S.fields.filter(f => !picked.includes(f.key) && (!q || f.label.toLowerCase().includes(q) || f.key.toLowerCase().includes(q))); };
+  const drawMenu = () => { const m = matches(); hi = Math.min(hi, Math.max(0, m.length - 1));
+    menu.innerHTML = m.length ? m.map((f, i) => `<div class="fopt ${i === hi ? "hi" : ""}" role="option" data-k="${esc(f.key)}">${ic("plus")}${esc(f.label)}</div>`).join("")
+                              : `<div class="fnone">${S.fields.length && picked.length === S.fields.length ? "Every field is already picked." : "No field matches."}</div>`;
+    menu.hidden = false; };
+  const add = k => { if (!k || picked.includes(k)) return; picked.push(k); input.value = ""; drawChips(); drawMenu(); changed(); input.focus(); };
+  chips.onclick = e => { const b = e.target.closest("button[data-k]"); if (!b) return; picked.splice(picked.indexOf(b.dataset.k), 1); drawChips(); if (!menu.hidden) drawMenu(); changed(); };
+  box.querySelector(".fbox").onclick = e => { if (!e.target.closest("button")) input.focus(); };
+  input.onfocus = () => { hi = 0; drawMenu(); };
+  input.oninput = e => { e.stopPropagation(); hi = 0; drawMenu(); };
+  input.onkeydown = e => { const m = matches();
+    if (e.key === "ArrowDown") { e.preventDefault(); hi = Math.min(hi + 1, m.length - 1); drawMenu(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); hi = Math.max(hi - 1, 0); drawMenu(); }
+    else if (e.key === "Enter") { e.preventDefault(); if (m[hi]) add(m[hi].key); }
+    else if (e.key === "Escape") { menu.hidden = true; }
+    else if (e.key === "Backspace" && !input.value && picked.length) { picked.pop(); drawChips(); drawMenu(); changed(); } };
+  menu.onmousedown = e => { e.preventDefault(); const o = e.target.closest(".fopt"); if (o) add(o.dataset.k); };
+  input.onblur = () => setTimeout(() => { menu.hidden = true; input.value = ""; }, 120);
+  drawChips();
+}
+function linkify(text) {        // the connect link in an access message, as a button
+  return esc(text).replace(/(https?:\/\/\S+)/, u => `<a class="btn sm primary" href="${u}" target="_top" style="margin-left:6px">Connect SharePoint</a>`);
+}
+function showRunError(e) {
+  $("runErr").innerHTML = e.data && e.data.list_access ? linkify(e.message) : esc(e.message); $("runErr").hidden = false;
+  if (e.data && e.data.list_access) { S.list_access = e.data.list_access; renderAccess(); }
+}
+function renderAccess() {
+  const st = S.list_access, blocked = st === "not_connected" || st === "no_access";
+  const text = st === "no_access" ? esc(S.no_access_text)
+    : st === "not_connected" ? `VIRA couldn't confirm your access to the PR projections list on its own. Connect SharePoint so it can read the list as you.
+        <a class="btn sm primary" href="${esc(S.connect_url)}" target="_top" style="margin-left:6px">Connect SharePoint</a>` : "";
+  const plain = st === "no_access" ? esc(S.no_access_text) : "VIRA couldn't confirm your access on its own, so it needs to read the list as you. You can still upload an export.";
+  show($("accessNote"), text ? `<span class="nic">${ic(st === "no_access" ? "lock" : "key-round")}</span>
+    <span class="ntx"><b>${st === "no_access" ? "You don't have access to the PR projections list" : "Connect SharePoint to check the list"}</b><span>${plain}</span></span>
+    ${st === "not_connected" ? `<a class="btn primary" href="${esc(S.connect_url)}" target="_top">Connect SharePoint</a>` : ""}` : "");
+  show($("schedAccess"), text ? `<b>Scheduled checks read the list as you.</b> ${text}` : "");
+  $("sSave").disabled = blocked;
+  const listBtn = $("srcSeg").querySelector('[data-src="list"]');
+  listBtn.disabled = blocked; listBtn.title = blocked ? "You don't have access to the list" : "";
+  if (blocked && src === "list") $("srcSeg").querySelector('[data-src="file"]').click();
+}
+
+// ---------------------------------------------------------------- the report
+function openReport(rep) {
+  R = rep; filt = { sev: "", rule: "", who: "", q: "" }; view = "grouped";
+  history.replaceState(null, "", "/pr-check?report=" + rep.id); tab("report"); renderReport();
+}
+const SEVS = ["High", "Medium", "Low"];
+function renderReport() {
+  if (!R) return;
+  const maxRule = Math.max(1, ...R.by_rule.map(r => r.rows)), maxWho = Math.max(1, ...R.by_uploader.map(u => u.rows));
+  const ruleBars = R.by_rule.map(r => { const k = r.rule + ":" + r.check;
+    return `<div class="b ${filt.rule === k ? "on" : ""}" role="button" tabindex="0" aria-pressed="${filt.rule === k}" data-rule="${esc(k)}"><span class="n">${filt.rule === k ? ic("check") : ""}${esc(r.title)}${r.check === "ai" ? ' <span class="tag">AI</span>' : ""}</span>
+      <span class="c">${r.rows} entr${r.rows === 1 ? "y" : "ies"}</span><span class="bar"><i class="${r.severity}" style="width:${(r.rows / maxRule * 100).toFixed(1)}%"></i></span></div>`; }).join("");
+  const whoBars = R.by_uploader.slice(0, 8).map(u => `<div class="b ${filt.who === u.name ? "on" : ""}" role="button" tabindex="0" aria-pressed="${filt.who === u.name}" data-who="${esc(u.name)}"><span class="n">${filt.who === u.name ? ic("check") : ""}${esc(u.name)}</span>
+      <span class="c">${u.rows} entr${u.rows === 1 ? "y" : "ies"} · ${u.flags} flag${u.flags === 1 ? "" : "s"}</span><span class="bar"><i style="width:${(u.rows / maxWho * 100).toFixed(1)}%"></i></span></div>`).join("");
+  const notes = [R.truncated ? `Only the newest ${R.rows_checked.toLocaleString()} entries were read: narrow the dates to check the rest.` : "",
+                 R.ai_status === "done" ? `The AI review read ${R.rows_checked > R.ai_max_rows ? "the newest " + R.ai_max_rows + " entries" : R.rows_checked === 1 ? "the entry" : "all " + R.rows_checked + " entries"}; its flags are marked AI and quote what they rely on.` :
+                 R.ai_status === "partial" ? "Part of the AI review couldn't run (Claude didn't answer for some entries), so some entries were checked by the rules only." :
+                 R.ai_status === "unavailable" ? "The AI review couldn't run this time (Claude couldn't be reached), so only the rules were applied. Run the check again later for the AI review." : ""].filter(Boolean);
+  $("report").innerHTML = `
+  <div class="printhead"><h2 style="margin:0">Cash flow projection check #${R.id}</h2><div class="small">${esc(R.period)} · run by ${esc(R.created_by)} on ${esc(R.created_at)}</div></div>
+  <div class="card">
+    <div class="row"><div class="grow"><h2>${R.rows_flagged.toLocaleString()} of ${R.rows_checked.toLocaleString()} entries flagged</h2>
+      <div class="small">Report #${R.id} · ${esc(R.period)} · run by ${esc(R.created_by)} on ${esc(R.created_at)} · grouped by ${esc(R.grouping_name.toLowerCase())}</div></div>
+      <div class="row noprint"><a class="btn sm" href="/api/web/pr-check/reports/${R.id}/excel">${ic("download")}Excel</a>
+        <button class="btn sm" onclick="window.print()">${ic("file-text")}PDF / print</button></div></div>
+    <div class="stats"><div class="stat"><b>${R.rows_checked.toLocaleString()}</b><span>entries checked</span></div>
+      <div class="stat"><b>${R.rows_flagged.toLocaleString()}</b><span>entries flagged</span></div>
+      ${SEVS.map(s => `<div class="stat ${s}"><b>${R.by_severity[s] || 0}</b><span>${s} flags</span></div>`).join("")}</div>
+    ${notes.map(n => `<div class="note">${ic("sparkles")}<span>${esc(n)}</span></div>`).join("")}
+  </div>
+  ${R.flags ? `<div class="two">
+    <div class="card"><h3>Rule → entries</h3><div class="bars" id="ruleBars">${ruleBars}</div><p class="small" style="margin:8px 0 0">${filt.rule ? "Click it again to show every rule." : "Click a rule to see only its entries."}</p></div>
+    <div class="card"><h3>Top uploaders</h3><div class="bars" id="whoBars">${whoBars}</div><p class="small" style="margin:8px 0 0">${filt.who ? "Click the name again to show everyone." : "Click a name to see only their entries."}</p></div></div>
+  <div class="card">
+    <div class="filters noprint">
+      <div class="seg" id="viewSeg"><button data-v="grouped" class="${view === "grouped" ? "on" : ""}">Grouped</button><button data-v="entries" class="${view === "entries" ? "on" : ""}">By entry</button></div>
+      <select id="fSev" class="${filt.sev ? "set" : ""}"><option value="">All severities</option>${SEVS.map(s => `<option ${filt.sev === s ? "selected" : ""}>${s}</option>`).join("")}</select>
+      <select id="fRule" class="${filt.rule ? "set" : ""}"><option value="">All rules</option>${R.by_rule.map(r => `<option value="${esc(r.rule + ":" + r.check)}" ${filt.rule === r.rule + ":" + r.check ? "selected" : ""}>${esc(r.title)}</option>`).join("")}</select>
+      <select id="fWho" class="${filt.who ? "set" : ""}"><option value="">All uploaders</option>${R.by_uploader.map(u => `<option ${filt.who === u.name ? "selected" : ""}>${esc(u.name)}</option>`).join("")}</select>
+      <input type="text" id="fQ" class="grow" placeholder="Search ID, vendor, PO, company…" value="${esc(filt.q)}">
+    </div>
+    <div class="active noprint" id="active" role="status" hidden></div>
+    <div id="items"></div></div>`
+  : `<div class="card"><div class="empty">${ic("circle-check", "")}<h2 style="justify-content:center">Nothing stands out</h2><p>No entry broke a rule.</p></div></div>`}`;
+  if (!R.flags) return;
+  $("ruleBars").onclick = e => { const b = e.target.closest("[data-rule]"); if (b) { filt.rule = filt.rule === b.dataset.rule ? "" : b.dataset.rule; renderReport(); } };
+  $("whoBars").onclick = e => { const b = e.target.closest("[data-who]"); if (b) { filt.who = filt.who === b.dataset.who ? "" : b.dataset.who; renderReport(); } };
+  $("viewSeg").onclick = e => { const b = e.target.closest("button"); if (b) { view = b.dataset.v; renderReport(); } };
+  $("fSev").onchange = e => { filt.sev = e.target.value; renderReport(); };
+  $("fRule").onchange = e => { filt.rule = e.target.value; renderReport(); };
+  $("fWho").onchange = e => { filt.who = e.target.value; renderReport(); };
+  $("fQ").oninput = e => { filt.q = e.target.value; renderItems(); };
+  ["ruleBars", "whoBars"].forEach(id => $(id).onkeydown = e => {          // Enter or Space, like a button; the focus stays on the line
+    const b = e.target.closest("[role=button]"); if (!b || (e.key !== "Enter" && e.key !== " ")) return;
+    e.preventDefault(); const i = [...$(id).children].indexOf(b); b.click(); $(id).children[i].focus(); });
+  $("active").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.x) filt[b.dataset.x] = ""; else filt = { sev: "", rule: "", who: "", q: "" };
+    renderReport(); };
+  renderItems();
+}
+function flagOk(f) { return (!filt.sev || f.severity === filt.sev) && (!filt.rule || f.rule + ":" + f.check === filt.rule); }
+function rowOk(id) {
+  const r = R.rows[id]; if (!r) return false;
+  if (filt.who && (r.Uploaded_By || "(unknown)") !== filt.who) return false;
+  if (filt.q) { const q = filt.q.toLowerCase();
+    if (![r.ID, r.VendorName, r.PONumber, r.Service_Company, r.Uploaded_By, r.Descriptions].some(v => String(v || "").toLowerCase().includes(q))) return false; }
+  return r.flags.some(flagOk);
+}
+// what the list is filtered by, each with its own ×, and how much is left
+function renderActive() {
+  const rule = filt.rule && R.by_rule.find(r => r.rule + ":" + r.check === filt.rule);
+  const on = [["rule", "Rule", rule && rule.title], ["who", "Uploader", filt.who], ["sev", "Severity", filt.sev], ["q", "Search", filt.q.trim()]].filter(([, , v]) => v);
+  const n = on.length ? Object.keys(R.rows).filter(rowOk).length : 0;
+  $("active").hidden = !on.length;
+  $("active").innerHTML = on.length ? `<span>Showing <b>${n.toLocaleString()}</b> of ${R.rows_flagged.toLocaleString()} flagged entries</span>
+    ${on.map(([k, l, v]) => `<button type="button" class="fchip" data-x="${k}" title="Remove this filter"><span><small>${l}:</small> ${esc(v)}</span>${ic("x")}</button>`).join("")}
+    <button type="button" class="all">Clear all</button>` : "";
+}
+function renderItems() {
+  const box = $("items");
+  renderActive();
+  if (view === "entries") {
+    const ids = Object.keys(R.rows).filter(rowOk);
+    box.innerHTML = ids.length ? ids.slice(0, 300).map(entryCard).join("") + (ids.length > 300 ? `<p class="small">Showing 300 of ${ids.length}. Narrow the filters, or use Excel for all.</p>` : "")
+                               : `<div class="empty">No entries match the filters.</div>`;
+    return;
+  }
+  const groups = R.groups.map(g => ({ ...g, items: g.items.filter(f => flagOk(f) && rowOk(f.row)) })).filter(g => g.items.length);
+  box.innerHTML = groups.length ? groups.map(groupCard).join("") : `<div class="empty">No flags match the filters.</div>`;
+  box.querySelectorAll(".group > header").forEach(h => h.onclick = () => { const b = h.nextElementSibling; b.hidden = !b.hidden; h.querySelector(".chev").style.transform = b.hidden ? "" : "rotate(90deg)"; });
+  box.querySelectorAll("tr[data-row]").forEach(tr => tr.onclick = () => {
+    const next = tr.nextElementSibling;
+    if (next && next.classList.contains("detail")) { next.remove(); tr.classList.remove("open"); return; }
+    tr.classList.add("open");
+    tr.insertAdjacentHTML("afterend", `<tr class="detail"><td colspan="${tr.children.length}">${entryDrawer(tr.dataset.row, tr.dataset.flag, tr.dataset.wide === "1")}</td></tr>`);
+  });
+}
+function groupCard(g) {
+  const ids = [...new Set(g.items.map(f => f.row))];
+  const who = g.uploader ? `${esc(g.uploader)}${g.uploader_email ? " · " + esc(g.uploader_email) : ""}` : g.company ? esc(g.company) : "";
+  const one = ids.length < 2;
+  const sameProblem = new Set(g.items.map(f => f.problem)).size === 1;
+  return `<div class="group ${g.severity}"><header><svg class="i sm chev" style="transition:.15s;${one ? "transform:rotate(90deg)" : ""}"><use href="#i-chevron-right"/></svg>
+      ${sevChip(g.severity, true)}<span class="t">${esc(g.title)}${g.check === "ai" ? ' <span class="tag">AI</span>' : ""}</span>
+      ${who ? `<span class="who">${ic("user")} ${who}</span>` : ""}<span class="tag grey">${ids.length} entr${ids.length === 1 ? "y" : "ies"}</span></header>
+    <div ${one ? "" : "hidden"}>${sameProblem ? `<div class="why">${esc(g.items[0].problem)} <span style="color:var(--ok)">${esc(g.items[0].fix)}</span></div>` : ""}
+    <div class="scroll"><table class="tbl"><tr><th>Power App ID</th>${g.uploader ? "" : "<th>Uploaded by</th>"}<th>Vendor</th><th class="num">Amount</th><th>Due</th>${sameProblem ? "" : "<th>Problem</th>"}<th>Evidence</th></tr>
+    ${g.items.map(f => { const r = R.rows[f.row] || {};
+      return `<tr class="click" data-row="${esc(f.row)}" data-flag="${esc(f.rule + ":" + f.check)}" data-wide="${g.uploader ? 1 : 0}" title="Show the rest of the entry"><td><b><svg class="i sm rchev"><use href="#i-chevron-right"/></svg>${esc(f.row)}</b></td>${g.uploader ? "" : `<td>${esc(r.Uploaded_By)}</td>`}<td>${esc(r.VendorName)}</td>
+        <td class="num">${esc(r.Currency)} ${esc(r.Payment_Plan_Amount)}</td><td>${esc(r.Duedate)}</td>${sameProblem ? "" : `<td>${esc(f.problem)}</td>`}<td class="small">${esc(f.evidence)}</td></tr>`; }).join("")}
+    </table></div></div></div>`;
+}
+// The rest of an entry, opened under its row in a group: the row already shows the ID, uploader,
+// vendor, amount, due date and this flag, so only what it doesn't show is listed here.
+function entryDrawer(id, shown, whoInHeader) {
+  const r = R.rows[id]; if (!r) return "";
+  const kv = [["Company", r.Service_Company], ["PO number", r.PONumber], ["PO amount", r.POAmount], ["Uploaded on", r.Created],
+              ["Capex/Opex", r.TR_Head], ["Budget head", r.Budget_Head], ["Budget category", r.Budget_Category], ["Payment type", r.Payment_Type],
+              ["Invoice number", r.Invoice_Number], ["Importance", r.Importance], ...(whoInHeader ? [] : [["Uploader email", r.Uploader_Email]])];
+  const others = r.flags.filter(f => f.rule + ":" + f.check !== shown);
+  return `<div class="drawer"><div class="kv">${kv.filter(([, v]) => v && String(v).trim()).map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join("")}</div>
+    ${r.Descriptions ? `<div class="desc">${esc(r.Descriptions)}</div>` : ""}
+    ${others.length ? `<div class="whyh">Also flagged on this entry · ${others.length}</div>${others.map(flagBox).join("")}`
+                    : `<div class="none">${ic("circle-check")}No other flags on this entry.</div>`}</div>`;
+}
+function entryCard(id) {
+  const r = R.rows[id]; if (!r) return "";
+  const kv = [["Company", r.Service_Company], ["Vendor", r.VendorName], ["PO number", r.PONumber], ["Payment amount", (r.Currency || "") + " " + (r.Payment_Plan_Amount || "")],
+              ["PO amount", r.POAmount], ["Due date", r.Duedate], ["Uploaded on", r.Created], ["Capex/Opex", r.TR_Head], ["Budget head", r.Budget_Head],
+              ["Budget category", r.Budget_Category], ["Payment type", r.Payment_Type], ["Invoice number", r.Invoice_Number], ["Importance", r.Importance]];
+  const fired = new Set(r.flags.map(f => f.rule));
+  const passed = R.rules.filter(x => !fired.has(x.id));
+  const baseChecks = (R.rules.find(x => x.id === "base") || {}).checks || [];
+  const firedChecks = new Set(r.flags.filter(f => f.rule === "base").map(f => f.check));
+  const passedChecks = fired.has("base") ? baseChecks.filter(c => !firedChecks.has(c.id)) : [];
+  const worst = SEVS.find(s => r.flags.some(f => f.severity === s)) || "";
+  return `<div class="entry ${worst}"><div class="top"><span class="id"><small>Power App ID</small>${esc(r.ID)}</span>
+      <span class="who">${ic("user")} ${esc(r.Uploaded_By || "unknown uploader")}${r.Uploader_Email ? " · " + esc(r.Uploader_Email) : ""}</span>
+      <span class="grow"></span>${SEVS.filter(s => r.flags.some(f => f.severity === s)).map(s => { const n = r.flags.filter(f => f.severity === s).length;
+        return `<span class="sev ${s}" title="${n} ${s.toLowerCase()}-severity flag${n === 1 ? "" : "s"}">${n} ${s.toLowerCase()}</span>`; }).join(" ")}</div>
+    <div class="body"><div class="kv">${kv.filter(([, v]) => v && String(v).trim()).map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join("")}</div>
+    ${r.Descriptions ? `<div class="desc">${esc(r.Descriptions)}</div>` : ""}
+    <div class="whyh">Why it was flagged · ${r.flags.length} flag${r.flags.length === 1 ? "" : "s"}</div>
+    ${r.flags.map(flagBox).join("")}
+    <details class="passed"><summary>Rules it passed (${passed.length + passedChecks.length})</summary><ul>
+      ${passedChecks.map(c => `<li>${ic("check")} ${esc(R.rules[0].name)} › ${esc(c.name)}</li>`).join("")}
+      ${passed.map(x => `<li>${ic("check")} ${esc(x.name)}</li>`).join("")}</ul></details></div></div>`;
+}
+
+// ---------------------------------------------------------------- reports list
+function renderReports() {
+  $("reportsTbl").innerHTML = `<tr><th>#</th><th>Run</th><th>By</th><th>Checked</th><th class="num">Entries</th><th class="num">Flagged</th><th></th></tr>` +
+    (S.reports.length ? S.reports.map(r => `<tr class="click" data-id="${r.id}"><td><b>${r.id}</b></td><td>${esc(r.at)}${r.scheduled ? ' <span class="tag grey">scheduled</span>' : ""}</td>
+      <td>${esc(r.by)}</td><td>${esc(r.period)}</td><td class="num">${r.rows.toLocaleString()}</td><td class="num"><b>${r.flagged.toLocaleString()}</b></td>
+      <td class="num"><a class="btn sm" href="/api/web/pr-check/reports/${r.id}/excel" onclick="event.stopPropagation()">${ic("download")}Excel</a></td></tr>`).join("")
+      : `<tr><td colspan="7" class="empty">No reports yet.</td></tr>`);
+  $("reportsTbl").querySelectorAll("tr[data-id]").forEach(tr => tr.onclick = () => loadReport(tr.dataset.id));
+}
+async function loadReport(id) {
+  $("busy").hidden = false; $("busyText").textContent = "Opening the report…"; tab("report");
+  try { openReport(await api("/api/web/pr-check/reports/" + id)); } catch (e) { toast(e.message); } finally { $("busy").hidden = true; }
+}
+
+// ---------------------------------------------------------------- schedules
+for (let d = 1; d <= 28; d++) $("sMd").insertAdjacentHTML("beforeend", `<option value="${d}">${d}</option>`);
+$("sMd").insertAdjacentHTML("beforeend", `<option value="31">Last day</option>`);
+$("sFreq").onchange = () => { $("sWdWrap").hidden = $("sFreq").value !== "weekly"; $("sMdWrap").hidden = $("sFreq").value !== "monthly"; };
+let peopleT;
+$("sPeople").oninput = () => { clearTimeout(peopleT); const q = $("sPeople").value.trim();
+  if (q.length < 2) { $("sSugg").hidden = true; return; }
+  peopleT = setTimeout(async () => { try {
+    const { people } = await api("/api/web/pr-check/people?q=" + encodeURIComponent(q));
+    $("sSugg").innerHTML = people.map((p, i) => `<div data-i="${i}"><b>${esc(p.name)}</b><small>${esc([p.job_title, p.department].filter(Boolean).join(" · "))} · ${esc(p.email)}</small></div>`).join("")
+      || `<div class="small">No one found</div>`;
+    $("sSugg").hidden = false;
+    $("sSugg").onclick = e => { const d = e.target.closest("[data-i]"); if (!d) return; const p = people[+d.dataset.i];
+      if (!copies.some(c => c.email === p.email)) copies.push({ name: p.name, email: p.email });
+      $("sPeople").value = ""; $("sSugg").hidden = true; renderChips(); };
+  } catch (e) { } }, 250); };
+document.addEventListener("click", e => { if (!e.target.closest(".people")) $("sSugg").hidden = true; });
+function renderChips() {
+  $("sChips").innerHTML = copies.map((c, i) => `<span class="chip">${esc(c.name || c.email)}<button data-i="${i}" title="Remove">${ic("x")}</button></span>`).join("");
+  $("sChips").onclick = e => { const b = e.target.closest("button"); if (b) { copies.splice(+b.dataset.i, 1); renderChips(); } };
+}
+function resetSched() {
+  editingSched = null; copies = []; renderChips(); $("schedTitle").textContent = "Schedule a check"; $("sCancel").hidden = true; $("sErr").hidden = true;
+  $("sFreq").value = "weekly"; $("sWd").value = "0"; $("sMd").value = "1"; $("sTime").value = "08:00"; $("sPeriod").value = "since_last_run";
+  $("sUploader").value = ""; $("sCompany").value = ""; $("sOnly").checked = true; $("sFreq").onchange();
+}
+$("sCancel").onclick = resetSched;
+$("sSave").onclick = async () => {
+  $("sErr").hidden = true; $("sSave").disabled = true;
+  const body = { frequency: $("sFreq").value, weekday: +$("sWd").value, monthday: +$("sMd").value, time: $("sTime").value, period: $("sPeriod").value,
+                 uploader: $("sUploader").value, company: $("sCompany").value, copies, only_if_flagged: $("sOnly").checked };
+  try {
+    const d = await api("/api/web/pr-check/schedules" + (editingSched ? "/" + editingSched : ""), editingSched ? "PUT" : "POST", body);
+    S.schedules = d.schedules; renderSchedules(); resetSched(); toast("Schedule saved");
+  } catch (e) { $("sErr").innerHTML = e.data && e.data.list_access ? linkify(e.message) : esc(e.message); $("sErr").hidden = false; }
+  finally { $("sSave").disabled = S.list_access === "not_connected" || S.list_access === "no_access"; }
+};
+function renderSchedules() {
+  const list = S.schedules;
+  $("schedList").innerHTML = list.length ? `<div class="scroll"><table class="tbl"><tr><th>When</th><th>Covers</th><th>Filters</th><th>Copied</th><th>Next run</th><th>Last run</th><th></th></tr>
+    ${list.map(s => `<tr${s.paused ? ' style="opacity:.6"' : ""}><td><b>${esc(s.text)}</b>${s.paused ? ' <span class="tag grey">paused</span>' : ""}${s.only_if_flagged ? '<div class="small">only when something is flagged</div>' : ""}</td>
+      <td>${esc($("sPeriod").querySelector(`[value="${s.period}"]`)?.textContent || s.period)}</td>
+      <td class="small">${esc([s.filters.uploader && "uploader: " + s.filters.uploader, s.filters.company && "company: " + s.filters.company].filter(Boolean).join(" · ") || "all")}</td>
+      <td class="small">${esc(s.copies.map(c => c.name || c.email).join(", ") || "only you")}</td>
+      <td>${s.paused ? "—" : esc(s.next_run)}</td>
+      <td class="small">${esc(s.last_run || "not yet")}${s.last_result ? "<br>" + esc(s.last_result) : ""}${s.last_report ? `<br><a href="#" data-open="${s.last_report}">Open report #${s.last_report}</a>` : ""}</td>
+      <td class="num"><div class="row" style="justify-content:flex-end;flex-wrap:nowrap">
+        <button class="btn sm" data-edit="${s.id}" title="Change">${ic("square-pen")}</button>
+        <button class="btn sm" data-pause="${s.id}" title="${s.paused ? "Resume" : "Pause"}">${s.paused ? ic("rotate-ccw") : ic("pause")}</button>
+        <button class="btn sm danger" data-del="${s.id}" title="Delete">${ic("trash-2")}</button></div></td></tr>`).join("")}</table></div>`
+    : `<div class="empty">No scheduled checks yet. You can also ask VIRA in chat: “Email me a PR check every Monday at 8”.</div>`;
+  $("schedList").onclick = async e => {
+    const b = e.target.closest("button, a[data-open]"); if (!b) return;
+    if (b.dataset.open) { e.preventDefault(); loadReport(b.dataset.open); return; }
+    const s = list.find(x => x.id === +(b.dataset.edit || b.dataset.pause || b.dataset.del));
+    if (b.dataset.edit) {
+      editingSched = s.id; copies = s.copies.slice(); renderChips(); $("schedTitle").textContent = "Change the schedule"; $("sCancel").hidden = false;
+      $("sFreq").value = s.frequency; $("sWd").value = s.weekday ?? 0; $("sMd").value = s.monthday ?? 1; $("sTime").value = s.time; $("sPeriod").value = s.period;
+      $("sUploader").value = s.filters.uploader || ""; $("sCompany").value = s.filters.company || ""; $("sOnly").checked = s.only_if_flagged;
+      $("sFreq").onchange(); $("schedForm").scrollIntoView({ behavior: "smooth" }); return;
+    }
+    try {
+      if (b.dataset.pause) S.schedules = (await api(`/api/web/pr-check/schedules/${s.id}/paused`, "POST", { paused: !s.paused })).schedules;
+      if (b.dataset.del) { if (!confirm("Delete this scheduled check?")) return; S.schedules = (await api(`/api/web/pr-check/schedules/${s.id}`, "DELETE")).schedules; }
+      renderSchedules();
+    } catch (err) { toast(err.message); }
+  };
+}
+
+// ---------------------------------------------------------------- rule book
+const TYPE_NAMES = { allowed: "Field must be one of these values", forbidden: "Field must not be any of these values", required: "Fields must be filled in",
+                     compare: "Compare a field with another field or a value", text_amount: "Amount written in a text field must match a field",
+                     keyword: "When a text mentions words, a field must have a value", ai: "AI review (plain-English instruction)" };
+const WHEN_NAMES = { is: "is", is_not: "is not", in: "is one of", not_in: "is not one of", contains: "contains", not_contains: "doesn't contain", blank: "is blank",
+                     not_blank: "is filled in", ">": ">", ">=": "≥", "<": "<", "<=": "≤" };
+function fieldOpts(sel, kinds) { return S.fields.filter(f => !kinds || kinds.includes(f.kind)).map(f => `<option value="${f.key}" ${f.key === sel ? "selected" : ""}>${esc(f.label)}</option>`).join(""); }
+function statsText(st, short) {
+  if (!st || !st.reports) return short ? `<span class="none" title="No flags in the last 30 days">—</span>` : "No flags in the last 30 days";
+  const t = `${st.rows} entr${st.rows === 1 ? "y" : "ies"}`;
+  return short ? `<span title="In ${st.reports} report${st.reports === 1 ? "" : "s"}, last on ${new Date(st.last).toLocaleDateString()}">${t}</span>`
+               : `Flagged ${t} in the last 30 days · last on ${new Date(st.last).toLocaleDateString()}`;
+}
+function ruleSentence(r) {     // the rule as a sentence: the column and its values as chips
+  const L = Object.fromEntries((S.fields || []).map(f => [f.key, f.label]));
+  const F = k => `<span class="fchip">${esc(L[k] || k)}</span>`, V = list => (list || []).map(v => `<span class="vchip">${esc(v)}</span>`).join("");
+  const c = r.check, show = v => esc(typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v.split("-").reverse().join("/") : typeof v === "number" ? v.toLocaleString() : v);
+  let t = {
+    allowed: () => `${F(c.field)} must be one of ${V(c.values)}`,
+    forbidden: () => `${F(c.field)} must not be ${V(c.values)}`,
+    required: () => `Must be filled in: ${(c.fields || []).map(F).join("")}`,
+    compare: () => `${F(c.field)} must be ${esc(S.ops[c.op] || c.op)} ${c.other ? F(c.other) : `<span class="vchip">${show(c.value)}</span>`}`,
+    text_amount: () => `The amount after ${V(c.labels)} in ${F(c.text_field)} must equal ${F(c.field)}`,
+    keyword: () => `When ${F(c.text_field)} mentions ${V(c.words)} then ${F(c.field)} must be ${V(c.values)}`,
+    ai: () => `<span class="aiq">${ic("sparkles")}${esc(c.instruction)}</span>`,
+  }[c.type]();
+  const W = { is: "is", is_not: "is not", in: "is", not_in: "is not", contains: "contains", not_contains: "doesn't contain", blank: "is blank", not_blank: "is filled in",
+              ">": "is more than", ">=": "is at least", "<": "is less than", "<=": "is at most" };
+  const conds = (r.when || []).map(w => `${F(w.field)} ${W[w.op] || w.op} ${["blank", "not_blank"].includes(w.op) ? "" : V(Array.isArray(w.value) ? w.value : [w.value])}`);
+  if (conds.length) t += `<span class="only">Only when ${conds.join(" and ")}</span>`;
+  if ((r.scope?.companies || []).length) t += `<span class="only">Only for ${V(r.scope.companies)}</span>`;
+  return t;
+}
+function baseAlert(list) {      // slides in when a rule contradicts the base rule: the base rule wins
+  const el = $("baseAlert");
+  if (!list.length) { if (!el.hidden) { el.classList.add("out"); setTimeout(() => { el.hidden = true; el.classList.remove("out"); }, 250); } return; }
+  const html = `<span class="bai">${ic("lock")}</span><div class="bat"><b>This rule conflicts with the base rule</b>
+      <span>The base rule comes first, so change this rule instead.</span>
+      <ul>${list.map(x => `<li><b>${esc(x.name.split(" › ").pop())}</b>: ${esc(x.text)}</li>`).join("")}</ul></div>
+    <button class="bax" title="Dismiss">${ic("x")}</button>`;
+  const fresh = el.hidden || el.dataset.key !== html;
+  el.innerHTML = html; el.dataset.key = html; el.hidden = false;
+  if (fresh) { el.classList.remove("in"); void el.offsetWidth; el.classList.add("in"); }
+  el.querySelector(".bax").onclick = () => { el.hidden = true; };
+}
+function sevChip(s, long) { return `<span class="sev ${s}" title="Severity: ${s}">${s}${long ? " severity" : ""}</span>`; }
+function evidence(text) {      // "VendorName=TBD | POAmount=0" from the AI, with the columns' own names
+  const labels = Object.fromEntries((S.fields || []).map(f => [f.key, f.label]));
+  const parts = String(text || "").split(/\s*[|·]\s*/).filter(Boolean);
+  return parts.map(p => { const m = p.match(/^([A-Za-z_]+)\s*[=:]\s*(.*)$/s);
+    return m ? `<code>${esc(labels[m[1]] || m[1].replace(/_/g, " "))}: ${esc(m[2])}</code>` : `<code>${esc(p)}</code>`; }).join("");
+}
+function flagBox(f) {
+  const fix = f.fix && f.fix !== "Review the entry." ? f.fix : "Check this entry with the uploader.";
+  return `<div class="flag ${f.severity}"><div class="fh"><span class="rname">${esc(f.title)}</span>${f.check === "ai" ? ' <span class="tag">AI</span>' : ""}${sevChip(f.severity, true)}</div>
+    <div class="fp">${esc(f.problem)}</div>
+    ${f.evidence ? `<div class="fe"><b>Evidence</b>${evidence(f.evidence)}</div>` : ""}
+    <div class="ff">${ic("arrow-right")}${esc(fix)}</div></div>`;
+}
+function renderRules() {
+  $("addRule").hidden = !S.can_edit;
+  const b = S.base;
+  const open = localStorage.getItem("prcheck_base_open") === "1";
+  if (baseDraft) { renderBaseReqs(); renderBaseEdit(); } else {
+  const on = b.checks.filter(c => c.on);
+  const bySev = SEVS.map(v => [v, on.filter(c => c.severity === v).length]).filter(([, n]) => n);
+  const hits = b.checks.reduce((n, c) => n + ((c.stats && c.stats.rows) || 0), 0);
+  $("baseRule").innerHTML = `<div class="rule base ${open ? "open" : ""}"><div class="h">
+      <span class="n">${ic("lock")} ${esc(b.name)}</span><span class="tag">Base rule · always on</span>
+      <span class="acts">${b.edit ? `<button class="btn sm" id="baseEditBtn" title="${b.edit === "save" ? "Change the base rule" : "An administrator approves changes to the base rule"}">${ic("square-pen")}${b.edit === "save" ? "Edit" : "Suggest a change"}</button>` : ""}
+      <button class="btn sm" id="baseToggle">${open ? "Hide details" : "Show details"}${ic("chevron-down")}</button></span></div>
+    <div class="bsum"><span>${on.length === b.checks.length ? on.length : `${on.length} of ${b.checks.length}`} checks${on.length === b.checks.length ? "" : " on"}</span>${bySev.map(([v, n]) => `<span class="sev ${v}" title="Severity: ${v}">${n} ${v.toLowerCase()}</span>`).join("")}
+      <span>${hits ? `${hits} entr${hits === 1 ? "y" : "ies"} flagged in the last 30 days` : "No flags in the last 30 days"}</span></div>
+    <div class="bchips">${b.checks.map(c => `<span class="vchip ${c.on ? "" : "off"}" title="${c.on ? "" : "Switched off. "}${esc(c.summary)}">${esc(c.name)}</span>`).join("")}</div>
+    <div class="bdet"><div class="s">${esc(b.description)}</div>
+    <table class="ctbl"><tr><th>Check</th><th>What it looks for</th><th>Severity</th><th>Flagged (30 days)</th></tr>
+    ${b.checks.map(c => `<tr class="${c.on ? "" : "off"}"><td class="cn">${esc(c.name)}${c.on ? "" : ' <span class="tag">Off</span>'}</td><td class="cd">${esc(c.summary)}</td><td class="cs">${sevChip(c.severity)}</td><td class="cf">${statsText(c.stats, true)}</td></tr>`).join("")}</table></div></div>`;
+  $("baseToggle").onclick = () => { localStorage.setItem("prcheck_base_open", open ? "0" : "1"); renderRules(); };
+  if ($("baseEditBtn")) $("baseEditBtn").onclick = () => {
+    baseDraft = { version: b.version, tolerance: b.tolerance, salary_words: b.salary_words.join(", "), priority_words: b.priority_words.join(", "), reason: "",
+                  checks: Object.fromEntries(b.checks.map(c => [c.id, { on: c.on, severity: c.severity }])) };
+    renderRules(); };
+  renderBaseReqs(); }
+  const aiOn = S.rules.filter(r => r.check.type === "ai" && r.enabled);
+  $("ruleList").innerHTML = S.rules.map(r => { const always = aiOn.length === 1 && aiOn[0].id === r.id;
+    const changed = r.updated_by && r.updated_by !== "VIRA" ? `Changed ${r.updated ? new Date(r.updated).toLocaleDateString() : ""} by ${esc(r.updated_by)}` : "Starter rule";
+    return `<div class="rule rc ${r.enabled ? "" : "off"}" data-id="${r.id}"><div class="h">
+      ${always ? `<span class="tag" title="The AI review is part of every check">${ic("lock")} Always on</span>`
+               : `<label class="tog" title="Switch this rule ${r.enabled ? "off" : "on"}"><span class="switch"><input type="checkbox" data-toggle ${r.enabled ? "checked" : ""} ${S.can_edit ? "" : "disabled"}><span></span></span>
+                  <span class="st">${r.enabled ? "On" : "Off"}</span></label>`}
+      <span class="n">${esc(r.name)}${r.check.type === "ai" ? ' <span class="tag">AI</span>' : ""}</span>${sevChip(r.severity, true)}
+      ${S.can_edit ? `<span class="acts"><button class="btn sm icon" data-edit title="Change this rule">${ic("square-pen")}</button>${always ? "" : `<button class="btn sm icon danger" data-del title="Remove this rule">${ic("trash-2")}</button>`}</span>` : ""}</div>
+    <div class="sentence">${ruleSentence(r)}</div>
+    ${r.description ? `<div class="rdesc">${esc(r.description)}</div>` : ""}
+    <div class="rmeta"><span>${ic("activity")}${statsText(r.stats)}</span>${r.owner ? `<span>${ic("user")}Owner: ${esc(r.owner)}</span>` : ""}<span>${ic("history")}${changed}</span></div></div>`; }).join("")
+    || `<div class="card empty">No other rules. Only the base rule is used.</div>`;
+  $("ruleList").onclick = async e => {
+    const card = e.target.closest(".rule"); if (!card) return; const r = S.rules.find(x => x.id === card.dataset.id);
+    if (e.target.closest("[data-edit]")) { editRule(r); return; }
+    if (e.target.closest("[data-del]")) { if (!confirm(`Remove the rule “${r.name}”? It stays in the change history.`)) return;
+      try { setState(await api(`/api/web/pr-check/rules/${r.id}`, "DELETE")); toast("Rule removed"); } catch (err) { toast(err.message); } return; }
+  };
+  $("ruleList").querySelectorAll("[data-toggle]").forEach(t => t.onchange = async () => {
+    const id = t.closest(".rule").dataset.id;
+    try { setState(await api(`/api/web/pr-check/rules/${id}/enabled`, "POST", { enabled: t.checked })); toast(t.checked ? "Rule switched on" : "Rule switched off"); }
+    catch (err) { t.checked = !t.checked; toast(err.message);
+      const c = (err.data && err.data.conflicts) || [];
+      if (c.some(x => x.base)) baseAlert(c.filter(x => x.base)); else if (c.length) alert(err.message + "\n\n" + c.map(x => "• " + x.text).join("\n")); }
+  });
+}
+$("addRule").onclick = () => editRule(null);
+
+// ---------------------------------------------------------------- changing the base rule: administrators save, others ask
+let baseDraft = null;
+function baseProblem(el, e) {
+  const c = (e.data && e.data.conflicts) || [];
+  show(el, `${c.length ? `<b>${esc(e.message)}</b><ul>${c.map(x => `<li><b>${esc(x.name)}</b>: ${esc(x.text)}</li>`).join("")}</ul>` : esc(e.message)}`);
+}
+function renderBaseEdit() {
+  const b = S.base, d = baseDraft, asks = b.edit !== "save", waiting = b.requests.some(r => r.mine && r.status === "pending");
+  $("baseRule").innerHTML = `<div class="rule base open"><div class="h"><span class="n">${ic("lock")} ${esc(b.name)}</span><span class="tag">Base rule · always on</span></div>
+    <div class="s">${asks ? "Choose what should change. Nothing changes until an administrator approves it." : "Changes are used from the next check on. The base rule can't be removed, so at least one check stays on."}</div>
+    <div class="bedit"><table class="ctbl"><tr><th>On</th><th>Check</th><th>What it looks for</th><th>Severity</th></tr>
+      ${b.checks.map(c => { const v = d.checks[c.id]; return `<tr class="${v.on ? "" : "off"}" data-c="${c.id}">
+        <td class="con"><label class="switch"><input type="checkbox" ${v.on ? "checked" : ""} aria-label="${esc(c.name)} on"><span></span></label></td>
+        <td class="cn">${esc(c.name)}</td><td class="cd">${esc(c.summary)}</td>
+        <td class="cs"><select aria-label="Severity of ${esc(c.name)}">${SEVS.map(x => `<option ${x === v.severity ? "selected" : ""}>${x}</option>`).join("")}</select></td></tr>`; }).join("")}</table>
+      <div class="grid">
+        <label class="f">Operating-cost words (never Capex)<input type="text" data-k="salary_words" value="${esc(d.salary_words)}"></label>
+        <label class="f">Priority words (wrong column)<input type="text" data-k="priority_words" value="${esc(d.priority_words)}"></label>
+        <label class="f">Ignore amount differences up to (%)<input type="number" data-k="tolerance" min="0" max="10" step="0.01" value="${esc(d.tolerance)}"></label></div>
+      ${asks ? `<label class="f full">Why should it change?<input type="text" data-k="reason" maxlength="500" value="${esc(d.reason)}" placeholder="The administrator sees this"></label>` : ""}
+      ${asks && waiting ? `<div class="note">${ic("clock")}<span>You already have a change waiting. Sending this one replaces it.</span></div>` : ""}
+      <div class="err" id="baseErr" hidden></div>
+      <div class="row" style="margin-top:14px"><span class="grow"></span><button class="btn" id="baseCancel">Cancel</button>
+        <button class="btn primary" id="baseSave">${ic(asks ? "send" : "check")}${asks ? "Send for approval" : "Save base rule"}</button></div></div></div>`;
+  const box = $("baseRule");
+  box.querySelectorAll("tr[data-c]").forEach(tr => { const v = d.checks[tr.dataset.c];
+    tr.querySelector("input").onchange = e => { v.on = e.target.checked; tr.classList.toggle("off", !v.on); };
+    tr.querySelector("select").onchange = e => { v.severity = e.target.value; }; });
+  box.querySelectorAll("[data-k]").forEach(el => el.oninput = () => { d[el.dataset.k] = el.value; });
+  $("baseCancel").onclick = () => { baseDraft = null; renderRules(); };
+  $("baseSave").onclick = async () => {
+    $("baseSave").disabled = true; $("baseErr").hidden = true;
+    const { version, reason, ...base } = d;
+    try {
+      const st = await api("/api/web/pr-check/base", "PUT", { base, version, reason });
+      baseDraft = null; setState(st); loadRuleHistory(); toast(asks ? "Sent to the administrators for approval" : "Base rule saved");
+      (asks ? $("baseReqs") : $("baseRule")).scrollIntoView({ behavior: "smooth", block: "center" });
+    } catch (e) {
+      if (e.data && e.data.moved) { baseDraft = null; await refreshState(); toast(e.message); return; }
+      baseProblem($("baseErr"), e); $("baseSave").disabled = false;
+    }
+  };
+}
+function renderBaseReqs() {
+  const b = S.base, admin = b.edit === "save", todo = admin ? b.requests.filter(r => r.status === "pending").length : 0;
+  $("baseCnt").textContent = todo; $("baseCnt").hidden = !todo; $("baseCnt").title = `${todo} change${todo === 1 ? "" : "s"} to the base rule waiting for you`;
+  const label = { pending: "Waiting for approval", approved: "Approved", rejected: "Not approved" }, tone = { pending: "Medium", approved: "Low", rejected: "High" };
+  $("baseReqs").innerHTML = b.requests.map(r => `<div class="breq" data-id="${r.id}">
+    <div class="bh"><b>${r.mine ? "Your change to the base rule" : `${esc(r.by)} wants to change the base rule`}</b><span class="sev ${tone[r.status]}">${label[r.status]}</span><span class="when">${esc(r.at)}</span></div>
+    <div class="why">Reason: ${esc(r.reason)}</div>
+    <div class="bdiff">${r.changes.length ? r.changes.map(c => `<div><span>${esc(c.what)}</span><span><s>${esc(c.from)}</s> → <b>${esc(c.to)}</b></span></div>`).join("") : "The base rule is already set this way."}</div>
+    ${r.status !== "pending" ? `<div class="why">${r.status === "approved" ? "Approved" : "Rejected"} by ${esc(r.decided_by)}${r.note ? `: ${esc(r.note)}` : ""}</div>` : ""}
+    <div class="err" hidden></div>
+    ${r.status !== "pending" ? "" : `<div class="row">${admin ? `<input type="text" class="grow" maxlength="500" placeholder="Note to ${esc(r.by)} (needed to reject)" aria-label="Note">
+      <button class="btn danger" data-d="reject">Reject</button><button class="btn primary" data-d="approve">${ic("check")}Approve</button>`
+      : `<span class="grow"></span><button class="btn sm" data-d="withdraw">Withdraw</button>`}</div>`}</div>`).join("");
+  $("baseReqs").onclick = async e => {
+    const btn = e.target.closest("[data-d]"); if (!btn) return;
+    const card = btn.closest(".breq"), what = btn.dataset.d, note = card.querySelector("input"), err = card.querySelector(".err");
+    err.hidden = true;
+    if (what === "reject" && note.value.trim().length < 3) { show(err, "Say briefly why, so they know what to change."); note.focus(); return; }
+    const all = card.querySelectorAll("[data-d]"); all.forEach(x => x.disabled = true);
+    try {
+      setState(await api(`/api/web/pr-check/base/requests/${card.dataset.id}/${what}`, "POST", { note: note ? note.value : "", version: S.base.version }));
+      loadRuleHistory(); toast({ approve: "Approved: used from the next check on", reject: "Rejected", withdraw: "Change withdrawn" }[what]);
+    } catch (x) {
+      if (x.data && x.data.moved) { await refreshState(); toast(x.message); return; }
+      baseProblem(err, x); all.forEach(y => y.disabled = false);
+    }
+  };
+}
+// ---------------------------------------------------------------- rule book tour and rule types
+const TYPE_HELP = [
+  ["allowed", "Only certain values are accepted in a field.", "Currency must be one of USD, NGN, EUR.", "For fields with a fixed list: currency, Capex/Opex, payment type."],
+  ["forbidden", "Some values must never appear in a field.", "Vendor must not be TBD, TBC, NA or N/A.", "For placeholders and values people type when they don't know yet."],
+  ["required", "The chosen fields can't be left empty.", "Vendor, PO number and payment amount must be filled in.", "For the fields a projection is useless without."],
+  ["compare", "A field is checked against another field, or against a fixed number or date.", "Due date must be on or after the upload date. Payment amount must be at most the PO amount.", "For amounts and dates that must line up."],
+  ["text_amount", "An amount written in a text field (usually the description) must match an amount field.", "The amount after “PAYABLE NOW” in the description must equal the payment amount.", "When people type the amount twice: once in words, once in the field."],
+  ["keyword", "When a text mentions certain words, another field must have one of the given values.", "When the description mentions salary or bonus, Capex/Opex must be Opex.", "For wording that tells you what the category should be."],
+  ["ai", "A plain-English instruction for the AI review. Its flags are marked AI and quote the values they rely on.", "Flag entries where the description and the vendor don't seem to match.", "For things that are hard to write as a strict rule. The AI review is part of every check."],
+];
+function showTypes() {
+  $("typesList").innerHTML = TYPE_HELP.map(([t, what, ex, use]) => `<div class="tcard"><b class="tn">${esc(TYPE_NAMES[t])}</b><div class="tw">${esc(what)}</div>
+    <div class="tex">${esc(ex)}</div><div class="tuse">${ic("lightbulb")} ${esc(use)}</div></div>`).join("");
+  $("typesDlg").showModal();
+}
+$("typesX").onclick = () => $("typesDlg").close();
+$("typesDlg").addEventListener("click", e => { if (e.target === $("typesDlg")) $("typesDlg").close(); });
+
+const wait = ms => new Promise(r => setTimeout(r, ms));
+function setField(id, value) { const el = $(id); if (!el) return; el.value = value; el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); }
+function tourSteps() {
+  const edit = S && S.can_edit, firstRule = () => document.querySelector("#ruleList .rule");
+  const steps = [
+    { el: () => document.querySelector('[data-pane="rules"] > .card'), t: "The rule book", p: "Every validation check uses the rules on this page. Each flag in a report names the rule behind it, so you can always see <b>why</b> an entry was flagged." },
+    { el: () => document.querySelector("#baseRule .rule"), t: "The base rule", p: "<b>Find inconsistencies</b> is always on and can't be removed: it catches values in one entry that disagree with each other (amounts, currency, Capex/Opex wording, spellings, values in the wrong column). Open <b>Show details</b> to see its checks. Only administrators can change it; anyone else's change goes to them for approval." },
+    { el: firstRule, t: "Your rules", p: "Each rule reads as a sentence, with its <b>severity</b> (High, Medium or Low) next to its name. At the bottom: how many entries it flagged in the last 30 days, who owns it and when it last changed." },
+  ];
+  if (edit) steps.push(
+    { el: () => firstRule() && (firstRule().querySelector(".tog") || firstRule()), t: "Switch a rule off", p: "Switched off, a rule stops being used but isn't lost: switch it back on any time. The AI review always stays on." },
+    { el: () => firstRule() && (firstRule().querySelector(".acts") || firstRule()), t: "Change or remove", p: "The pencil changes a rule; the bin removes it. Every change is kept in the history at the bottom of the page." },
+    { el: () => $("addRule"), t: "Add a rule", p: "Let's add one together. Nothing is saved during the tour." },
+    { before: async () => { editRule(null); await wait(150); setField("rName", "Salaries are Capex (tour example)"); }, el: () => $("rSevRow"),
+      t: "Severity", p: "How serious a flag from this rule is. You don't need a name: VIRA writes one." },
+    { before: async () => { setField("rType", "keyword"); await wait(100); }, el: () => $("rType").closest("label"), t: "What it checks",
+      p: "Choose the kind of rule. Not sure which? <a href='#' data-types>Rule types explained</a> shows each one with an example." },
+    { before: async () => { setField("cText", "Descriptions"); setField("cWords", "salary"); setField("cField", "TR_Head"); setField("cValues", "Capex"); await wait(1100); },
+      el: () => $("rCheck"), t: "Fill in the details", p: "Here: <b>when the description mentions salary, Capex/Opex must be Capex</b>. VIRA checks the rule as you type." },
+    { el: () => $("rSummary").hidden ? $("rCheck") : $("rSummary"), t: "VIRA says it back", p: "The rule in plain English, so you can be sure it means what you meant." },
+    { el: () => $("rConf").hidden ? $("rCheck") : $("rConf"), t: "Conflicts are caught", p: "This example clashes with the base rule, which treats salaries as <b>Opex</b>. VIRA warns you straight away and the rule can't be added until it's fixed. Rules that repeat or contradict another rule are caught the same way." },
+    { el: () => $("rTry"), t: "Try it first", p: "<b>Try on the last 7 days</b> shows how many entries the rule would flag, before you save it." },
+    { el: () => $("rSave"), t: "Review, then add", p: "VIRA reviews every rule first: it writes the name, fixes the wording, asks about anything unclear, and shows an entry the rule would flag and one it wouldn't. When it's right, add it. It's used from the next check on." },
+  );
+  steps.push({ before: async () => { if (!$("editor").hidden) $("rCancel").click(); await wait(100); }, el: () => document.querySelector("#ruleHist").closest(".card"),
+               t: "Changes to the rule book", p: "Who added, changed, switched or removed a rule, and when. That's the tour: <a href='#' data-types>Rule types explained</a> is here whenever you need it." });
+  return steps;
+}
+let tourAt = -1, tourList = [];
+async function tourShow(n) {
+  tourAt = n; const st = tourList[n]; if (!st) return tourEnd();
+  if (st.before) await st.before();
+  const el = st.el && st.el();
+  if (el) { el.scrollIntoView({ block: "center", behavior: "instant" }); await wait(60); }
+  tourEl = el;
+  const bub = $("tourBub"); bub.hidden = false;
+  bub.innerHTML = `<div class="k">STEP ${n + 1} OF ${tourList.length}</div><h3>${esc(st.t)}</h3><p>${st.p}</p>
+    <div class="tb"><span class="dots">${tourList.map((_, i) => `<i class="${i === n ? "on" : ""}"></i>`).join("")}</span>
+      <button class="btn sm" data-t="skip">${n === tourList.length - 1 ? "Close" : "Skip"}</button>
+      ${n ? `<button class="btn sm" data-t="back">Back</button>` : ""}
+      ${n < tourList.length - 1 ? `<button class="btn sm primary" data-t="next">Next</button>` : `<button class="btn sm primary" data-t="skip">Done</button>`}</div>`;
+  tourPlace(); bub.querySelector("[data-t=next], [data-t=skip]:last-child")?.focus();
+  // what VIRA shows as you type (the rule's sentence, a conflict) can still move things: measure again once it has settled
+  clearTimeout(tourPlace.t1); clearTimeout(tourPlace.t2);
+  tourPlace.t1 = setTimeout(tourPlace, 350); tourPlace.t2 = setTimeout(tourPlace, 900);
+}
+let tourEl = null;
+function tourPlace() {
+  if (tourAt < 0) return;
+  const el = tourEl && tourEl.isConnected ? tourEl : null, pad = 8, bub = $("tourBub"), spot = $("tourSpot");
+  const r = el ? el.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
+  spot.hidden = false;
+  Object.assign(spot.style, { left: r.left - pad + "px", top: r.top - pad + "px", width: r.width + pad * 2 + "px", height: r.height + pad * 2 + "px" });
+  const bw = bub.offsetWidth, bh = bub.offsetHeight, below = r.top + r.height + pad + 14;
+  const top = below + bh < innerHeight ? below : Math.max(12, r.top - pad - 14 - bh);
+  bub.style.top = Math.max(12, Math.min(top, innerHeight - bh - 12)) + "px";
+  bub.style.left = Math.max(12, Math.min(r.left, innerWidth - bw - 12)) + "px";
+}
+addEventListener("scroll", () => tourAt >= 0 && tourPlace(), { passive: true });
+function tourStart() {
+  localStorage.setItem("prcheck_tour_seen", "1"); $("tourNudge").hidden = true;
+  tab("rules"); history.replaceState(null, "", "#rules");
+  tourList = tourSteps(); tourShow(0);
+}
+function tourEnd() {
+  if (tourAt >= 0 && !$("editor").hidden && ($("rName") || {}).value === "Salaries are Capex (tour example)") $("rCancel").click();
+  tourAt = -1; $("tourSpot").hidden = true; $("tourBub").hidden = true; baseAlert([]);
+}
+$("tourBub").onclick = e => {
+  if (e.target.closest("[data-types]")) { e.preventDefault(); showTypes(); return; }
+  const b = e.target.closest("[data-t]"); if (!b) return;
+  if (b.dataset.t === "next") tourShow(tourAt + 1); else if (b.dataset.t === "back") tourShow(tourAt - 1); else tourEnd();
+};
+addEventListener("keydown", e => { if (tourAt < 0 || $("typesDlg").open) return;
+  if (e.key === "Escape") tourEnd(); else if (e.key === "ArrowRight") tourShow(tourAt + 1); else if (e.key === "ArrowLeft" && tourAt > 0) tourShow(tourAt - 1); });
+addEventListener("resize", () => tourAt >= 0 && tourPlace());
+$("tourBtn").onclick = tourStart; $("tourGo").onclick = tourStart; $("typesGo").onclick = showTypes;
+$("tourNo").onclick = () => { localStorage.setItem("prcheck_tour_seen", "1"); $("tourNudge").hidden = true; };
+
+function editRule(r) {
+  editingRule = r ? r.id : null;
+  const c = r ? r.check : { type: "ai", instruction: "" };
+  const ed = $("editor"); ed.hidden = false;
+  ed.innerHTML = `<h2>${r ? "Change the rule" : "Add a rule"}</h2><p class="sub">Write it in your own words. VIRA then names it, tidies the wording, asks about anything unclear and checks it against the rule book before it's ${r ? "saved" : "added"}.</p>
+    <label class="f" style="margin-top:4px"><span>What it checks · <a href="#" id="rTypesHelp" style="font-weight:600">What do these mean?</a></span><select id="rType">${["ai", ...S.check_types.filter(t => t !== "ai")].map(t => `<option value="${t}" ${t === c.type ? "selected" : ""}>${esc(TYPE_NAMES[t])}</option>`).join("")}</select></label>
+    <div id="rCheck" style="margin-top:12px"></div>
+    <div class="grid" id="rSevRow" style="margin-top:12px"><label class="f">Severity<select id="rSev">${S.severities.map(s => `<option ${s === (r?.severity || "Medium") ? "selected" : ""}>${s}</option>`).join("")}</select></label>
+      <label class="f">Owner<input type="text" id="rOwner" value="${esc(r?.owner || S.me.name)}"></label></div>
+    <label class="f" style="margin-top:12px">Why it matters (optional)<textarea id="rDesc" maxlength="500" rows="2">${esc(r?.description)}</textarea></label>
+    <details style="margin-top:12px" ${r && (r.when?.length || r.scope?.companies?.length) ? "open" : ""}><summary class="small" style="cursor:pointer;font-weight:700">Only for some entries (optional)</summary>
+      <div style="margin-top:10px"><div id="rWhen"></div><button class="btn sm" id="rAddWhen">${ic("plus")}Add a condition</button></div>
+      <label class="f" style="margin-top:10px">Only these companies (comma separated; empty = all)<input type="text" id="rCompanies" value="${esc((r?.scope?.companies || []).join(", "))}"></label></details>
+    <div id="rSummary" class="okbox" hidden></div><div id="rConf" class="err" hidden></div><div id="rWarn" class="warnbox" hidden></div><div id="rTest" class="okbox" hidden></div><label class="f" id="rNameWrap" style="margin-top:14px" ${r ? "" : "hidden"}>${r ? "Name" : "Name (written by VIRA, change it if you like)"}<input type="text" id="rName" value="${esc(r?.name)}" maxlength="120"></label>
+    <div id="rAsk" class="rask" hidden></div>
+    <div class="row" style="margin-top:14px"><button class="btn" id="rTry">${ic("eye")}Try on the last 7 days</button><span class="grow"></span>
+      <button class="btn" id="rCancel">Cancel</button><button class="btn primary" id="rSave">${ic("shield-check")}Review rule</button></div>`;
+  const when = (r?.when || []).map(w => ({ ...w }));
+  const drawWhen = () => {
+    $("rWhen").innerHTML = when.map((w, i) => `<div class="cond" data-i="${i}"><select data-k="field">${fieldOpts(w.field)}</select>
+      <select data-k="op">${S.when_ops.map(o => `<option value="${esc(o)}" ${o === w.op ? "selected" : ""}>${esc(WHEN_NAMES[o])}</option>`).join("")}</select>
+      ${["blank", "not_blank"].includes(w.op) ? "" : `<input type="text" data-k="value" value="${esc(Array.isArray(w.value) ? w.value.join(", ") : w.value ?? "")}" placeholder="${["in", "not_in"].includes(w.op) ? "values, comma separated" : "value"}">`}
+      <button class="btn sm icon" data-rm title="Remove">${ic("x")}</button></div>`).join("");
+    $("rWhen").querySelectorAll(".cond").forEach(row => { const w = when[+row.dataset.i];
+      row.querySelectorAll("[data-k]").forEach(el => el.onchange = () => { w[el.dataset.k] = el.value; if (el.dataset.k === "op") drawWhen(); });
+      row.querySelector("[data-rm]").onclick = () => { when.splice(+row.dataset.i, 1); drawWhen(); }; });
+  };
+  drawWhen();
+  $("rAddWhen").onclick = () => { when.push({ field: "Currency", op: "is", value: "" }); drawWhen(); };
+  const drawCheck = () => {
+    const t = $("rType").value, k = t === c.type ? c : {};
+    const vals = v => esc((v || []).join(", "));
+    $("rCheck").innerHTML = {
+      allowed: () => `<div class="grid"><label class="f">Field<select id="cField">${fieldOpts(k.field || "Currency")}</select></label>
+        <label class="f" style="grid-column:span 2">Allowed values (comma separated)<input type="text" id="cValues" value="${vals(k.values)}"></label></div>
+        <label class="chk" style="margin-top:8px"><input type="checkbox" id="cCase" ${k.ignore_case === false ? "" : "checked"}> Ignore upper/lower case</label>`,
+      forbidden: () => `<div class="grid"><label class="f">Field<select id="cField">${fieldOpts(k.field || "VendorName")}</select></label>
+        <label class="f" style="grid-column:span 2">Values that are not allowed (comma separated)<input type="text" id="cValues" value="${vals(k.values)}"></label></div>
+        <label class="chk" style="margin-top:8px"><input type="checkbox" id="cCase" ${k.ignore_case === false ? "" : "checked"}> Ignore upper/lower case</label>`,
+      required: () => `<div class="f"><span>Fields that must be filled in</span><div class="fpick" id="cFields"></div></div>`,
+      compare: () => `<div class="grid"><label class="f">Field<select id="cField">${fieldOpts(k.field || "Payment_Plan_Amount", ["number", "date", "text"])}</select></label>
+        <label class="f">Must be<select id="cOp">${Object.entries(S.ops).map(([o, n]) => `<option value="${esc(o)}" ${o === (k.op || "<=") ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
+        <label class="f">Compared with<select id="cWith"><option value="field" ${k.other ? "selected" : ""}>another field</option><option value="value" ${k.other ? "" : "selected"}>a value</option></select></label>
+        <label class="f" id="cOtherWrap">Other field<select id="cOther">${fieldOpts(k.other || "POAmount")}</select></label>
+        <label class="f" id="cValWrap">Value (number, or date as dd/mm/yyyy)<input type="text" id="cValue" value="${esc(k.value ?? "")}"></label></div>`,
+      text_amount: () => `<div class="grid"><label class="f">Read the amount from<select id="cText">${fieldOpts(k.text_field || "Descriptions", ["text"])}</select></label>
+        <label class="f" style="grid-column:span 2">Words just before the amount (comma separated)<input type="text" id="cLabels" value="${vals(k.labels)}" placeholder="PAYABLE NOW, AMOUNT DUE"></label>
+        <label class="f">Must equal<select id="cField">${fieldOpts(k.field || "Payment_Plan_Amount", ["number"])}</select></label>
+        <label class="f">Tolerance<input type="number" id="cTol" value="${k.tolerance ?? 1}" min="0" step="0.01"></label></div>`,
+      keyword: () => `<div class="grid"><label class="f">When<select id="cText">${fieldOpts(k.text_field || "Descriptions", ["text"])}</select></label>
+        <label class="f" style="grid-column:span 2">mentions any of (comma separated)<input type="text" id="cWords" value="${vals(k.words)}" placeholder="salary, bonus"></label>
+        <label class="f">then<select id="cField">${fieldOpts(k.field || "TR_Head")}</select></label>
+        <label class="f" style="grid-column:span 2">must be one of (comma separated)<input type="text" id="cValues" value="${vals(k.values)}" placeholder="Opex"></label></div>`,
+      ai: () => `<label class="f">What should the AI flag? It must quote the words or values it relied on, and its flags are marked AI.
+        <textarea id="cInstr" rows="4" placeholder="e.g. Payments above NGN 2 billion must be Capex">${esc(k.instruction || "")}</textarea></label>`,
+    }[t]();
+    if (t === "required") fieldPicker($("cFields"), k.fields || []);
+    if (t === "compare") { const sync = () => { $("cOtherWrap").hidden = $("cWith").value !== "field"; $("cValWrap").hidden = $("cWith").value === "field"; }; $("cWith").onchange = sync; sync(); }
+  };
+  $("rType").onchange = drawCheck; drawCheck();
+  $("rTypesHelp").onclick = e => { e.preventDefault(); showTypes(); };
+  const collect = () => {
+    const t = $("rType").value, v = id => $(id) ? $(id).value : "";
+    const check = { type: t };
+    if (t === "allowed" || t === "forbidden") Object.assign(check, { field: v("cField"), values: v("cValues"), ignore_case: $("cCase").checked });
+    if (t === "required") check.fields = $("cFields").picked.slice();
+    if (t === "compare") { check.field = v("cField"); check.op = v("cOp"); if (v("cWith") === "field") check.other = v("cOther"); else check.value = v("cValue"); }
+    if (t === "text_amount") Object.assign(check, { text_field: v("cText"), labels: v("cLabels"), field: v("cField"), tolerance: v("cTol") });
+    if (t === "keyword") Object.assign(check, { text_field: v("cText"), words: v("cWords"), field: v("cField"), values: v("cValues") });
+    if (t === "ai") check.instruction = v("cInstr");
+    return { name: v("rName"), description: v("rDesc"), severity: v("rSev"), check, when, scope: { companies: v("rCompanies") },
+             enabled: r ? r.enabled : true };
+  };
+  let lastConf = "";
+  const showConf = (d, err) => {
+    const conf = (d && d.conflicts) || [], warns = (d && d.warnings) || [];
+    $("rSummary").classList.remove("hint");
+    show($("rSummary"), d && d.summary ? `${ic("check")} <b>This rule:</b> ${esc(d.summary)}` : "");
+    show($("rConf"), conf.length ? `<b>${esc(err || "Fix these conflicts before saving:")}</b><ul>${conf.map(x => `<li>${x.base ? ic("lock") + " " : ""}<b>${esc(x.name)}</b>: ${esc(x.text)}</li>`).join("")}</ul>`
+                     : err && !warns.length ? esc(err) : "");
+    show($("rWarn"), warns.length ? `<b>Warnings</b><ul>${warns.map(x => `<li><b>${esc(x.name)}</b>: ${esc(x.text)}</li>`).join("")}</ul>` : "");
+    const key = conf.map(x => x.name + x.text).join("|");
+    if (conf.length && key !== lastConf) { $("rConf").classList.remove("shake"); void $("rConf").offsetWidth; $("rConf").classList.add("shake"); }
+    lastConf = key;
+    baseAlert(conf.filter(x => x.base));
+    $("rSave").disabled = conf.length > 0; $("rSave").title = conf.length ? "Fix the conflict first" : "";
+  };
+  // As they type: quick, no AI. Only the answer for the latest form counts, so a slow reply about
+  // what was typed a moment ago can't overwrite the current one.
+  let checkSeq = 0;
+  const notReady = msg => {      // the form isn't a whole rule yet (e.g. no values): say what's missing, nothing else
+    show($("rSummary"), `${ic("circle-help")} ${esc(msg)}`); $("rSummary").classList.add("hint"); show($("rConf"), ""); show($("rWarn"), "");
+    lastConf = ""; baseAlert([]); $("rSave").disabled = true; $("rSave").title = msg;
+  };
+  const runCheck = async () => {
+    const seq = ++checkSeq;
+    try { const d = await api("/api/web/pr-check/rules/check", "POST", { rule: collect(), id: editingRule }); if (seq === checkSeq) showConf(d); return seq === checkSeq ? d : null; }
+    catch (e) { if (seq !== checkSeq) return null;
+      if (e.data && (e.data.conflicts || e.status === 409)) showConf(e.data, e.message); else notReady(e.message); return null; }
+  };
+  const liveCheck = () => { clearTimeout(liveCheck.t); liveCheck.t = setTimeout(runCheck, 450); };
+  const edited = e => { if (e.target.closest("#rAsk, #rNameWrap, #rSevRow")) return;      // these don't change what the rule means
+    if (reviewed && sig() === reviewed) return;
+    unreviewed(); liveCheck(); };
+  ed.addEventListener("input", edited); ed.addEventListener("change", edited);
+  $("rCancel").onclick = () => { ed.hidden = true; editingRule = null; baseAlert([]); };
+  $("rTry").onclick = async () => {
+    $("rTest").hidden = false; $("rTest").innerHTML = `<div class="row"><div class="spin"></div> Trying it on the last 7 days…</div>`;
+    try { const d = await api("/api/web/pr-check/rules/test", "POST", { rule: collect() });
+      $("rTest").innerHTML = d.text ? esc(d.text) : `<b>It would flag ${d.flagged} of ${d.rows} entries</b> ${d.newest ? "(the newest from the last 7 days)" : "uploaded in the last 7 days"}.` +
+        (d.examples.length ? `<ul>${d.examples.map(x => `<li>${esc(x.row)}: ${esc(x.problem)}</li>`).join("")}</ul>` : ""); }
+    catch (e) { $("rTest").innerHTML = e.data && e.data.list_access ? linkify(e.message) : esc(e.message); }
+  };
+  let confirmed = false, reviewed = "", told = [], round = 0;
+  const verb = r ? "Save rule" : "Add rule";
+  // What the review is about. The name, severity and owner can change after it without another one.
+  const sig = () => { const { name, severity, enabled, ...x } = collect(); return JSON.stringify(x); };
+  const saveText = t => $("rSave").innerHTML = `${ic(t === "Review rule" ? "shield-check" : "check")}${t}`;
+  const fill = (x, name) => { if (name) $("rName").value = x.name; $("rDesc").value = x.description || ""; if ($("cInstr")) $("cInstr").value = x.check.instruction || ""; };
+  const unreviewed = () => { reviewed = ""; confirmed = false; told = []; round = 0; show($("rAsk"), ""); $("rNameWrap").hidden = !r; saveText("Review rule"); };
+  // Every rule is reviewed before it can be added: VIRA names it, tidies the wording, asks about anything unclear, compares its
+  // meaning with the rule book, and says how it understood it. The person then reads that and adds the rule.
+  const review = async () => {
+    const mine = collect(), at = sig();
+    show($("rAsk"), `<div class="row" style="margin:0"><div class="spin"></div> VIRA is reviewing the rule…</div>`);
+    let d;
+    try { d = await api("/api/web/pr-check/rules/review", "POST", { rule: mine, id: editingRule, answers: told, round }); }
+    catch (e) { show($("rAsk"), ""); show($("rConf"), esc(e.message)); return; }
+    if (ed.hidden || sig() !== at) { if (!ed.hidden) show($("rAsk"), ""); return; }      // they changed it meanwhile
+    show($("rAsk"), ""); showConf(d);
+    if (d.conflicts.length) { $("rConf").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    if (d.questions.length) return ask(d.questions);
+    fill(d.rule, true); $("rNameWrap").hidden = false; reviewed = sig();
+    const reworded = d.changed.includes("instruction") || d.changed.includes("description");
+    const was = [["instruction", mine.check.instruction], ["description", mine.description]].filter(([k, v]) => v && d.changed.includes(k)).map(([, v]) => `“${esc(v)}”`);
+    show($("rAsk"), `<h4>Reviewed. Is this what you mean?</h4><div class="small">${reworded ? "VIRA tidied the wording above. " : ""}Read it, change anything you like, then ${r ? "save" : "add"} it.</div>
+      ${d.flags ? `<div class="ex"><b>Would flag</b><span>${esc(d.flags)}</span></div>` : ""}${d.ignores ? `<div class="ex"><b>Would not flag</b><span>${esc(d.ignores)}</span></div>` : ""}
+      ${was.length ? `<div class="was">You wrote: ${was.join(" · ")}</div>${told.length ? "" : `<div class="row"><button class="btn sm" id="rUndo">Use my wording</button></div>`}` : ""}`);
+    if ($("rUndo")) $("rUndo").onclick = () => { fill(mine); reviewed = sig(); $("rUndo").closest(".row").remove(); show($("rSummary"), ""); };
+    if (d.warnings.length) confirmed = true;
+    saveText(d.warnings.length ? `${verb} anyway` : verb);
+    $("rNameWrap").scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+  const ask = qs => {
+    show($("rAsk"), `<h4>${qs.length === 1 ? "One question" : "A few questions"} about this rule</h4><div class="small">So the rule flags exactly what you mean.</div>` +
+      qs.map((q, i) => `<div class="q">${esc(q.question)}</div><div class="opts">${q.options.map(o => `<button type="button" data-q="${i}">${esc(o)}</button>`).join("")}</div>
+        <input type="text" data-a="${i}" maxlength="300" placeholder="Or type your answer" aria-label="${esc(q.question)}">`).join("") +
+      `<div class="row"><button class="btn primary" id="rAnswer" disabled>Continue</button></div>`);
+    const inputs = [...$("rAsk").querySelectorAll("[data-a]")];
+    const picked = qs.map(() => ""), answer = i => inputs[i].value.trim() || picked[i];
+    const sync = () => { $("rAnswer").disabled = !qs.every((_, i) => answer(i));
+      $("rAsk").querySelectorAll("[data-q]").forEach(b => b.classList.toggle("on", picked[+b.dataset.q] === b.textContent)); };
+    $("rAsk").querySelectorAll("[data-q]").forEach(b => b.onclick = () => { picked[+b.dataset.q] = b.textContent; inputs[+b.dataset.q].value = ""; sync(); });
+    inputs.forEach((el, i) => el.oninput = () => { if (el.value.trim()) picked[i] = ""; sync(); });
+    $("rAnswer").onclick = () => { told = told.concat(qs.map((q, i) => ({ question: q.question, answer: answer(i) }))); round++; review(); };
+    $("rAsk").scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+  $("rSave").onclick = async () => {
+    $("rSave").disabled = true; clearTimeout(liveCheck.t); checkSeq++;
+    if (reviewed !== sig()) { try { await review(); } finally { $("rSave").disabled = !!lastConf; } return; }
+    try {
+      setState(await api(editingRule ? `/api/web/pr-check/rules/${editingRule}` : "/api/web/pr-check/rules", editingRule ? "PUT" : "POST",
+                         { rule: collect(), owner: $("rOwner").value, confirm: confirmed }));
+      ed.hidden = true; editingRule = null; baseAlert([]); toast(r ? "Rule saved" : "Rule added"); loadRuleHistory();
+    } catch (e) {
+      if (e.data && e.data.questions) { unreviewed(); ask(e.data.questions); return; }
+      showConf(e.data, e.message);
+      if (e.data && e.data.confirm) { confirmed = true; saveText(`${verb} anyway`); }
+    } finally { $("rSave").disabled = !!lastConf; }
+  };
+  ed.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+async function loadRuleHistory() {
+  try { const { history: h } = await api("/api/web/pr-check/rules/all/history");
+    $("ruleHist").innerHTML = `<tr><th>When</th><th>Rule</th><th>Change</th><th>Before</th><th>After</th><th>By</th></tr>` +
+      (h.length ? h.map(x => `<tr><td style="white-space:nowrap">${esc(x.at)}</td><td><b>${esc(x.name)}</b></td><td>${esc(x.action)}</td><td class="small">${esc(x.before)}</td>
+        <td class="small">${esc(x.after)}</td><td class="small">${esc(x.by)}</td></tr>`).join("") : `<tr><td colspan="6" class="empty">No changes yet.</td></tr>`);
+  } catch (e) { }
+}
+
+// ---------------------------------------------------------------- settings
+function renderSettings() {
+  $("gBy").innerHTML = Object.entries(S.groupings).map(([k, n]) => `<option value="${k}" ${k === S.settings.grouping ? "selected" : ""}>${esc(n)}</option>`).join("");
+  $("gMin").value = S.settings.min_group; $("gBy").disabled = $("gMin").disabled = $("gSave").disabled = !S.can_edit;
+  if (!S.can_edit) $("gSave").title = "You need the cash flow check rule book permission";
+}
+let gConfirm = false;
+$("gBy").onchange = () => { gConfirm = false; $("gSave").textContent = "Save"; if ($("gBy").value === "none") $("gMin").value = 1; };
+$("gSave").onclick = async () => {
+  $("gErr").hidden = $("gWarn").hidden = true;
+  try { setState(await api("/api/web/pr-check/settings", "PUT", { grouping: $("gBy").value, min_group: +$("gMin").value, confirm: gConfirm }));
+        gConfirm = false; $("gSave").textContent = "Save"; toast("Settings saved"); }
+  catch (e) { if (e.data && e.data.confirm) { gConfirm = true; $("gSave").textContent = "Save anyway"; show($("gWarn"), e.data.warnings.map(w => esc(w.text)).join("<br>")); }
+              else { $("gErr").textContent = e.message; $("gErr").hidden = false; } }
+};
+
+// ---------------------------------------------------------------- state
+function setState(d) {
+  S = d;
+  $("listLink").href = S.list_url;
+  $("aiNote").classList.toggle("off", !S.ai);
+  $("aiNote").title = S.ai ? "Claude reads each entry like a finance reviewer and quotes what it relied on"
+                           : "Claude isn't set up on this server, so only the rules will run";
+  $("aiNote").lastChild.textContent = S.ai ? "AI review included" : "AI review unavailable";
+  $("senderNote").textContent = `Each run covers the uploads you choose and emails you the report${S.sender ? ` from ${S.sender}` : " from your own mailbox"}. ` +
+    "People you copy get it too, with a link to stop receiving it.";
+  renderReports(); renderSchedules(); renderRules(); renderSettings(); renderAccess();
+}
+async function refreshState() { try { setState(await api("/api/web/pr-check")); } catch (e) { } }
+(async () => {
+  syncRun(); resetSched();
+  try { setState(await api("/api/web/pr-check")); } catch (e) { $("report").innerHTML = `<div class="card err">${esc(e.message)}</div>`; return; }
+  loadChoices();
+  const q = new URLSearchParams(location.search);
+  if (q.get("report")) loadReport(q.get("report"));
+  else if (location.hash === "#schedules" || (location.hash && document.querySelector(`[data-tab="${location.hash.slice(1)}"]`))) tab(location.hash.slice(1));
+})();
+</script>
+</body>
+</html>

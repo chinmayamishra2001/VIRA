@@ -1,0 +1,5149 @@
+[
+  {
+    "tower": "Access Connect",
+    "categories": [
+      {
+        "category": "Attendance & HRMS Issues",
+        "sub_categories": [
+          {
+            "sub_category": "Device Relocation"
+          },
+          {
+            "sub_category": "Device Replacement"
+          },
+          {
+            "sub_category": "Firmware Updates"
+          },
+          {
+            "sub_category": "Incorrect Attendance Calculation"
+          },
+          {
+            "sub_category": "New Device Installation"
+          }
+        ]
+      },
+      {
+        "category": "Device Installation & Configuration",
+        "sub_categories": [
+          {
+            "sub_category": "Device Freeze"
+          },
+          {
+            "sub_category": "Device Offline"
+          },
+          {
+            "sub_category": "Face Recognition Failure"
+          },
+          {
+            "sub_category": "Hardware Malfunction"
+          },
+          {
+            "sub_category": "Performance Issues"
+          }
+        ]
+      },
+      {
+        "category": "Performance & Support",
+        "sub_categories": [
+          {
+            "sub_category": "Employee Deactivation"
+          },
+          {
+            "sub_category": "New Employee Registration Issues"
+          }
+        ]
+      },
+      {
+        "category": "Training & Enablement",
+        "sub_categories": [
+          {
+            "sub_category": "Biometric Re-enrollment"
+          },
+          {
+            "sub_category": "User Updates"
+          }
+        ]
+      },
+      {
+        "category": "User Provisioning & Access",
+        "sub_categories": [
+          {
+            "sub_category": "Access Rights Changes"
+          },
+          {
+            "sub_category": "Attendance Not Appearing in HRMS"
+          },
+          {
+            "sub_category": "Attendance Sync Failure"
+          },
+          {
+            "sub_category": "Missing Check-In/Check-Out Records"
+          },
+          {
+            "sub_category": "Shift/Roster Mapping Issues"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tower": "CCTV",
+    "categories": [
+      {
+        "category": "Access Control",
+        "sub_categories": [
+          {
+            "sub_category": "User Access Request"
+          }
+        ]
+      },
+      {
+        "category": "Camera",
+        "sub_categories": [
+          {
+            "sub_category": "Camera Host Name"
+          },
+          {
+            "sub_category": "Camera Issue"
+          },
+          {
+            "sub_category": "Camera Maintenance"
+          },
+          {
+            "sub_category": "Camera Relocation"
+          }
+        ]
+      },
+      {
+        "category": "Network System",
+        "sub_categories": [
+          {
+            "sub_category": "DVR Offline"
+          },
+          {
+            "sub_category": "NVR Offline"
+          }
+        ]
+      },
+      {
+        "category": "Recording System",
+        "sub_categories": [
+          {
+            "sub_category": "Playback Issue"
+          },
+          {
+            "sub_category": "Recording Failure"
+          },
+          {
+            "sub_category": "Recording Request"
+          }
+        ]
+      },
+      {
+        "category": "Storage System",
+        "sub_categories": [
+          {
+            "sub_category": "Disk Failure"
+          },
+          {
+            "sub_category": "Storage Full"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tower": "Hardware",
+    "categories": [
+      {
+        "category": "Access Point",
+        "sub_categories": [
+          {
+            "sub_category": "Access Point Issue"
+          },
+          {
+            "sub_category": "Relocation / Shifting"
+          },
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Asset Management",
+        "sub_categories": [
+          {
+            "sub_category": "Asset Transfer"
+          },
+          {
+            "sub_category": "Employee Separation"
+          },
+          {
+            "sub_category": "Incorrect Allocation"
+          }
+        ]
+      },
+      {
+        "category": "Barcode Scanner",
+        "sub_categories": [
+          {
+            "sub_category": "Barcode Scanner Issue"
+          },
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Biometric Machine",
+        "sub_categories": [
+          {
+            "sub_category": "Key Request"
+          },
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "BTS - Telecoms",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Cable Tie",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Cable Tray",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Category 6 Cable (Cat 6)",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "CCTV Camera",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "CCTV Hard Drive",
+        "sub_categories": [
+          {
+            "sub_category": "CCTV Hard Drive Issue"
+          },
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "CMOS Battery Coin 3V",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Coaxial Cable",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Conference Speaker",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          },
+          {
+            "sub_category": "Speaker Issue"
+          }
+        ]
+      },
+      {
+        "category": "Conference Webcam",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          },
+          {
+            "sub_category": "Webcam Issue"
+          }
+        ]
+      },
+      {
+        "category": "Cordless Drilling Machine",
+        "sub_categories": [
+          {
+            "sub_category": "Cordless Drilling Machine Issue"
+          },
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "CUG SIM",
+        "sub_categories": [
+          {
+            "sub_category": "Airtime - Top UP / Adjustment"
+          },
+          {
+            "sub_category": "App Issue"
+          },
+          {
+            "sub_category": "Issue"
+          },
+          {
+            "sub_category": "Lost / Stolen"
+          },
+          {
+            "sub_category": "NIN Issue"
+          },
+          {
+            "sub_category": "Request"
+          },
+          {
+            "sub_category": "SIM Damaged"
+          }
+        ]
+      },
+      {
+        "category": "D-Port to VGA Adapter",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Desktop / AIO / WorkStation",
+        "sub_categories": [
+          {
+            "sub_category": "Audio Jack Issue"
+          },
+          {
+            "sub_category": "Bluetooth Issue"
+          },
+          {
+            "sub_category": "Booting Issue"
+          },
+          {
+            "sub_category": "Collection"
+          },
+          {
+            "sub_category": "Configuration"
+          },
+          {
+            "sub_category": "Damaged"
+          },
+          {
+            "sub_category": "Display Brightness"
+          },
+          {
+            "sub_category": "Display Driver Issue"
+          },
+          {
+            "sub_category": "Ethernet Port Issue"
+          },
+          {
+            "sub_category": "HDMI Port Issue"
+          },
+          {
+            "sub_category": "Issue"
+          },
+          {
+            "sub_category": "Keyboard Not Working"
+          },
+          {
+            "sub_category": "LAN Port Issue"
+          },
+          {
+            "sub_category": "Microphone Issue"
+          },
+          {
+            "sub_category": "Missing/Broken Keys"
+          },
+          {
+            "sub_category": "Operating System Support"
+          },
+          {
+            "sub_category": "Power Button Issue"
+          },
+          {
+            "sub_category": "Power Cord"
+          },
+          {
+            "sub_category": "Powering On Issue"
+          },
+          {
+            "sub_category": "Relocation / Shifting"
+          },
+          {
+            "sub_category": "Request"
+          },
+          {
+            "sub_category": "Screen Issue"
+          },
+          {
+            "sub_category": "Speaker Issue"
+          },
+          {
+            "sub_category": "Unexpected Shutdown"
+          },
+          {
+            "sub_category": "USB Port Issue"
+          },
+          {
+            "sub_category": "Webcam Issue"
+          },
+          {
+            "sub_category": "Wi-Fi Adapter Issue"
+          },
+          {
+            "sub_category": "Working Slow"
+          }
+        ]
+      },
+      {
+        "category": "Desktop / AIO / Workstation Charger",
+        "sub_categories": [
+          {
+            "sub_category": "Desktop / AIO / Workstation Charger Issue"
+          },
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Digital Multimeter",
+        "sub_categories": [
+          {
+            "sub_category": "Digital Multimeter Issue"
+          },
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "DVR",
+        "sub_categories": [
+          {
+            "sub_category": "DVR Issue"
+          },
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Earthing Materials",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Explosion Proof Phone",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Face Plate",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Fiber Cable",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Fiber Distribution Box",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Fischer Screw",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Garmin - GPS",
+        "sub_categories": [
+          {
+            "sub_category": "Garmin - GPS Issue"
+          },
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Gigabit Ethernet Fiber Media Converter",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "HDD - Storage Drive",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "HDMI Cable",
+        "sub_categories": [
+          {
+            "sub_category": "HDMI Issue"
+          },
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "HDMI IP RJ45 Network Cable Video Extender",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "HDMI Splitter",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Headphone",
+        "sub_categories": [
+          {
+            "sub_category": "Headphone Issue"
+          },
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "HP Stylus Pen",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "IDU - Telecoms",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "IF Cable - Telecoms",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Indoor Booster",
+        "sub_categories": [
+          {
+            "sub_category": "Indoor Booster Issue"
+          },
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Inverter",
+        "sub_categories": [
+          {
+            "sub_category": "Inverter Issue"
+          },
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "IP Camera Tester",
+        "sub_categories": [
+          {
+            "sub_category": "IP Camera Tester Issue"
+          },
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "IP Phone",
+        "sub_categories": [
+          {
+            "sub_category": "Call Forwarding Request"
+          },
+          {
+            "sub_category": "Call Issue"
+          },
+          {
+            "sub_category": "DECT IP Base Station Request"
+          },
+          {
+            "sub_category": "Extension Change Request"
+          },
+          {
+            "sub_category": "Extension Setup Request"
+          },
+          {
+            "sub_category": "IP Phone Issue"
+          },
+          {
+            "sub_category": "Lost / Stolen"
+          },
+          {
+            "sub_category": "Relocation / Shifting"
+          },
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Keystone Jack",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "LAN Cable",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          },
+          {
+            "sub_category": "Restructuring"
+          }
+        ]
+      },
+      {
+        "category": "LAN Tester",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Laptop",
+        "sub_categories": [
+          {
+            "sub_category": "Audio Jack Issue"
+          },
+          {
+            "sub_category": "Battery Issue"
+          },
+          {
+            "sub_category": "Bluetooth Issue"
+          },
+          {
+            "sub_category": "Booting Issue"
+          },
+          {
+            "sub_category": "Broken Hinge"
+          },
+          {
+            "sub_category": "Collection"
+          },
+          {
+            "sub_category": "Configuration"
+          },
+          {
+            "sub_category": "Damaged"
+          },
+          {
+            "sub_category": "Display Brightness"
+          },
+          {
+            "sub_category": "Display Driver Issue"
+          },
+          {
+            "sub_category": "Ethernet Port Issue"
+          },
+          {
+            "sub_category": "Excessive Noise"
+          },
+          {
+            "sub_category": "Fingerprint Reader Issue"
+          },
+          {
+            "sub_category": "HDMI Port Issue"
+          },
+          {
+            "sub_category": "Issue"
+          },
+          {
+            "sub_category": "Keyboard Issue"
+          },
+          {
+            "sub_category": "LAN Port Issue"
+          },
+          {
+            "sub_category": "Lost / Stolen"
+          },
+          {
+            "sub_category": "Microphone Issue"
+          },
+          {
+            "sub_category": "Missing/Broken Keys"
+          },
+          {
+            "sub_category": "Monitor Connection Issue"
+          },
+          {
+            "sub_category": "Operating System Support"
+          },
+          {
+            "sub_category": "Overheating"
+          },
+          {
+            "sub_category": "Power Button Issue"
+          },
+          {
+            "sub_category": "Power Cord"
+          },
+          {
+            "sub_category": "Powering On Issue"
+          },
+          {
+            "sub_category": "Relocation / Shifting"
+          },
+          {
+            "sub_category": "Request"
+          },
+          {
+            "sub_category": "Screen Issue"
+          },
+          {
+            "sub_category": "Speaker Issue"
+          },
+          {
+            "sub_category": "Touchpad Not Working"
+          },
+          {
+            "sub_category": "Unexpected Shutdown"
+          },
+          {
+            "sub_category": "USB Port Issue"
+          },
+          {
+            "sub_category": "Webcam Issue"
+          },
+          {
+            "sub_category": "Wi-Fi Adapter Issue"
+          },
+          {
+            "sub_category": "Working Slow"
+          }
+        ]
+      },
+      {
+        "category": "Laptop Bag",
+        "sub_categories": [
+          {
+            "sub_category": "Laptop Bag Damaged"
+          },
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Laptop Battery",
+        "sub_categories": [
+          {
+            "sub_category": "Laptop Battery Issue"
+          },
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Laptop Charger",
+        "sub_categories": [
+          {
+            "sub_category": "Laptop Charger Issue"
+          },
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Laptop Lock",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Memory Card",
+        "sub_categories": [
+          {
+            "sub_category": "Memory Card Issue"
+          },
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Mobile Mi-Fi Router",
+        "sub_categories": [
+          {
+            "sub_category": "Mobile Mi-Fi Router Issue"
+          },
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Mobile Phone",
+        "sub_categories": [
+          {
+            "sub_category": "Lost / Stolen"
+          },
+          {
+            "sub_category": "MDM Configuration"
+          },
+          {
+            "sub_category": "Phone Issue"
+          },
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Monitor",
+        "sub_categories": [
+          {
+            "sub_category": "Cracked / Broken Screen"
+          },
+          {
+            "sub_category": "Issue"
+          },
+          {
+            "sub_category": "Power Cable Request"
+          },
+          {
+            "sub_category": "Relocation / Shifting"
+          },
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Moxa Uport",
+        "sub_categories": [
+          {
+            "sub_category": "Moxa Uport Issue"
+          },
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Nail",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Network Rack",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "New Joiner Request",
+        "sub_categories": [
+          {
+            "sub_category": "CUG Sim"
+          },
+          {
+            "sub_category": "Desktop"
+          },
+          {
+            "sub_category": "Desktop & CUG Sim"
+          },
+          {
+            "sub_category": "Desktop & Mobile Phone & CUG Sim"
+          },
+          {
+            "sub_category": "Laptop"
+          },
+          {
+            "sub_category": "Laptop & CUG Sim"
+          },
+          {
+            "sub_category": "Laptop & Mobile Phone & CUG Sim"
+          },
+          {
+            "sub_category": "Mobile Phone & CUG Sim"
+          }
+        ]
+      },
+      {
+        "category": "NVR",
+        "sub_categories": [
+          {
+            "sub_category": "NVR Issue"
+          },
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "ODU - Telecoms",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Outdoor Booster",
+        "sub_categories": [
+          {
+            "sub_category": "Outdoor Booster Issue"
+          },
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Pen Drive",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Plastic eTag",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Pole Mount",
+        "sub_categories": [
+          {
+            "sub_category": "CCTV - Request"
+          },
+          {
+            "sub_category": "Point to Point Radio - Request"
+          },
+          {
+            "sub_category": "Telecoms - Request"
+          }
+        ]
+      },
+      {
+        "category": "Power Distribution Unit",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Presentation Controller",
+        "sub_categories": [
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "Presentation Controller Issue"
+          },
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Printer",
+        "sub_categories": [
+          {
+            "sub_category": "Colour Printing Request"
+          },
+          {
+            "sub_category": "ID Card Printer Issue"
+          },
+          {
+            "sub_category": "ID Card Printer Request"
+          },
+          {
+            "sub_category": "Printer Configuration in System"
+          },
+          {
+            "sub_category": "Printer Issue"
+          },
+          {
+            "sub_category": "Printing Issue"
+          },
+          {
+            "sub_category": "Relocation / Shifting"
+          },
+          {
+            "sub_category": "Request"
+          },
+          {
+            "sub_category": "Scan Configuration in System"
+          },
+          {
+            "sub_category": "Scan Issue"
+          }
+        ]
+      },
+      {
+        "category": "Printer Parts",
+        "sub_categories": [
+          {
+            "sub_category": "HP - Imaging Drum"
+          },
+          {
+            "sub_category": "ID Card Printer - Holder / Lanyard"
+          },
+          {
+            "sub_category": "ID Card Printer - Jacket"
+          },
+          {
+            "sub_category": "ID Card Printer - Plain Smart Ultra Card"
+          },
+          {
+            "sub_category": "Kyocera - Developer"
+          },
+          {
+            "sub_category": "Kyocera - Development Unit"
+          },
+          {
+            "sub_category": "Kyocera - Drum Unit"
+          },
+          {
+            "sub_category": "Kyocera - Feed Pulley"
+          },
+          {
+            "sub_category": "Kyocera - Fixing Unit"
+          },
+          {
+            "sub_category": "Kyocera - Paper Dust Remover"
+          },
+          {
+            "sub_category": "Kyocera - Paper Feed Pulleys"
+          },
+          {
+            "sub_category": "Kyocera - Seperation Guide"
+          },
+          {
+            "sub_category": "Kyocera - Seperation Pad"
+          },
+          {
+            "sub_category": "Kyocera - Seperation Pulley"
+          },
+          {
+            "sub_category": "Kyocera - Transfer Belt Unit"
+          },
+          {
+            "sub_category": "Kyocera - Transfer Unit"
+          },
+          {
+            "sub_category": "Kyocera - Waste Toner Box"
+          },
+          {
+            "sub_category": "Ricoh - Development Unit"
+          },
+          {
+            "sub_category": "Ricoh - Fuser Unit"
+          },
+          {
+            "sub_category": "Ricoh - Fusing Sleeve Unit"
+          },
+          {
+            "sub_category": "Ricoh - Image Transfer Cleaning Unit"
+          },
+          {
+            "sub_category": "Ricoh - ITB Unit"
+          },
+          {
+            "sub_category": "Ricoh - PCDU"
+          },
+          {
+            "sub_category": "Ricoh - PCU"
+          },
+          {
+            "sub_category": "Ricoh - Pressure Roller"
+          },
+          {
+            "sub_category": "Ricoh - Waste Toner Box"
+          },
+          {
+            "sub_category": "Sharp - Blade Kit"
+          },
+          {
+            "sub_category": "Sharp - Developer"
+          },
+          {
+            "sub_category": "Sharp - Developer Unit"
+          },
+          {
+            "sub_category": "Sharp - Drive Gear"
+          },
+          {
+            "sub_category": "Sharp - Drive Motor"
+          },
+          {
+            "sub_category": "Sharp - Drum"
+          },
+          {
+            "sub_category": "Sharp - Fuser Seperation Plate"
+          },
+          {
+            "sub_category": "Sharp - Fuser Unit"
+          },
+          {
+            "sub_category": "Sharp - Fusing Belt"
+          },
+          {
+            "sub_category": "Sharp - Fusing Fixing Film"
+          },
+          {
+            "sub_category": "Sharp - Main Charger"
+          },
+          {
+            "sub_category": "Sharp - MFPC Board (Controller Board)"
+          },
+          {
+            "sub_category": "Sharp - Plate"
+          },
+          {
+            "sub_category": "Sharp - Pressure Roller / Lower Heater Roller"
+          },
+          {
+            "sub_category": "Sharp - Primary Transfer Belt"
+          },
+          {
+            "sub_category": "Sharp - Primary Transfer Blade"
+          },
+          {
+            "sub_category": "Sharp - PTC Unit (Pre Transfer Charger Kit)"
+          },
+          {
+            "sub_category": "Sharp - SD Card"
+          },
+          {
+            "sub_category": "Sharp - Seperation Blade"
+          },
+          {
+            "sub_category": "Sharp - Spring"
+          },
+          {
+            "sub_category": "Sharp - Thermistor"
+          },
+          {
+            "sub_category": "Sharp - Waste Toner Box"
+          }
+        ]
+      },
+      {
+        "category": "Projector",
+        "sub_categories": [
+          {
+            "sub_category": "Projector Issue"
+          },
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "PVC Pipe",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Radio",
+        "sub_categories": [
+          {
+            "sub_category": "Radio Issue"
+          },
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "RAM - (Random Access Memory)",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "RFID Reader",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          },
+          {
+            "sub_category": "RFID Reader Issue"
+          }
+        ]
+      },
+      {
+        "category": "RJ45 Connector",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "RJ45 Console Cable",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "RJ45 Crimping Tool",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Router",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          },
+          {
+            "sub_category": "Router Issue"
+          }
+        ]
+      },
+      {
+        "category": "RS232 Serial Printer Cable",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          },
+          {
+            "sub_category": "RS232 Serial Printer Cable Issue"
+          }
+        ]
+      },
+      {
+        "category": "Scanner",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          },
+          {
+            "sub_category": "Scanner Issue"
+          }
+        ]
+      },
+      {
+        "category": "Size A0 Paper",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Sophos",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          },
+          {
+            "sub_category": "Sophos Issue"
+          }
+        ]
+      },
+      {
+        "category": "SSD - Storage Drive",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Stabilizer",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          },
+          {
+            "sub_category": "Stabilizer Issue"
+          }
+        ]
+      },
+      {
+        "category": "Starlink",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          },
+          {
+            "sub_category": "Starlink Issue"
+          }
+        ]
+      },
+      {
+        "category": "Surge Protector",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Switch",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          },
+          {
+            "sub_category": "Switch Issue"
+          }
+        ]
+      },
+      {
+        "category": "Television",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          },
+          {
+            "sub_category": "Television Issue"
+          }
+        ]
+      },
+      {
+        "category": "Toner (Printer Ink)",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Toolbox",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Toolbox Bag",
+        "sub_categories": [
+          {
+            "sub_category": "Damaged"
+          },
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "TV Guard",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Type C - USB Hub Adapter",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          },
+          {
+            "sub_category": "Type C - USB Hub Adapter Issue"
+          }
+        ]
+      },
+      {
+        "category": "UPS",
+        "sub_categories": [
+          {
+            "sub_category": "Power Cable Request"
+          },
+          {
+            "sub_category": "Request"
+          },
+          {
+            "sub_category": "UPS Issue - Office"
+          },
+          {
+            "sub_category": "UPS Issue - Residence"
+          }
+        ]
+      },
+      {
+        "category": "UPS Battery",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "USB Extender",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "USB to LAN Adapter",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          },
+          {
+            "sub_category": "USB to LAN Adapter Issue"
+          }
+        ]
+      },
+      {
+        "category": "VGA Cable",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "VSAT-KA Band",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          },
+          {
+            "sub_category": "VSAT-KA Band Issue"
+          }
+        ]
+      },
+      {
+        "category": "Walkie Talkie",
+        "sub_categories": [
+          {
+            "sub_category": "Battery Request"
+          },
+          {
+            "sub_category": "Charger Request"
+          },
+          {
+            "sub_category": "Configuration"
+          },
+          {
+            "sub_category": "Request"
+          },
+          {
+            "sub_category": "Walkie Talkie Issue"
+          }
+        ]
+      },
+      {
+        "category": "Waterproof Adaptor Box",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          }
+        ]
+      },
+      {
+        "category": "Wired Keyboard",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          },
+          {
+            "sub_category": "Wired Keyboard Issue"
+          }
+        ]
+      },
+      {
+        "category": "Wired Mouse",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          },
+          {
+            "sub_category": "Wired Mouse Issue"
+          }
+        ]
+      },
+      {
+        "category": "Wireless Combo (Keyboard & Mouse)",
+        "sub_categories": [
+          {
+            "sub_category": "Request"
+          },
+          {
+            "sub_category": "Wireless Combo Issue"
+          }
+        ]
+      },
+      {
+        "category": "Wireless Mouse",
+        "sub_categories": [
+          {
+            "sub_category": "Issue"
+          },
+          {
+            "sub_category": "Request"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tower": "ICT - Servers",
+    "categories": [
+      {
+        "category": "Cloud Server",
+        "sub_categories": [
+          {
+            "sub_category": "Cloud Compute Issue"
+          },
+          {
+            "sub_category": "Cloud Memory/CPU Allocation"
+          },
+          {
+            "sub_category": "Cloud Operating System Issue"
+          },
+          {
+            "sub_category": "Cloud Storage Issue"
+          },
+          {
+            "sub_category": "Cloud VM Provisioning"
+          }
+        ]
+      },
+      {
+        "category": "General Support",
+        "sub_categories": [
+          {
+            "sub_category": "Application Access"
+          },
+          {
+            "sub_category": "Application Server Issue"
+          },
+          {
+            "sub_category": "File Server / NAS - Issue"
+          },
+          {
+            "sub_category": "File Server / NAS - Request"
+          },
+          {
+            "sub_category": "Server Access"
+          },
+          {
+            "sub_category": "Storage Capacity Increase"
+          }
+        ]
+      },
+      {
+        "category": "Physical Server",
+        "sub_categories": [
+          {
+            "sub_category": "BIOS/UEFI/Firmware Issue"
+          },
+          {
+            "sub_category": "Boot/POST Failure"
+          },
+          {
+            "sub_category": "CPU/Processor Failure"
+          },
+          {
+            "sub_category": "Fan Failure / Thermal Issue"
+          },
+          {
+            "sub_category": "Hardware Monitoring Alerts (SNMP/IPMI)"
+          },
+          {
+            "sub_category": "Memory (DIMM) Error"
+          },
+          {
+            "sub_category": "Physical Disk Failure"
+          },
+          {
+            "sub_category": "Power Supply Unit (PSU) Failure"
+          },
+          {
+            "sub_category": "RAID Battery (BBU) Failure"
+          },
+          {
+            "sub_category": "RAID Controller Failure"
+          },
+          {
+            "sub_category": "Remote Management Controller (iDRAC/iLO/IPMI)"
+          },
+          {
+            "sub_category": "Server Allocation/Reallocation"
+          },
+          {
+            "sub_category": "Server Deployment & Provisioning"
+          }
+        ]
+      },
+      {
+        "category": "Virtual Server",
+        "sub_categories": [
+          {
+            "sub_category": "Datastore Issue"
+          },
+          {
+            "sub_category": "Host Cluster Issue"
+          },
+          {
+            "sub_category": "Hypervisor/Virtualization Platform"
+          },
+          {
+            "sub_category": "Snapshot Management"
+          },
+          {
+            "sub_category": "Virtual Storage Issue"
+          },
+          {
+            "sub_category": "VM Backup & Restore"
+          },
+          {
+            "sub_category": "VM Deprovisioning"
+          },
+          {
+            "sub_category": "VM Failover Issue"
+          },
+          {
+            "sub_category": "VM Performance"
+          },
+          {
+            "sub_category": "VM Provisioning"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tower": "In-House Applications",
+    "categories": [
+      {
+        "category": "ERP Software",
+        "sub_categories": [
+          {
+            "sub_category": "Change User’s Access Level"
+          },
+          {
+            "sub_category": "Fix Incorrect Entries (e.g., Wrong Quantity, Dates, Status)"
+          },
+          {
+            "sub_category": "Incorrect Data Allowed to be Saved or Missing Checks"
+          },
+          {
+            "sub_category": "Master Data Creation"
+          },
+          {
+            "sub_category": "Remove Incorrect / Duplicate Entries"
+          },
+          {
+            "sub_category": "Server Slow Performance"
+          },
+          {
+            "sub_category": "Unexpected Behaviour or Error Messages"
+          },
+          {
+            "sub_category": "Upload / Update Opening Stock"
+          },
+          {
+            "sub_category": "User Access Request"
+          }
+        ]
+      },
+      {
+        "category": "eTag Software",
+        "sub_categories": [
+          {
+            "sub_category": "Logistics Management Issue"
+          },
+          {
+            "sub_category": "Software Modification"
+          },
+          {
+            "sub_category": "UHF Reader/Tag Set-Up"
+          }
+        ]
+      },
+      {
+        "category": "File Sharing App",
+        "sub_categories": [
+          {
+            "sub_category": "Modify System Functionality"
+          },
+          {
+            "sub_category": "User Access Request"
+          }
+        ]
+      },
+      {
+        "category": "Hydrocarbon Accounting App",
+        "sub_categories": [
+          {
+            "sub_category": "App Deployment"
+          },
+          {
+            "sub_category": "Server Environment Setup"
+          }
+        ]
+      },
+      {
+        "category": "Installers App",
+        "sub_categories": [
+          {
+            "sub_category": "Extend/Modify Existing Functionality"
+          },
+          {
+            "sub_category": "Photo not Uploading Issue"
+          },
+          {
+            "sub_category": "Resolve Other Issues"
+          },
+          {
+            "sub_category": "User Access Request"
+          },
+          {
+            "sub_category": "User Login Issue"
+          }
+        ]
+      },
+      {
+        "category": "IRS Software",
+        "sub_categories": [
+          {
+            "sub_category": "Change User’s Access Level"
+          },
+          {
+            "sub_category": "Master Data Creation"
+          },
+          {
+            "sub_category": "Resolve Other Issues"
+          },
+          {
+            "sub_category": "User Access Request"
+          }
+        ]
+      },
+      {
+        "category": "KHNL Customer On-Boarding App",
+        "sub_categories": [
+          {
+            "sub_category": "Customer Approval Issue"
+          },
+          {
+            "sub_category": "Extend/Modify Existing Functionality"
+          },
+          {
+            "sub_category": "File Upload / Download Issue"
+          },
+          {
+            "sub_category": "Resolve Integration Issue with Epicor"
+          },
+          {
+            "sub_category": "User Access Request"
+          }
+        ]
+      },
+      {
+        "category": "Maestro Payroll App",
+        "sub_categories": [
+          {
+            "sub_category": "Folder Access to User"
+          },
+          {
+            "sub_category": "Resolve Other Issues"
+          },
+          {
+            "sub_category": "SSL Certificate Renewal"
+          },
+          {
+            "sub_category": "User Access Request"
+          }
+        ]
+      },
+      {
+        "category": "Payroll System (Oil Manpower)",
+        "sub_categories": [
+          {
+            "sub_category": "Add New Allowance / Deduction"
+          },
+          {
+            "sub_category": "Add New User"
+          },
+          {
+            "sub_category": "Excel Export Error"
+          },
+          {
+            "sub_category": "Modify Payroll Computation Logic"
+          },
+          {
+            "sub_category": "Payroll Computation Error"
+          }
+        ]
+      },
+      {
+        "category": "Psychometric App",
+        "sub_categories": [
+          {
+            "sub_category": "Plugin Error"
+          },
+          {
+            "sub_category": "Security Issue"
+          },
+          {
+            "sub_category": "System Performance Issue"
+          },
+          {
+            "sub_category": "User Access Request"
+          }
+        ]
+      },
+      {
+        "category": "Ticketing Automation System App",
+        "sub_categories": [
+          {
+            "sub_category": "App Deployment"
+          },
+          {
+            "sub_category": "Server Environment Setup"
+          }
+        ]
+      },
+      {
+        "category": "Whistle Blower App",
+        "sub_categories": [
+          {
+            "sub_category": "Add/Remove Form Fields"
+          },
+          {
+            "sub_category": "Email Delivery Issue"
+          },
+          {
+            "sub_category": "Modify Form Logic"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tower": "InfoSec",
+    "categories": [
+      {
+        "category": "Access & Authentication Violations",
+        "sub_categories": [
+          {
+            "sub_category": "Brute Force Attack"
+          },
+          {
+            "sub_category": "Session Hijacking"
+          }
+        ]
+      },
+      {
+        "category": "Access & Identity Management",
+        "sub_categories": [
+          {
+            "sub_category": "PAM"
+          }
+        ]
+      },
+      {
+        "category": "Data Security & Privacy",
+        "sub_categories": [
+          {
+            "sub_category": "Data Encryption"
+          }
+        ]
+      },
+      {
+        "category": "DLP",
+        "sub_categories": [
+          {
+            "sub_category": "Identity & Access Control"
+          }
+        ]
+      },
+      {
+        "category": "Endpoint & Cloud Security",
+        "sub_categories": [
+          {
+            "sub_category": "EDR"
+          }
+        ]
+      },
+      {
+        "category": "Governance Risk & Compliance (GRC)",
+        "sub_categories": [
+          {
+            "sub_category": "Penetration Testing"
+          },
+          {
+            "sub_category": "Third Party Risk Assessment"
+          },
+          {
+            "sub_category": "Vulnerability Assessment"
+          }
+        ]
+      },
+      {
+        "category": "Security Incident",
+        "sub_categories": [
+          {
+            "sub_category": "Data Incident / Data Breach"
+          },
+          {
+            "sub_category": "Denial of Service"
+          },
+          {
+            "sub_category": "Malicious Code Execution"
+          },
+          {
+            "sub_category": "Social Engineering"
+          },
+          {
+            "sub_category": "Tunnel Down"
+          },
+          {
+            "sub_category": "Unauthorised Access"
+          },
+          {
+            "sub_category": "VPN Issue"
+          }
+        ]
+      },
+      {
+        "category": "Security Service Request",
+        "sub_categories": [
+          {
+            "sub_category": "Access Management"
+          },
+          {
+            "sub_category": "File Server / NAS - Request"
+          },
+          {
+            "sub_category": "MDM - QR Code Creation"
+          },
+          {
+            "sub_category": "MDM - Wipe"
+          },
+          {
+            "sub_category": "Security Architecture"
+          },
+          {
+            "sub_category": "Sophos Configuration"
+          },
+          {
+            "sub_category": "Sophos Password Reset"
+          },
+          {
+            "sub_category": "Threat & Incident Response"
+          },
+          {
+            "sub_category": "USB Access"
+          },
+          {
+            "sub_category": "Vulnerability Management"
+          }
+        ]
+      },
+      {
+        "category": "Vulnerability & Threat Management",
+        "sub_categories": [
+          {
+            "sub_category": "Patch Management"
+          },
+          {
+            "sub_category": "Threat Management"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tower": "Ivalua",
+    "categories": [
+      {
+        "category": "Contract Management",
+        "sub_categories": [
+          {
+            "sub_category": "Contract Creation & Amendment"
+          },
+          {
+            "sub_category": "Contract Workflow Issue"
+          },
+          {
+            "sub_category": "Repository Access"
+          }
+        ]
+      },
+      {
+        "category": "Integration",
+        "sub_categories": [
+          {
+            "sub_category": "Alert / Notification not Triggering"
+          },
+          {
+            "sub_category": "Integration Issue / Error"
+          },
+          {
+            "sub_category": "Interface Failure"
+          },
+          {
+            "sub_category": "Master Data Sync"
+          }
+        ]
+      },
+      {
+        "category": "Others",
+        "sub_categories": [
+          {
+            "sub_category": "Application very Slow"
+          }
+        ]
+      },
+      {
+        "category": "Procurement",
+        "sub_categories": [
+          {
+            "sub_category": "PR / SR not Reflecting"
+          },
+          {
+            "sub_category": "PR / SR Uploading Issue"
+          }
+        ]
+      },
+      {
+        "category": "Reporting & Analytics",
+        "sub_categories": [
+          {
+            "sub_category": "Dashboard Issue / Access Issue"
+          },
+          {
+            "sub_category": "Data Discrepancy"
+          },
+          {
+            "sub_category": "Report Access"
+          }
+        ]
+      },
+      {
+        "category": "Sourcing",
+        "sub_categories": [
+          {
+            "sub_category": "Approval Flow / Workflow Issue"
+          },
+          {
+            "sub_category": "Award / QCS Support"
+          },
+          {
+            "sub_category": "Prepare RFQ/RFP"
+          },
+          {
+            "sub_category": "Proposal / Bid Submission Issue"
+          },
+          {
+            "sub_category": "Re-open Technical / Financial Envelop"
+          }
+        ]
+      },
+      {
+        "category": "Technical Support",
+        "sub_categories": [
+          {
+            "sub_category": "Access Problem"
+          },
+          {
+            "sub_category": "Error Message"
+          },
+          {
+            "sub_category": "Performance Issue"
+          }
+        ]
+      },
+      {
+        "category": "User Management",
+        "sub_categories": [
+          {
+            "sub_category": "Profile Change / Modification"
+          },
+          {
+            "sub_category": "Request for New Account Creation"
+          },
+          {
+            "sub_category": "SSO not working / Problem"
+          },
+          {
+            "sub_category": "Unable to Login / Password not working / Forgot Password"
+          }
+        ]
+      },
+      {
+        "category": "Vendor Management",
+        "sub_categories": [
+          {
+            "sub_category": "Supplier Qualification"
+          },
+          {
+            "sub_category": "Vendor Onboarding Assistance"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tower": "M365",
+    "categories": [
+      {
+        "category": "Access Management",
+        "sub_categories": [
+          {
+            "sub_category": "Account Issue"
+          },
+          {
+            "sub_category": "Multi-Factor Authentication (MFA)"
+          },
+          {
+            "sub_category": "Password Reset"
+          }
+        ]
+      },
+      {
+        "category": "Exchange Online",
+        "sub_categories": [
+          {
+            "sub_category": "Account Creation"
+          },
+          {
+            "sub_category": "Account Deactivation"
+          },
+          {
+            "sub_category": "Archive"
+          },
+          {
+            "sub_category": "Distribution Lists"
+          },
+          {
+            "sub_category": "Email Configuration"
+          },
+          {
+            "sub_category": "Email Issue"
+          },
+          {
+            "sub_category": "Email Rule"
+          },
+          {
+            "sub_category": "License Allocation"
+          },
+          {
+            "sub_category": "Mailbox Provisioning"
+          },
+          {
+            "sub_category": "Profile Update"
+          },
+          {
+            "sub_category": "Shared Mailbox"
+          },
+          {
+            "sub_category": "Whitelisting"
+          }
+        ]
+      },
+      {
+        "category": "M365 Apps",
+        "sub_categories": [
+          {
+            "sub_category": "License"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Microsoft Copilot Issue"
+          },
+          {
+            "sub_category": "Microsoft Excel Issue"
+          },
+          {
+            "sub_category": "Microsoft Outlook Issue"
+          },
+          {
+            "sub_category": "Microsoft PowerPoint Issue"
+          },
+          {
+            "sub_category": "Microsoft Report Builder"
+          },
+          {
+            "sub_category": "Microsoft Word Issue"
+          }
+        ]
+      },
+      {
+        "category": "Microsoft Purview / Defender",
+        "sub_categories": [
+          {
+            "sub_category": "Conditional Access blockages"
+          },
+          {
+            "sub_category": "Phishing/Spam Reporting"
+          }
+        ]
+      },
+      {
+        "category": "Microsoft Teams",
+        "sub_categories": [
+          {
+            "sub_category": "Configuration"
+          },
+          {
+            "sub_category": "Group Addition Request"
+          },
+          {
+            "sub_category": "Issue"
+          },
+          {
+            "sub_category": "License"
+          },
+          {
+            "sub_category": "Recording / Transcript Access"
+          }
+        ]
+      },
+      {
+        "category": "OneDrive",
+        "sub_categories": [
+          {
+            "sub_category": "Access / Creation"
+          },
+          {
+            "sub_category": "File Synchronization Errors"
+          },
+          {
+            "sub_category": "OneDrive Issue"
+          },
+          {
+            "sub_category": "Sharing Permissions & External Access"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tower": "Microsoft Fabric",
+    "categories": [
+      {
+        "category": "Data Engineering & Integration",
+        "sub_categories": [
+          {
+            "sub_category": "CI/CD & Deployment Pipelines"
+          },
+          {
+            "sub_category": "Dataflow Gen2 Support"
+          },
+          {
+            "sub_category": "Monitoring & Performance Optimization"
+          },
+          {
+            "sub_category": "Notebook Development & Troubleshooting"
+          },
+          {
+            "sub_category": "SQL Analytics Endpoint Support"
+          },
+          {
+            "sub_category": "Troubleshooting & Bug Fixes"
+          },
+          {
+            "sub_category": "User Training & Adoption"
+          }
+        ]
+      },
+      {
+        "category": "Data Storage & Management",
+        "sub_categories": [
+          {
+            "sub_category": "API & Integration Support"
+          },
+          {
+            "sub_category": "Data Integration & Connectivity"
+          },
+          {
+            "sub_category": "Data Migration to Fabric"
+          },
+          {
+            "sub_category": "Semantic Model Management"
+          }
+        ]
+      },
+      {
+        "category": "Platform & Administration",
+        "sub_categories": [
+          {
+            "sub_category": "Backup & Recovery"
+          },
+          {
+            "sub_category": "Incident & Outage Management"
+          },
+          {
+            "sub_category": "Lakehouse Management"
+          },
+          {
+            "sub_category": "OneLake Support"
+          },
+          {
+            "sub_category": "Warehouse Management"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tower": "Network",
+    "categories": [
+      {
+        "category": "DHCP",
+        "sub_categories": [
+          {
+            "sub_category": "DHCP Reservation Issue"
+          },
+          {
+            "sub_category": "DHCP Service Down"
+          },
+          {
+            "sub_category": "Scope Exhausted"
+          }
+        ]
+      },
+      {
+        "category": "Fiber Maintenance",
+        "sub_categories": [
+          {
+            "sub_category": "Repair"
+          }
+        ]
+      },
+      {
+        "category": "General Support",
+        "sub_categories": [
+          {
+            "sub_category": "LAN Port Issue"
+          },
+          {
+            "sub_category": "LAN Port Requirement"
+          },
+          {
+            "sub_category": "Network Issue"
+          },
+          {
+            "sub_category": "Routine Check"
+          }
+        ]
+      },
+      {
+        "category": "IP Address Management",
+        "sub_categories": [
+          {
+            "sub_category": "IP Assignment"
+          },
+          {
+            "sub_category": "IP Conflict"
+          },
+          {
+            "sub_category": "IP Reservation"
+          },
+          {
+            "sub_category": "Static IP Request"
+          },
+          {
+            "sub_category": "Subnet Creation"
+          }
+        ]
+      },
+      {
+        "category": "Network Device Configuration",
+        "sub_categories": [
+          {
+            "sub_category": "Access Point Configuration"
+          },
+          {
+            "sub_category": "Router Configuration"
+          },
+          {
+            "sub_category": "Switch Configuration"
+          }
+        ]
+      },
+      {
+        "category": "Network Monitoring",
+        "sub_categories": [
+          {
+            "sub_category": "Access Request"
+          },
+          {
+            "sub_category": "Device Unreachable"
+          },
+          {
+            "sub_category": "Monitoring Alert"
+          },
+          {
+            "sub_category": "NetFlow Issue"
+          },
+          {
+            "sub_category": "Report"
+          },
+          {
+            "sub_category": "SNMP Failure"
+          },
+          {
+            "sub_category": "Syslog Issue"
+          }
+        ]
+      },
+      {
+        "category": "Site Survey",
+        "sub_categories": [
+          {
+            "sub_category": "Acceptance Survey"
+          },
+          {
+            "sub_category": "Expansion Survey"
+          },
+          {
+            "sub_category": "Fibre Optic Survey"
+          },
+          {
+            "sub_category": "LAN Survey"
+          },
+          {
+            "sub_category": "Migration Survey"
+          },
+          {
+            "sub_category": "Network Assessment"
+          },
+          {
+            "sub_category": "Point-to-Point (PtP) Radio Survey"
+          },
+          {
+            "sub_category": "Rack & Data Centre Survey"
+          },
+          {
+            "sub_category": "Structured Cabling Survey"
+          },
+          {
+            "sub_category": "Wireless (Wi-Fi) Survey"
+          }
+        ]
+      },
+      {
+        "category": "VLAN Services",
+        "sub_categories": [
+          {
+            "sub_category": "VLAN Assignment"
+          },
+          {
+            "sub_category": "VLAN Connectivity Issue"
+          },
+          {
+            "sub_category": "VLAN Creation"
+          },
+          {
+            "sub_category": "VLAN Deletion"
+          },
+          {
+            "sub_category": "VLAN Modification"
+          }
+        ]
+      },
+      {
+        "category": "Wi-Fi Services",
+        "sub_categories": [
+          {
+            "sub_category": "Corporate Wi-Fi Access"
+          },
+          {
+            "sub_category": "Guest Wi-Fi Access"
+          },
+          {
+            "sub_category": "Wi-Fi Issue - Office"
+          },
+          {
+            "sub_category": "Wi-Fi Issue - Residence"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tower": "On-Prem Server",
+    "categories": [
+      {
+        "category": "HFIMS",
+        "sub_categories": [
+          {
+            "sub_category": "API Issues"
+          },
+          {
+            "sub_category": "HEIDI-MYSQL Database Backup/recovery"
+          },
+          {
+            "sub_category": "Services issues"
+          }
+        ]
+      },
+      {
+        "category": "Tally App & Terminal Server",
+        "sub_categories": [
+          {
+            "sub_category": "API Issues"
+          },
+          {
+            "sub_category": "HEIDI-MYSQL Database Backup/Recovery"
+          },
+          {
+            "sub_category": "MYSQL Database Backup/Recovery"
+          },
+          {
+            "sub_category": "Printer Management Issues"
+          },
+          {
+            "sub_category": "Profile Change / Modification"
+          },
+          {
+            "sub_category": "Services Issues"
+          },
+          {
+            "sub_category": "TVU License Issue"
+          },
+          {
+            "sub_category": "Unable to Login / Password not Working / Forgot Password"
+          }
+        ]
+      },
+      {
+        "category": "VIRDI",
+        "sub_categories": [
+          {
+            "sub_category": "API Issues"
+          },
+          {
+            "sub_category": "MYSQL Database Backup/recovery"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tower": "Power App / Power Automate",
+    "categories": [
+      {
+        "category": "Apps-Specific Access Requests / Permission",
+        "sub_categories": [
+          {
+            "sub_category": "Access to C&F Tracker App"
+          },
+          {
+            "sub_category": "Access to Cashflow App"
+          },
+          {
+            "sub_category": "Access to Import Trade Finance App"
+          },
+          {
+            "sub_category": "Access to Invoice Submission App"
+          },
+          {
+            "sub_category": "Access to Invoice Tracker App"
+          },
+          {
+            "sub_category": "Access to Payment Request App - FX"
+          },
+          {
+            "sub_category": "Access to Payment Request App - NGN"
+          },
+          {
+            "sub_category": "Access to Shipping Request App"
+          },
+          {
+            "sub_category": "Grant Access to GPP Agility App"
+          },
+          {
+            "sub_category": "Remove User Roles or Permissions Inside an App"
+          },
+          {
+            "sub_category": "Unable to Access an App or Getting Permission Errors"
+          }
+        ]
+      },
+      {
+        "category": "Change / Update Request",
+        "sub_categories": [
+          {
+            "sub_category": "Update Existing App Logic, Layout"
+          }
+        ]
+      },
+      {
+        "category": "Workflow / Automation Issue",
+        "sub_categories": [
+          {
+            "sub_category": "Automated Workflow Failed or Stopped Working"
+          },
+          {
+            "sub_category": "BOT Application / Integration Failure"
+          },
+          {
+            "sub_category": "BOT Data / Processing Failure"
+          },
+          {
+            "sub_category": "BOT Execution Failure"
+          },
+          {
+            "sub_category": "BOT Infrastructure / Access Failure"
+          },
+          {
+            "sub_category": "BOT Scheduling / Queue Failure"
+          },
+          {
+            "sub_category": "Flows not Sending Right Notifications as Expected"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tower": "Power BI",
+    "categories": [
+      {
+        "category": "Access / Permission",
+        "sub_categories": [
+          {
+            "sub_category": "Dashboard Access Issues"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Request"
+          },
+          {
+            "sub_category": "Licensing Issues"
+          },
+          {
+            "sub_category": "Report Access & Permissions"
+          },
+          {
+            "sub_category": "Security & RLS"
+          }
+        ]
+      },
+      {
+        "category": "Data & Connectivity",
+        "sub_categories": [
+          {
+            "sub_category": "Data Quality Issues"
+          },
+          {
+            "sub_category": "Data Refresh Failures"
+          },
+          {
+            "sub_category": "Data Source Connectivity Issues"
+          },
+          {
+            "sub_category": "Integration Support"
+          },
+          {
+            "sub_category": "Scheduled Refresh Configuration"
+          }
+        ]
+      },
+      {
+        "category": "Development & Enhancement",
+        "sub_categories": [
+          {
+            "sub_category": "Dashboard Change / Update Request"
+          },
+          {
+            "sub_category": "Dashboard Development Requests"
+          },
+          {
+            "sub_category": "Data Modelling Support"
+          },
+          {
+            "sub_category": "DAX Formula Assistance"
+          },
+          {
+            "sub_category": "Power Query (ETL) Support"
+          },
+          {
+            "sub_category": "Report Errors & Bug Fixes"
+          }
+        ]
+      },
+      {
+        "category": "Platform & Administration",
+        "sub_categories": [
+          {
+            "sub_category": "Dataset Management"
+          },
+          {
+            "sub_category": "Gateway Configuration"
+          },
+          {
+            "sub_category": "Power BI Desktop Installation"
+          },
+          {
+            "sub_category": "Power BI Service Issues"
+          },
+          {
+            "sub_category": "Publishing & Deployment"
+          },
+          {
+            "sub_category": "Workspace Management"
+          }
+        ]
+      },
+      {
+        "category": "Training & Advisory",
+        "sub_categories": [
+          {
+            "sub_category": "Performance Optimization"
+          },
+          {
+            "sub_category": "Power BI Training"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tower": "Process & Tools",
+    "categories": [
+      {
+        "category": "ConnectIQ - NMS",
+        "sub_categories": [
+          {
+            "sub_category": "Alert Configuration"
+          },
+          {
+            "sub_category": "Asset Offboarding Request"
+          },
+          {
+            "sub_category": "Asset OnBoarding Request"
+          },
+          {
+            "sub_category": "Group Addition Request"
+          },
+          {
+            "sub_category": "Modification Request"
+          },
+          {
+            "sub_category": "Report Request"
+          }
+        ]
+      },
+      {
+        "category": "FreshService",
+        "sub_categories": [
+          {
+            "sub_category": "App Installation"
+          },
+          {
+            "sub_category": "License Request"
+          },
+          {
+            "sub_category": "Modification Request"
+          },
+          {
+            "sub_category": "Project Request"
+          },
+          {
+            "sub_category": "Reporting Access Request"
+          },
+          {
+            "sub_category": "Training Request"
+          },
+          {
+            "sub_category": "User Account Authorization"
+          }
+        ]
+      },
+      {
+        "category": "ProConnect - PMS",
+        "sub_categories": [
+          {
+            "sub_category": "Access Request"
+          },
+          {
+            "sub_category": "Modification Request"
+          },
+          {
+            "sub_category": "Report Request"
+          }
+        ]
+      },
+      {
+        "category": "VIRA",
+        "sub_categories": [
+          {
+            "sub_category": "Bot Support Request"
+          },
+          {
+            "sub_category": "Deployment Request"
+          },
+          {
+            "sub_category": "Feature Request"
+          },
+          {
+            "sub_category": "Training & Help Request"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tower": "SCCM",
+    "categories": [
+      {
+        "category": "Configuration Manager Database (SQL)",
+        "sub_categories": [
+          {
+            "sub_category": "DB Performance / Storage"
+          }
+        ]
+      },
+      {
+        "category": "Operating System Deployment (OSD) / Imaging",
+        "sub_categories": [
+          {
+            "sub_category": "Post-Imaging Configuration"
+          },
+          {
+            "sub_category": "PXE / Boot Failures"
+          },
+          {
+            "sub_category": "Task Sequence Failure"
+          }
+        ]
+      },
+      {
+        "category": "Patching & Updates (Software Updates)",
+        "sub_categories": [
+          {
+            "sub_category": "Patch Installation Block"
+          },
+          {
+            "sub_category": "Scan/Compliance Failures"
+          }
+        ]
+      },
+      {
+        "category": "SCCM Agent Health",
+        "sub_categories": [
+          {
+            "sub_category": "Agent Service Stopped"
+          },
+          {
+            "sub_category": "WMI Repository Corruption"
+          }
+        ]
+      },
+      {
+        "category": "SCCM Infrastructure & Hierarchy",
+        "sub_categories": [
+          {
+            "sub_category": "Distribution Point (DP) Sync"
+          },
+          {
+            "sub_category": "Site Component Failures"
+          },
+          {
+            "sub_category": "Site Replication Failures"
+          }
+        ]
+      },
+      {
+        "category": "Software Deployment & Catalog",
+        "sub_categories": [
+          {
+            "sub_category": "Installation Failure"
+          },
+          {
+            "sub_category": "License/Requirement Block"
+          },
+          {
+            "sub_category": "Reporting & Compliance"
+          },
+          {
+            "sub_category": "Software Center Missing/Frozen"
+          },
+          {
+            "sub_category": "Target Management"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tower": "Server",
+    "categories": [
+      {
+        "category": "Bluehost VPS Server",
+        "sub_categories": [
+          {
+            "sub_category": "Engage Bluehost Technical Team to Resolve Issue"
+          },
+          {
+            "sub_category": "Resolve Server Security Issue"
+          },
+          {
+            "sub_category": "Routine Scanning and Maintenance"
+          },
+          {
+            "sub_category": "Set-Up cPanel Account for Website"
+          }
+        ]
+      },
+      {
+        "category": "Tally App & Terminal Server",
+        "sub_categories": [
+          {
+            "sub_category": "API Issues"
+          },
+          {
+            "sub_category": "HEIDI-MYSQL Database Backup/Recovery"
+          },
+          {
+            "sub_category": "MYSQL Database Backup/Recovery"
+          },
+          {
+            "sub_category": "Printer Management Issues"
+          },
+          {
+            "sub_category": "Profile Change / Modification"
+          },
+          {
+            "sub_category": "Services Issues"
+          },
+          {
+            "sub_category": "TVU License Issue"
+          },
+          {
+            "sub_category": "Unable to Login / Password not Working / Forgot Password"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tower": "SharePoint",
+    "categories": [
+      {
+        "category": "SharePoint Access/Permission",
+        "sub_categories": [
+          {
+            "sub_category": "Grant Access to Sites, Folders, Libraries or Files"
+          },
+          {
+            "sub_category": "Modify Access to Sites, Folders, Libraries or Files"
+          },
+          {
+            "sub_category": "Remove Access to Sites, Folders, Libraries or Files"
+          }
+        ]
+      },
+      {
+        "category": "SharePoint Content Addition Requests",
+        "sub_categories": [
+          {
+            "sub_category": "Addition of Bank Details"
+          },
+          {
+            "sub_category": "Addition of New Companies to SharePoint"
+          },
+          {
+            "sub_category": "Addition of New FX Vendors"
+          },
+          {
+            "sub_category": "Addition of New Meta Data"
+          },
+          {
+            "sub_category": "Addition of New Suppliers for C&P"
+          },
+          {
+            "sub_category": "Addition of New Suppliers for F&A Projects"
+          },
+          {
+            "sub_category": "Addition to Existing Column"
+          }
+        ]
+      },
+      {
+        "category": "SharePoint File / Folder Management",
+        "sub_categories": [
+          {
+            "sub_category": "Excel Tracker not Working"
+          },
+          {
+            "sub_category": "Folder / File Deletion"
+          },
+          {
+            "sub_category": "Folder / File Rearrangement"
+          },
+          {
+            "sub_category": "Folder / File Renaming"
+          },
+          {
+            "sub_category": "Recovery of Deleted Folder, Files or Item"
+          }
+        ]
+      },
+      {
+        "category": "SharePoint New Site / Structure Creation Requests",
+        "sub_categories": [
+          {
+            "sub_category": "Creation of New Document Library"
+          },
+          {
+            "sub_category": "Creation of New Folder Structure"
+          },
+          {
+            "sub_category": "Creation of New SharePoint Site"
+          },
+          {
+            "sub_category": "Creation of SharePoint List"
+          },
+          {
+            "sub_category": "Generation of CSR Volunteer Link"
+          },
+          {
+            "sub_category": "SharePoint not Opening"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tower": "Software",
+    "categories": [
+      {
+        "category": "3D Mobile",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "7zip",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Aconex",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Adobe Acrobat Pro",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Adobe Acrobat Reader",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Adobe Lightroom",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Adobe Photoshop",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Advance Steel",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "ArcGIS",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Aspen HYSYS",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "AutoCAD",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "License Request"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "AutoCAD 3D",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "AutoCAD Mechanical",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "AutoCAD Plugin",
+        "sub_categories": [
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Autodesk DWG TrueView",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Autodesk Navisworks Manage",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Autodesk Navisworks Simulate",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Autodesk Viewer",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Automatic Potentiometric Titrator",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Aveva E3D",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Avocet",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Benchmark",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Bentley",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "BIMvision",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Cat ET",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "China Oilfield Services Limited (COSL)",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "CSD",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "DAX Studio",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "DJI Telemetry Overlay",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "DSG",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "DuPont WAVE PRO",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Eclipse",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "ETAP",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "ExpertGPS",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Global Mapper",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Google Earth Pro",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Hampson-Russell",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "HID Asure ID",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "License Request"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Hypack2025",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "IDM download Manager",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "inSis",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Interactive Petrophysics",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "IPM Suite",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "iVMS-4200",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Jeppesen Distribution Manager",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "KAPPA",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "KellyDown",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "License Request"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Kingdom",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Landmark - Compass",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "MagEditor",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Mapcon",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "MDVR",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "MESA",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Micromine",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Microsoft Project",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Microsoft Visio",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Request"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Naukri",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Navisworks Freedom",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Nitro Pro",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Notepad++",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Oasis Montaj Ultimate",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "OFM",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Open-Detect",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Oracle Primavera Cloud",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "PaleoScan",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Petrel",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Petrosoft",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "PetroSys",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Pipedata - Pro",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Pipenet",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Plan Swift Estimation",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "PLS Cadd",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Primavera P6",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Prosper IPM-Suite",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "PV Elite",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "PVTP Model",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Python for Petrel ML Utility",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "QElectroTech (QET)",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "QGIS",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Res2DInv",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Rhino 3D",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "RivCross",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "RokDoc",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Rose & Associates",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "RT-Client",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "SAP GUI",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "SeisSpace",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "SketchUp Pro 2022",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Spare Management",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "STAAD Pro",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Survey Manager",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "T-Navigator Simulator",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Team Viewer",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Techlog",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Temperature Sensor",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "TideMaster",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Trimble Geospatial",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Trinity Subsurface LLC",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "V-Ray for Sketchup",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Vista",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Visual Studio Code",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "VLC Media Player",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Web Browser",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "WeChat",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Weighbridges",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Whatsapp",
+        "sub_categories": [
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "Zoom",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      },
+      {
+        "category": "ZWCad",
+        "sub_categories": [
+          {
+            "sub_category": "Application Issue"
+          },
+          {
+            "sub_category": "Installation"
+          },
+          {
+            "sub_category": "License Issue"
+          },
+          {
+            "sub_category": "Update"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tower": "Storage",
+    "categories": [
+      {
+        "category": "Data Services",
+        "sub_categories": [
+          {
+            "sub_category": "Data Backup Request"
+          },
+          {
+            "sub_category": "Data Deletion Request"
+          },
+          {
+            "sub_category": "Data Loss Investigation"
+          },
+          {
+            "sub_category": "Data Restore Request"
+          },
+          {
+            "sub_category": "Data Transfer Request"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tower": "Tally ERP",
+    "categories": [
+      {
+        "category": "Access & Security",
+        "sub_categories": [
+          {
+            "sub_category": "Access/Rights to Tally Location Path"
+          },
+          {
+            "sub_category": "Creation of New Location Path"
+          },
+          {
+            "sub_category": "Movement of Company Folder to Another Location Path"
+          }
+        ]
+      },
+      {
+        "category": "Application Support",
+        "sub_categories": [
+          {
+            "sub_category": "Inability to Print from Tally"
+          },
+          {
+            "sub_category": "Inability to Run Reports"
+          },
+          {
+            "sub_category": "Issue with Easy Reports Integration"
+          }
+        ]
+      },
+      {
+        "category": "Connectivity & Infrastructure",
+        "sub_categories": [
+          {
+            "sub_category": "Issues with Connectivity to Tally Terminal Server from Remote Locations"
+          },
+          {
+            "sub_category": "TVU License issue"
+          }
+        ]
+      },
+      {
+        "category": "Installation & Configuration",
+        "sub_categories": [
+          {
+            "sub_category": "Application License on Educational Mode"
+          },
+          {
+            "sub_category": "Tally ERP Installation"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tower": "Telecoms",
+    "categories": [
+      {
+        "category": "GSM Services",
+        "sub_categories": [
+          {
+            "sub_category": "Mobile Network Issues"
+          }
+        ]
+      },
+      {
+        "category": "ISP MW Radio Services",
+        "sub_categories": [
+          {
+            "sub_category": "IDU Malfunction"
+          },
+          {
+            "sub_category": "MW Link Internet Issue"
+          },
+          {
+            "sub_category": "MW Misalignment"
+          }
+        ]
+      },
+      {
+        "category": "ISP OFC Services",
+        "sub_categories": [
+          {
+            "sub_category": "Fiber Cut"
+          },
+          {
+            "sub_category": "Fiber Internet Link Issue"
+          }
+        ]
+      },
+      {
+        "category": "Other ISP Request / Issue",
+        "sub_categories": [
+          {
+            "sub_category": "Battery Bank for Towers"
+          },
+          {
+            "sub_category": "CPE Faulty"
+          },
+          {
+            "sub_category": "DG for Towers"
+          },
+          {
+            "sub_category": "Earthing Resistance"
+          },
+          {
+            "sub_category": "EV Supply for Towers"
+          },
+          {
+            "sub_category": "Lightning Arrestor"
+          },
+          {
+            "sub_category": "Starlink Data Top-Up"
+          },
+          {
+            "sub_category": "Tower Strengthening"
+          }
+        ]
+      },
+      {
+        "category": "VSAT Services",
+        "sub_categories": [
+          {
+            "sub_category": "Starlink/KA Band Internet Issue"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tower": "Vehicle Connect",
+    "categories": [
+      {
+        "category": "HMV/LMV/HEMM",
+        "sub_categories": [
+          {
+            "sub_category": "Front Camera Issue"
+          },
+          {
+            "sub_category": "In-Cabin Camera Issue"
+          },
+          {
+            "sub_category": "New Installation"
+          },
+          {
+            "sub_category": "Offline Maintenance"
+          },
+          {
+            "sub_category": "Others"
+          },
+          {
+            "sub_category": "Rear Camera Issue"
+          },
+          {
+            "sub_category": "Routine Inspection Maintenance"
+          },
+          {
+            "sub_category": "Tamper-Evident Maintenance"
+          }
+        ]
+      },
+      {
+        "category": "Project Technical Support",
+        "sub_categories": [
+          {
+            "sub_category": "Data Restoration from Backup"
+          },
+          {
+            "sub_category": "Migration to a New Server"
+          },
+          {
+            "sub_category": "Renew SSL Certificate"
+          },
+          {
+            "sub_category": "Resolve Application Issue / Server Down"
+          }
+        ]
+      },
+      {
+        "category": "Vehicle Connect Platform Support",
+        "sub_categories": [
+          {
+            "sub_category": "Alert & Report Request"
+          },
+          {
+            "sub_category": "Application not Working"
+          },
+          {
+            "sub_category": "New User ID Creation"
+          },
+          {
+            "sub_category": "Other Service Request"
+          },
+          {
+            "sub_category": "Password Reset Request"
+          },
+          {
+            "sub_category": "User Access Update"
+          },
+          {
+            "sub_category": "Vehicle Connect Application Training Request"
+          },
+          {
+            "sub_category": "Vehicle Transfer Request"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tower": "Website",
+    "categories": [
+      {
+        "category": "Seepco Company Websites",
+        "sub_categories": [
+          {
+            "sub_category": "Design New Website"
+          },
+          {
+            "sub_category": "Fix Plugin Issue"
+          },
+          {
+            "sub_category": "Modify/Upgrade Website Design"
+          },
+          {
+            "sub_category": "Renew SSL Certificate"
+          },
+          {
+            "sub_category": "Resolve Email Delivery Issue"
+          },
+          {
+            "sub_category": "Scan and Fix Website Security Issue"
+          },
+          {
+            "sub_category": "Set-Up Development Environment for Site"
+          }
+        ]
+      }
+    ]
+  }
+]

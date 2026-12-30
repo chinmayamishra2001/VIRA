@@ -1,0 +1,6 @@
+Third-party browser libraries served by VIRA (unchanged copies):
+
+- adaptivecards.min.js  - Adaptive Cards 3.0.2, (c) Microsoft Corporation, MIT License, https://github.com/microsoft/AdaptiveCards
+- markdown-it.min.js    - markdown-it 14.1.0, (c) Vitaly Puzrin, Alex Kocharin, MIT License, https://github.com/markdown-it/markdown-it
+- lucide-icons.svg      - 51 icons from Lucide 0.575.0, (c) Lucide Contributors, ISC License, https://lucide.dev
+- fonts/InterVariable.woff2 - Inter 4.1 (variable), (c) The Inter Project Authors, SIL Open Font License 1.1 (fonts/LICENSE-Inter.txt), https://github.com/rsms/inter

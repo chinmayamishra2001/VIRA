@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reimbursements · VIRA</title>
+<script src="/static/js/vira-ui.js?v=5"></script>
+<link rel="icon" href="/static/pwa/favicon-32.png?v=2" sizes="32x32">
+<style>
+  :root { --bg:#f5f6fb; --surface:#ffffff; --surface2:#f1f1f8; --ink:#14122a; --muted:#625f7d; --faint:#77748f; --line:#e8e7f3;
+          --accent:#5b5bd6; --ok:#0b7a45; --okbg:#ecfdf5; --no:#c81e1e; --nobg:#fef2f2; --warn:#a35200; --warnbg:#fff7e8; --info:#0369a1;
+          --shadow:0 1px 2px rgba(20,18,42,.04), 0 12px 32px -16px rgba(20,18,42,.22); color-scheme: light; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg:#0b0a16; --surface:#15142a; --surface2:#1e1c36; --ink:#efeefb; --muted:#a6a3c8; --faint:#8f8cb0; --line:#2a2846;
+    --accent:#8a8ffb; --ok:#34d399; --okbg:#0d2a20; --no:#f87171; --nobg:#2c1215; --warn:#fbbf24; --warnbg:#2b2110; --info:#38bdf8;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 14px 34px -16px rgba(0,0,0,.75); color-scheme: dark; } }
+  :root[data-theme="dark"] { --bg:#0b0a16; --surface:#15142a; --surface2:#1e1c36; --ink:#efeefb; --muted:#a6a3c8; --faint:#8f8cb0; --line:#2a2846;
+    --accent:#8a8ffb; --ok:#34d399; --okbg:#0d2a20; --no:#f87171; --nobg:#2c1215; --warn:#fbbf24; --warnbg:#2b2110; --info:#38bdf8;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 14px 34px -16px rgba(0,0,0,.75); color-scheme: dark; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14.5px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; }
+  .i { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .i.sm { width: 14px; height: 14px; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 20px 20px 60px; display: grid; gap: 18px; }
+  .wrap > *, .stack > * { min-width: 0; }
+  .stack { display: grid; gap: 14px; align-content: start; } #main { overflow-anchor: none; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  input, select, textarea { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; outline: none; min-width: 0; }
+  input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible, tr:focus-visible, summary:focus-visible, .drop:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); outline: none; }
+  textarea { resize: vertical; min-height: 60px; }
+  a { color: var(--accent); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 14px; border-radius: 11px; border: 1px solid var(--line); background: var(--surface);
+         color: var(--ink); cursor: pointer; font-weight: 600; text-decoration: none; white-space: nowrap; }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.primary { background: #5b5bd6; border-color: #5b5bd6; color: #fff; } .btn.primary:hover { filter: brightness(1.07); color: #fff; }
+  .btn.danger { color: var(--no); } .btn.sm { padding: 5px 10px; font-size: 13px; border-radius: 9px; }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .hero { position: relative; overflow: hidden; border-radius: 22px; padding: 22px 24px; color: #fff; isolation: isolate; display: flex; gap: 14px; align-items: center; flex-wrap: wrap;
+          background: linear-gradient(135deg, #4f46e5, #7c3aed 55%, #db2777); box-shadow: var(--shadow); }
+  .hero::after { content: ""; position: absolute; inset: auto -60px -80px auto; width: 260px; height: 260px; border-radius: 50%; background: rgba(255,255,255,.1); z-index: -1; }
+  .hero > div { flex: 1 1 320px; }
+  .hero h1 { margin: 0; font-size: 24px; letter-spacing: -.02em; display: flex; align-items: center; gap: 10px; }
+  .hero p { margin: 4px 0 0; opacity: .92; max-width: 700px; }
+  .hero .btn { background: #fff; color: #4338ca; border-color: #fff; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .grow { flex: 1; }
+  .seg { display: inline-flex; padding: 3px; border-radius: 12px; background: var(--surface2); gap: 2px; flex-wrap: wrap; }
+  .seg button { border: 0; background: transparent; color: var(--muted); padding: 7px 12px; border-radius: 9px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 13.5px; }
+  .seg button[aria-selected="true"], .seg button[aria-pressed="true"] { background: var(--surface); color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .count { min-width: 20px; padding: 0 6px; border-radius: 99px; background: #c81e1e; color: #fff; font-size: 11.5px; line-height: 18px; text-align: center; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .filters input[type=search] { flex: 1 1 220px; }
+  .note { border-radius: 12px; padding: 9px 12px; background: var(--warnbg); border: 1px solid color-mix(in srgb, var(--warn) 35%, var(--line)); font-size: 13.5px; overflow-wrap: anywhere; }
+  .note.no { background: var(--nobg); border-color: color-mix(in srgb, var(--no) 35%, var(--line)); }
+  .note.info { background: color-mix(in srgb, var(--accent) 8%, var(--surface)); border-color: color-mix(in srgb, var(--accent) 30%, var(--line)); }
+  .note ul { margin: 0; padding-left: 18px; }
+  .pill { display: inline-flex; align-items: center; gap: 4px; padding: 1px 9px; border-radius: 99px; font-size: 12px; font-weight: 700; background: var(--surface2); color: var(--muted); white-space: nowrap; }
+  .pill.manager, .pill.hr, .pill.finance, .pill.queued, .pill.reading, .pill.understanding { background: color-mix(in srgb, var(--info) 13%, transparent); color: var(--info); }
+  .pill.payment, .pill.check { background: var(--warnbg); color: var(--warn); }
+  .pill.completed, .pill.ok { background: var(--okbg); color: var(--ok); }
+  .pill.rejected, .pill.failed { background: var(--nobg); color: var(--no); }
+  .tbl { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); overflow-x: auto; }
+  .tbl table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .tbl th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--faint); padding: 9px 12px; white-space: nowrap; }
+  .tbl td { padding: 10px 12px; border-top: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+  .tbl .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tbl tbody tr.go { cursor: pointer; } .tbl tbody tr.go:hover { background: var(--surface2); }
+  .tbl small { color: var(--muted); }
+  .pager { display: flex; gap: 8px; align-items: center; justify-content: flex-end; color: var(--muted); font-size: 13px; padding-top: 8px; }
+  .empty { text-align: center; color: var(--muted); padding: 30px 20px; border: 1px dashed var(--line); border-radius: 16px; display: grid; gap: 10px; justify-items: center; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+  .tile { border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; background: var(--surface); text-align: left; }
+  button.tile { cursor: pointer; } button.tile:hover { border-color: var(--accent); }
+  .tile b { display: block; font-size: 22px; letter-spacing: -.02em; line-height: 1.3; overflow-wrap: anywhere; } .tile > span { color: var(--muted); font-size: 12.5px; }
+  h2 { margin: 0; font-size: 19px; overflow-wrap: anywhere; } h3 { margin: 0; font-size: 15px; }
+  .blk { border: 1px solid var(--line); border-radius: 18px; background: var(--surface); padding: 16px; display: grid; gap: 12px; min-width: 0; box-shadow: var(--shadow); }
+  .blk > * { min-width: 0; }
+  .fld { display: grid; gap: 3px; font-size: 12.5px; color: var(--muted); font-weight: 600; min-width: 0; align-content: start; }
+  .fld > input, .fld > select, .fld > textarea { width: 100%; color: var(--ink); font-weight: 400; font-size: 14px; }
+  .fld.need > input, .fld.need > select { border-color: var(--warn); background: var(--warnbg); }
+  /* a claim */
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); }
+  .steps li { position: relative; text-align: center; font-size: 12.5px; color: var(--faint); font-weight: 600; padding-top: 30px; }
+  .steps li::before { content: ""; position: absolute; top: 11px; left: -50%; width: 100%; height: 2px; background: var(--line); }
+  .steps li:first-child::before { display: none; }
+  .steps li > i { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 24px; height: 24px; border-radius: 50%; background: var(--surface2); border: 2px solid var(--line); display: grid; place-items: center; z-index: 1; font-style: normal; font-size: 11.5px; }
+  .steps li.done { color: var(--ink); } .steps li.done > i { background: var(--ok); border-color: var(--ok); color: var(--surface); } .steps li.done::before, .steps li.now::before { background: var(--ok); }
+  .steps li.now { color: var(--accent); } .steps li.now > i { border-color: var(--accent); background: var(--surface); }
+  .steps li.stop { color: var(--no); } .steps li.stop > i { border-color: var(--no); color: var(--no); }
+  .drop { border: 2px dashed color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: 16px; padding: 20px; text-align: center; display: grid; gap: 6px; justify-items: center; color: var(--muted); background: color-mix(in srgb, var(--accent) 4%, var(--surface)); }
+  .drop.over { background: color-mix(in srgb, var(--accent) 13%, var(--surface)); }
+  .rec { display: grid; grid-template-columns: minmax(260px, 5fr) minmax(0, 7fr); gap: 16px; }
+  .view { border: 1px solid var(--line); border-radius: 12px; background: var(--surface2); overflow: hidden; display: grid; align-content: start; }
+  .view img { width: 100%; max-height: 560px; object-fit: contain; display: block; } .view iframe { width: 100%; height: 480px; border: 0; background: #fff; }
+  .view .foot { padding: 7px 10px; font-size: 13px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .form { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+  .form .w2 { grid-column: span 2; } .form .w3 { grid-column: span 3; } .form .w6 { grid-column: 1 / -1; }
+  .items { display: grid; gap: 6px; } .items .line { display: grid; grid-template-columns: minmax(0, 1fr) 70px 100px 100px 34px; gap: 6px; }
+  .items .line.head { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .items input { padding: 5px 8px; font-size: 13.5px; } .items .num, .form .num input { text-align: right; font-variant-numeric: tabular-nums; }
+  .kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; font-size: 13.5px; margin: 0; } .kv dt { color: var(--muted); } .kv dd { margin: 0; overflow-wrap: anywhere; }
+  .kv del { color: var(--faint); }
+  .wait { display: grid; gap: 8px; justify-items: center; align-content: center; padding: 30px 12px; color: var(--muted); text-align: center; }
+  .spin { width: 26px; height: 26px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--accent); animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 4s; } }
+  details > summary { cursor: pointer; color: var(--muted); font-size: 13px; font-weight: 600; width: max-content; max-width: 100%; border-radius: 6px; }
+  pre { margin: 8px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 12.5px/1.5 ui-monospace, Consolas, monospace; background: var(--surface2); border-radius: 10px; padding: 10px; max-height: 260px; overflow: auto; }
+  .feed { display: grid; gap: 8px; } .ev { font-size: 13.5px; border-left: 3px solid var(--line); padding: 1px 0 1px 10px; overflow-wrap: anywhere; } .ev time { color: var(--faint); font-size: 12px; margin-left: 6px; }
+  .ev.approved, .ev.paid { border-color: var(--ok); } .ev.rejected { border-color: var(--no); } .ev q { display: block; color: var(--muted); }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; align-items: start; }
+  /* reports: one measure, one colour; every bar is labelled, so the chart is also its own table */
+  .bars { display: grid; gap: 9px; } .bars .b { display: grid; grid-template-columns: minmax(80px, 130px) minmax(0, 1fr) max-content; gap: 10px; align-items: center; font-size: 13px; }
+  .bars .b > span:first-child { overflow-wrap: anywhere; } .bars .t { height: 14px; } .bars .t > i { display: block; height: 100%; min-width: 2px; background: var(--accent); border-radius: 0 4px 4px 0; }
+  .bars .v { text-align: right; font-variant-numeric: tabular-nums; } .bars .v small { color: var(--muted); display: block; line-height: 1.2; }
+  /* bell */
+  .bell { position: relative; } .bell .count { position: absolute; top: -7px; right: -7px; }
+  .pop { position: absolute; right: 0; top: calc(100% + 8px); width: min(380px, calc(100vw - 24px)); max-height: 440px; overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 24px 60px -20px rgba(0,0,0,.45); z-index: 20; padding: 6px; }
+  .pop button { display: block; width: 100%; text-align: left; border: 0; background: transparent; border-radius: 11px; padding: 9px 11px; cursor: pointer; font-size: 13.5px; } .pop button:hover { background: var(--surface2); }
+  .pop button.new { background: color-mix(in srgb, var(--accent) 9%, transparent); } .pop small { color: var(--muted); display: block; }
+  dialog { border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--ink); padding: 20px; width: min(420px, calc(100vw - 32px)); box-shadow: 0 30px 80px -20px rgba(0,0,0,.5); } dialog::backdrop { background: rgba(10,8,30,.45); }
+  #toasts { position: fixed; bottom: 22px; left: 0; right: 0; display: grid; gap: 8px; justify-items: center; pointer-events: none; z-index: 60; }
+  .toast { background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; box-shadow: var(--shadow); max-width: min(560px, 90vw); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  @media (max-width: 860px) { .rec { grid-template-columns: minmax(0, 1fr); } .view img { max-height: 380px; } .view iframe { height: 340px; } }
+  @media (max-width: 640px) {
+    .wrap { padding: 12px 12px 50px; gap: 14px; } .hero { padding: 18px 16px; } .hero h1 { font-size: 21px; }
+    .seg { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; } .seg button { white-space: nowrap; }
+    .bar.top { flex-wrap: nowrap; } .bar.top .seg { min-width: 0; } .tiles { grid-template-columns: 1fr 1fr; } .tile b { font-size: 18px; }
+    .hide-s { display: none; } .form .w2, .form .w3 { grid-column: span 3; } .steps li { font-size: 10.5px; }
+    .items .line { grid-template-columns: 1fr 1fr 1fr 34px; } .items .line > :first-child { grid-column: 1 / -1; } .items .line.head { display: none; }
+    .two { grid-template-columns: minmax(0, 1fr); } .blk { padding: 13px; }
+  }
+</style>
+</head>
+<body>
+__ICONS__
+<div class="wrap">
+  <section class="hero">
+    <div><h1><svg class="i"><use href="#i-calculator"/></svg>Reimbursements</h1>
+    <p>Claim back what you paid for work. Upload your receipts, check what VIRA read from them, and follow the claim until it's paid.</p></div>
+    <button class="btn" type="button" id="newBtn" hidden><svg class="i sm"><use href="#i-plus"/></svg>New claim</button>
+  </section>
+  <div class="bar top">
+    <div class="seg" role="tablist" id="tabs" aria-label="Reimbursements"></div>
+    <span class="grow"></span>
+    <div class="bell"><button class="btn sm" type="button" id="bell" aria-label="Notifications" aria-expanded="false"><svg class="i"><use href="#i-bell"/></svg></button><span class="count" id="bellCount" hidden></span>
+      <div class="pop" id="pop" hidden></div></div>
+  </div>
+  <main id="main" class="stack" tabindex="-1" style="outline:none"><div class="wait"><div class="spin"></div></div></main>
+</div>
+<dialog id="dlg" aria-labelledby="dlgText"></dialog>
+<datalist id="currencies"></datalist>
+<div id="toasts" role="status" aria-live="polite"></div>
+
+<script>
+const API = "/api/web/reimbursements", $ = id => document.getElementById(id);
+const T = s => (window.ViraUI && ViraUI.t ? ViraUI.t(s) : s);
+const EMBEDDED = window.parent !== window;
+async function api(path, opts = {}) {
+  const r = await fetch(API + path, { credentials: "same-origin", ...opts, headers: typeof opts.body === "string" ? { "Content-Type": "application/json" } : {} });
+  if (r.status === 401) { (EMBEDDED ? window.top : window).location.href = "/auth/login?next=" + encodeURIComponent(EMBEDDED ? "/app?open=reimbursements" : location.pathname + location.search); throw new Error("Sign in again."); }
+  if (r.ok && opts.blob) return r.blob();
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(data.error || "Something went wrong. Please try again."); e.status = r.status; e.code = data.code; throw e; }
+  return data;
+}
+const send = (path, body, method = "POST") => api(path, { method, body: JSON.stringify(body || {}) });
+const ICON = (n, cls = "i sm") => { const ns = "http://www.w3.org/2000/svg", s = document.createElementNS(ns, "svg"), u = document.createElementNS(ns, "use"); s.setAttribute("class", cls); s.setAttribute("aria-hidden", "true"); u.setAttribute("href", "#i-" + n); s.appendChild(u); return s; };
+// everything typed by people or read from a receipt goes in as text, never as HTML, and through data(), so it is never sent for translation
+function el(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === "class") e.className = v; else if (k === "text") e.textContent = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else if (k in e && typeof v !== "string") e[k] = v; else e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat(3)) if (c !== null && c !== undefined && c !== false) e.appendChild(typeof c === "string" || typeof c === "number" ? document.createTextNode(String(c)) : c);
+  return e;
+}
+const data = (text, tag = "span", props = {}) => el(tag, { ...props, "data-no-i18n": "", text: text === null || text === undefined ? "" : String(text) });
+const btn = (label, icon, onclick, cls = "") => el("button", { class: "btn " + cls, type: "button", onclick }, icon && ICON(icon), el("span", { text: label }));
+function toast(text, raw) { const t = el("div", { class: "toast", text }); if (raw) t.setAttribute("data-no-i18n", ""); $("toasts").appendChild(t); setTimeout(() => t.remove(), raw ? 6500 : 3800); }
+const oops = e => { if (e.message !== "Sign in again.") toast(e.message, true); };
+function ask(text, yes, danger) {
+  return new Promise(done => {
+    const d = $("dlg"); let answer = false;
+    d.replaceChildren(el("p", { id: "dlgText", style: "margin:0 0 16px", text }), el("div", { class: "bar", style: "justify-content:flex-end" },
+      btn("Go back", null, () => d.close()), btn(yes, null, () => { answer = true; d.close(); }, danger ? "danger" : "primary")));
+    d.onclose = () => done(answer); d.showModal();
+  });
+}
+async function busy(b, work) { b.disabled = true; try { return await work(); } catch (e) { oops(e); if (e.code === "conflict" || e.code === "wrong_status") openClaim(S.claim.id, false, true); } finally { b.disabled = false; } }
+
+const STATUS = { draft: "Draft", manager: "Waiting for manager", hr: "Waiting for HR", finance: "Waiting for Finance", payment: "Ready to pay", completed: "Paid", rejected: "Not approved", cancelled: "Cancelled" };
+const STAGES = { manager: "Manager approval", hr: "HR approval", finance: "Finance approval" };
+const FIELDS = { merchant: "Merchant", date: "Transaction date", invoice_no: "Invoice number", currency: "Currency", subtotal: "Subtotal", tax: "Tax", total: "Total", category: "Category" };
+const WORKING = ["queued", "reading", "understanding"];
+const pill = (cls, text) => el("span", { class: "pill " + cls, text });
+const amount = v => v === null || v === undefined || v === "" ? "–" : Number(v).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const cash = (cur, v) => (cur ? cur + " " : "") + amount(v);
+const sums = box => Object.entries(box || {}).map(([c, v]) => cash(c, v)).join(" + ") || "0";
+const when = (iso, time = true) => { const d = new Date(iso); return !iso || isNaN(d) ? "" : d.toLocaleString([], { day: "numeric", month: "short", year: "numeric", ...(time ? { hour: "2-digit", minute: "2-digit" } : {}) }); };
+const localDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+const S = { tab: "home", home: null, claim: null, cards: new Map(), page: 0, q: "", status: "", scope: "mine", currency: "", start: `${new Date().getFullYear()}-01-01`, end: localDay(), poll: null, turn: 0 };
+
+// ---------------------------------------------------------------- frame: tabs, bell, address
+function tabList() {
+  const { counts: c, me } = S.home, t = [["home", "Dashboard", "layout-dashboard"], ["mine", "My claims", "file-text"]];
+  if (c.manager || c.all && !me.hr && !me.finance) t.push(["manager", "Manager approval", "user-check", c.manager]);
+  if (me.hr) t.push(["hr", "HR approval", "users", c.hr]);
+  if (me.finance) t.push(["finance", "Finance approval", "building-2", c.finance], ["payment", "Payments", "send", c.payment]);
+  if (c.all) t.push(["all", "All claims", "list"]);
+  t.push(["reports", "Reports", "chart-column"]);
+  return t;
+}
+function drawTabs() {
+  $("tabs").replaceChildren(...tabList().map(([k, label, ic, n]) => el("button", { type: "button", role: "tab", "aria-selected": String(!S.claim && S.tab === k), onclick: () => go(k) },
+    ICON(ic), el("span", { text: label }), n ? el("span", { class: "count", text: String(n) }) : null)));
+  $("newBtn").hidden = !S.home.me.module;
+}
+function drawBell() {
+  const n = S.home.notifications; $("bellCount").hidden = !n.unread; $("bellCount").textContent = n.unread > 99 ? "99+" : n.unread;
+}
+const NEWS = { to_approve: "Waiting for your approval", to_pay: "Ready to pay", approved: "Approved", rejected: "Not approved", paid: "Paid", taken_back: "Taken back by its owner" };
+$("bell").onclick = async () => {
+  const pop = $("pop"); pop.hidden = !pop.hidden; $("bell").setAttribute("aria-expanded", String(!pop.hidden));
+  if (pop.hidden) return;
+  const items = S.home.notifications.items;
+  pop.replaceChildren(...(items.length ? items.map(i => el("button", { type: "button", class: i.read ? "" : "new", onclick: () => { pop.hidden = true; openClaim(i.claim_id); } },
+    el("b", { text: NEWS[i.kind] || i.kind }), " ", STAGES[i.payload.stage] && i.kind !== "to_approve" ? pill("", STAGES[i.payload.stage]) : null,
+    data(`${i.key} · ${i.title || ""}`, "div"), data(when(i.at) + (["to_approve", "to_pay", "taken_back"].includes(i.kind) ? " · " + (i.owner || "") : ""), "small"))) : [el("div", { class: "empty", style: "border:0", text: "No notifications yet." })]));
+  if (S.home.notifications.unread) { send("/notifications/read").then(() => { S.home.notifications.unread = 0; items.forEach(i => i.read = true); drawBell(); }).catch(() => {}); }
+};
+document.addEventListener("click", e => { if (!e.target.closest(".bell")) { $("pop").hidden = true; $("bell").setAttribute("aria-expanded", "false"); } });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { $("pop").hidden = true; $("bell").setAttribute("aria-expanded", "false"); } });
+
+const unsaved = () => [...S.cards.values()].some(c => c.dirty);
+async function mayLeave() { return !unsaved() || ask("You changed receipt details without confirming them. Leave without saving?", "Leave", true); }
+window.addEventListener("beforeunload", e => { if (unsaved()) e.preventDefault(); });
+function address(push) { const u = new URL(location.href); u.search = S.claim ? "?id=" + S.claim.id : S.tab === "home" ? "" : "?tab=" + S.tab; if (u.href !== location.href) history[push ? "pushState" : "replaceState"](null, "", u); }
+async function go(tab, push = true) {
+  if (!await mayLeave()) return;
+  clearTimeout(S.poll); S.claim = null; S.cards.clear(); S.tab = tab; S.page = 0; S.q = ""; S.status = "";
+  address(push); await refresh();
+}
+async function refresh() {
+  const turn = ++S.turn;
+  try {
+    const home = await api("/home"); if (turn !== S.turn) return;
+    S.home = home; if (!tabList().some(t => t[0] === S.tab)) S.tab = "home";
+    $("currencies").replaceChildren(...home.options.currencies.map(c => el("option", { value: c })));
+    drawTabs(); drawBell();
+    if (S.tab === "home") drawHome(); else if (S.tab === "reports") await loadReport(); else await loadList();
+  } catch (e) { if (turn === S.turn) $("main").replaceChildren(el("div", { class: "empty" }, data(e.message), btn("Try again", "rotate-ccw", refresh))); }
+}
+window.addEventListener("popstate", start);
+setInterval(async () => { if (document.hidden || !S.home || !$("pop").hidden) return; try { S.home.notifications = await api("/notifications"); drawBell(); } catch {} }, 60000);
+
+// ---------------------------------------------------------------- dashboard and lists
+function table(claims, queue, since = queue ? "Waiting since" : "Sent") {
+  return el("div", { class: "tbl" }, el("table", {}, el("thead", {}, el("tr", {}, ["Claim", "Title", queue ? "Employee" : null, "Status", since, "Amount"].filter(Boolean)
+      .map((h, n) => el("th", { class: h === "Amount" ? "num" : [since, "Claim"].includes(h) ? "hide-s" : "", text: h })))),
+    el("tbody", {}, claims.map(c => el("tr", { class: "go", tabindex: "0", onclick: () => openClaim(c.id), onkeydown: e => { if (e.key === "Enter") openClaim(c.id); } },
+      data(c.key, "td", { class: "hide-s" }), el("td", {}, data(c.title || c.key, "b"), el("br"), el("small", {}, data(c.receipts ?? ""), " ", el("span", { text: c.receipts === 1 ? "receipt" : "receipts" }))),
+      queue ? el("td", {}, data(c.owner.name || c.owner.email), el("br"), data(c.department, "small")) : null,
+      el("td", {}, pill(c.status, STATUS[c.status])), data(when(queue ? c.stage_at : c.submitted_at, false) || "–", "td", { class: "hide-s" }), data(cash(c.currency, c.total), "td", { class: "num" }))))));
+}
+function drawHome() {
+  const { dashboard: d, counts: c, me } = S.home, n = k => d.status[k] || 0;
+  const tile = (big, small, tab, status) => el(tab ? "button" : "div", { class: "tile", type: tab ? "button" : null, onclick: tab ? async () => { await go(tab); if (status) { S.status = status; loadList(); } } : null }, data(big, "b"), el("span", { text: small }));
+  const todo = [["manager", "to approve as manager"], ["hr", "to approve for HR"], ["finance", "to approve for Finance"], ["payment", "to pay"]].filter(([k]) => c[k]);
+  $("main").replaceChildren(
+    ...(todo.length ? [el("h3", { text: "Waiting for you" }), el("div", { class: "tiles" }, todo.map(([k, t]) => tile(c[k], t, k)))] : []),
+    el("h3", { text: "Your claims" }),
+    el("div", { class: "tiles" }, tile(sums(d.waiting), "being approved or paid"), tile(sums(d.paid), "paid to you"), tile(n("draft"), "drafts to finish", "mine", "draft"), tile(n("rejected"), "not approved: correct and send again", "mine", "rejected")),
+    el("h3", { text: "Latest claims" }),
+    d.recent.length ? table(d.recent) : el("div", { class: "empty" }, el("span", { text: "You have no claims yet." }), me.module ? btn("New claim", "plus", newClaim, "primary") : null));
+}
+let typing;
+async function loadList() {
+  const turn = ++S.turn, tab = S.tab, queue = tab !== "mine", found = await api("?" + new URLSearchParams({ view: tab, page: S.page, q: S.q, status: S.status }));
+  if (turn !== S.turn) return;
+  const old = $("q"), focus = old && document.activeElement === old;
+  const box = found.claims.length ? table(found.claims, queue, tab === "all" ? "Last step" : undefined) : el("div", { class: "empty" }, el("span", { text: S.q || S.status ? "No claims match." : queue && tab !== "all" ? "Nothing is waiting here." : "You have no claims yet." }),
+    tab === "mine" && !S.q && !S.status && S.home.me.module ? btn("New claim", "plus", newClaim, "primary") : null);
+  const parts = [box, found.pages > 1 ? el("div", { class: "pager" }, data(`${found.page + 1} / ${found.pages}`), el("button", { class: "btn sm", type: "button", disabled: !found.page, onclick: () => { S.page--; loadList().catch(oops); }, text: "Previous" }),
+    el("button", { class: "btn sm", type: "button", disabled: found.page + 1 >= found.pages, onclick: () => { S.page++; loadList().catch(oops); }, text: "Next" })) : ""];
+  if (old && $("main").dataset.tab === tab) { $("listBox").replaceChildren(...parts); if (focus) $("q").focus(); return; }
+  $("main").dataset.tab = tab;
+  $("main").replaceChildren(el("form", { class: "filters", role: "search", onsubmit: e => e.preventDefault() },
+    el("input", { type: "search", id: "q", placeholder: queue ? "Search by title, number, employee or department" : "Search by title or number", "aria-label": "Search", value: S.q, maxlength: "100",
+      oninput: e => { clearTimeout(typing); typing = setTimeout(() => { S.q = e.target.value.trim(); S.page = 0; loadList().catch(oops); }, 300); } }),
+    ["mine", "all"].includes(tab) ? el("select", { "aria-label": "Status", onchange: e => { S.status = e.target.value; S.page = 0; loadList().catch(oops); } }, el("option", { value: "", text: T("Any status") }),
+      Object.entries(STATUS).filter(([k]) => tab === "mine" || k !== "draft").map(([k, v]) => el("option", { value: k, text: T(v), selected: S.status === k }))) : null),
+    el("div", { id: "listBox" }, parts));
+}
+
+// ---------------------------------------------------------------- one claim
+async function newClaim() {
+  if (!await mayLeave()) return;
+  try { S.cards.clear(); const c = await send("", { title: "" }); showClaim(c, true); $("title").focus(); } catch (e) { oops(e); }
+}
+$("newBtn").onclick = newClaim;
+async function openClaim(id, push = true, keep = false) {
+  if (!keep && !await mayLeave()) return;
+  try { const c = await api("/" + id); if (!keep) S.cards.clear(); showClaim(c, push); }
+  catch (e) { oops(e); if (!S.claim) { S.claim = null; address(false); if (!S.home || !$("main").children.length || $("main").querySelector(".spin")) refresh(); } }
+}
+function showClaim(c, push) {
+  const fresh = !S.claim || S.claim.id !== c.id;
+  S.claim = c; S.turn++; address(push); if (S.home) drawTabs();
+  drawClaim();
+  if (fresh) scrollTo({ top: 0 });
+  clearTimeout(S.poll);
+  if (c.mine && c.receipts.some(r => WORKING.includes(r.status))) S.poll = setTimeout(watch, 2500);
+  if (c.notice) toast(c.notice, true);
+  for (const r of c.refused || []) toast(r, true);
+}
+async function watch() {
+  const id = S.claim && S.claim.id; if (!id) return;
+  if (document.hidden) { S.poll = setTimeout(watch, 2500); return; }
+  try { const c = await api("/" + id); if (S.claim && S.claim.id === id) showClaim(c, false); } catch (e) { if (S.claim && S.claim.id === id) S.poll = setTimeout(watch, 10000); }
+}
+const editable = c => c.mine && ["draft", "rejected"].includes(c.status);
+
+function drawClaim() {
+  const c = S.claim, edit = editable(c), main = $("main"), active = document.activeElement, keep = active && ["title", "notes", "reason"].includes(active.id) ? { id: active.id, at: active.selectionStart } : null;
+  const typed = { title: $("title") && $("title").value, notes: $("notes") && $("notes").value, reason: $("reason") && $("reason").value }, same = main.dataset.claim === `${c.id}:${c.status}`;
+  main.dataset.claim = `${c.id}:${c.status}`; delete main.dataset.tab;
+  for (const id of [...S.cards.keys()]) if (!c.receipts.some(r => r.id === id)) S.cards.delete(id);
+  const parts = [
+    el("div", { class: "bar" }, btn("Back", "arrow-left", async () => { S.claim && await go(S.tab); }, "sm"), data(c.key, "b"), pill(c.status, STATUS[c.status]), el("span", { class: "grow" }), data(cash(c.currency, c.total), "b", { style: "font-size:20px" })),
+    head(c, edit), ...news(c),
+    ...(edit ? [drop(c)] : []),
+    ...c.receipts.map((r, n) => card(r, n, edit)),
+    actions(c, edit), history_(c)];
+  const next = parts.filter(Boolean), top = scrollY; let at;                    // receipts already shown stay where they are, so their files aren't loaded again
+  for (const n of [...main.childNodes]) if (!next.includes(n)) n.remove();
+  at = main.firstChild; for (const n of next) if (n === at) at = at.nextSibling; else main.insertBefore(n, at);
+  scrollTo({ top });
+  if (same) for (const k of ["title", "notes", "reason"]) if ($(k) && typed[k] !== null && typed[k] !== undefined) $(k).value = typed[k];
+  if (keep && $(keep.id)) { $(keep.id).focus(); try { $(keep.id).setSelectionRange(keep.at, keep.at); } catch {} }
+}
+function head(c, edit) {
+  const order = ["draft", "manager", "hr", "finance", "payment", "completed"], names = ["Details", "Manager", "HR", "Finance", "Payment", "Paid"];
+  const last = c.approvals[c.approvals.length - 1], stopped = c.status === "rejected" && last ? order.indexOf(last.stage) : -1, now = stopped >= 0 ? stopped : order.indexOf(c.status);
+  const steps = c.status === "cancelled" ? null : el("ol", { class: "steps", "aria-label": "Progress" }, names.map((t, n) => {
+    const done = n < now || c.status === "completed", cls = done ? "done" : n === now ? (stopped >= 0 ? "stop" : "now") : "";
+    return el("li", { class: cls, "aria-current": n === now ? "step" : null }, el("i", {}, done ? ICON("check") : stopped === n ? ICON("x") : data(n + 1)), el("span", { text: t }));
+  }));
+  const save = async () => { const title = $("title").value.trim(), notes = $("notes").value.trim(); if (title === S.claim.title && notes === S.claim.notes) return true;
+    try { const id = c.id, out = await send("/" + id, { title, notes }, "PATCH"); if (S.claim && S.claim.id === id) { S.claim.title = out.title; S.claim.notes = out.notes; S.claim.version = out.version; } return true; } catch (e) { oops(e); return false; } };
+  S.saveHead = edit ? save : null;
+  return el("section", { class: "blk" }, steps,
+    edit ? el("div", { class: "stack" }, el("label", { class: "fld" }, el("span", { text: "Title" }), el("input", { id: "title", maxlength: "150", placeholder: "What was it for? For example: Lagos client visit", value: c.title, onchange: save })),
+      el("label", { class: "fld" }, el("span", { text: "Note for the approvers (optional)" }), el("textarea", { id: "notes", maxlength: "2000", rows: "2", onchange: save }, c.notes)))
+    : el("div", { class: "stack", style: "gap:8px" }, data(c.title, "h2"), c.notes ? data(c.notes, "div", { style: "white-space:pre-wrap;overflow-wrap:anywhere" }) : null,
+      el("dl", { class: "kv" }, el("dt", { text: "Employee" }), data([c.owner.name, c.department].filter(Boolean).join(" · "), "dd"), c.manager ? [el("dt", { text: "Manager" }), data(c.manager.name, "dd")] : null,
+        c.submitted_at ? [el("dt", { text: "Sent" }), data(when(c.submitted_at), "dd")] : null,
+        c.payment ? [el("dt", { text: "Paid on" }), data(c.payment.on, "dd"), el("dt", { text: "Paid by" }), el("dd", { text: c.payment.method }), el("dt", { text: "Payment reference" }), data(c.payment.reference, "dd")] : null)));
+}
+function news(c) {
+  const out = [], last = c.approvals[c.approvals.length - 1];
+  if (c.status === "rejected" && last) out.push(el("div", { class: "note no" }, el("b", { text: "Not approved:" }), " ", data(last.reason), " ", data("(" + last.by + ")"), c.mine ? el("div", { text: "Correct the claim and send it again." }) : null));
+  if (c.no_manager && c.status !== "draft") out.push(el("div", { class: "note", text: "No manager approved this claim: the directory shows none who can be asked, so it went straight to HR." }));
+  if (c.blocked === "same_approver") out.push(el("div", { class: "note", text: "You already approved an earlier step of this claim, so someone else must take this one." }));
+  if (c.blocked === "own_claim" && !["draft", "rejected"].includes(c.status)) out.push(el("div", { class: "note info", text: "This is your own claim, so a colleague must take this step." }));
+  return out;
+}
+function drop(c) {
+  const input = el("input", { type: "file", id: "files", accept: ".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png", multiple: true, class: "sr", onchange: e => { upload([...e.target.files]); e.target.value = ""; } });
+  const max = S.home ? S.home.options.max_mb : 10, box = el("div", { class: "drop" }, ICON("upload", "i"), el("b", { text: "Add your receipts" }), el("span", { text: "Drop files here, or choose them. PDF, JPG or PNG." }), data(`≤ ${max} MB`, "small"),
+    el("label", { class: "btn primary", for: "files" }, ICON("plus"), el("span", { text: "Choose files" })), input);
+  box.addEventListener("dragover", e => { e.preventDefault(); box.classList.add("over"); });
+  box.addEventListener("dragleave", () => box.classList.remove("over"));
+  box.addEventListener("drop", e => { e.preventDefault(); box.classList.remove("over"); upload([...e.dataTransfer.files]); });
+  return box;
+}
+async function upload(files) {
+  if (!files.length) return;
+  const id = S.claim.id, box = document.querySelector(".drop"), max = S.home.options.max_mb;
+  if (S.saveHead) await S.saveHead();
+  box.replaceChildren(el("div", { class: "spin" }), el("b", { role: "status", text: "Uploading…" }));
+  for (const f of files) {                                      // one by one: each appears as soon as it's in
+    if (f.size > max * 1048576) { toast(`${f.name}: > ${max} MB`, true); continue; }
+    const form = new FormData(); form.append("file", f, f.name);
+    try { const c = await api(`/${id}/receipts`, { method: "POST", body: form }); if (S.claim && S.claim.id === id) S.claim = c; for (const r of c.refused) toast(r, true); } catch (e) { oops(e); }
+  }
+  if (S.claim && S.claim.id === id) openClaim(id, false, true);
+}
+
+// ---------------------------------------------------------------- one receipt: the file beside what VIRA read
+const RSTATUS = { queued: "Waiting to be read", reading: "Reading the text", understanding: "Finding the details", ready: "Check the details", failed: "Couldn't be read completely" };
+function card(r, n, edit) {
+  const have = S.cards.get(r.id), sig = JSON.stringify([r, edit]);
+  if (have && (have.sig === sig || have.dirty && edit)) return have.node;                    // never redraw what someone is typing in
+  const state = { sig, dirty: false, node: null }, working = WORKING.includes(r.status);
+  const label = r.reviewed ? pill("ok", "Confirmed") : pill(r.status === "ready" ? "check" : r.status, RSTATUS[r.status]);
+  const view = el("div", { class: "view" }, r.type === "application/pdf" ? el("iframe", { src: r.url + "#toolbar=0&view=FitH", loading: "lazy", title: "Receipt" }) : el("img", { src: r.url, alt: "Receipt", loading: "lazy" }),
+    el("div", { class: "foot" }, el("a", { href: r.url, target: "_blank", rel: "noopener", text: "Open" }), el("a", { href: r.url + "?download=1", text: "Download" })));
+  const right = working ? el("div", { class: "wait", role: "status" }, el("div", { class: "spin" }), el("b", { text: RSTATUS[r.status] + "…" }), el("span", { text: "You can add more receipts meanwhile, or fill in the details yourself." }),
+    edit ? btn("Fill in by hand", "square-pen", () => { state.byHand = true; body.replaceChildren(view, form(r, state)); state.dirty = true; }, "sm") : null) : edit ? form(r, state) : reading(r);
+  const body = el("div", { class: "rec" }, view, right);
+  state.node = el("section", { class: "blk", id: "r" + r.id }, el("div", { class: "bar" }, el("h3", {}, el("span", { text: "Receipt" }), " ", data(n + 1)), data(r.name, "small", { style: "color:var(--muted);overflow-wrap:anywhere;min-width:0" }), label, el("span", { class: "grow" }),
+    edit && !working ? btn("Read again", "rotate-ccw", async e => { const b = e.currentTarget; if (r.reviewed && !await ask("Read this receipt again? Your corrections to it are replaced.", "Read again")) return; busy(b, async () => { state.dirty = false; S.cards.delete(r.id); showClaim(await send(`/receipts/${r.id}/retry`), false); }); }, "sm") : null,
+    edit ? btn("Remove", "trash-2", async () => { if (!await ask("Remove this receipt from the claim?", "Remove", true)) return; try { await api(`/receipts/${r.id}`, { method: "DELETE" }); S.cards.delete(r.id); openClaim(S.claim.id, false, true); } catch (e) { oops(e); } }, "sm danger") : null), body);
+  S.cards.set(r.id, state);
+  return state.node;
+}
+function flags(r, approver) {
+  const out = [];
+  if (r.error) out.push(el("div", { class: "note no", text: r.error }));
+  const list = [...(r.reviewed && !approver ? [] : r.notes), ...r.warnings];
+  if (list.length) out.push(el("div", { class: "note" }, el("ul", { "data-no-i18n": "" }, list.map(t => el("li", { text: t })))));
+  if (r.duplicates && r.duplicates.length) out.push(el("div", { class: "note no" }, el("b", { text: "Possible duplicate of" }), " ", data(r.duplicates.join(", "))));
+  if (r.twice) out.push(el("div", { class: "note no", text: "This claim has another receipt with the same merchant, date and total." }));
+  return out;
+}
+const ocrText = r => r.text ? el("details", {}, el("summary", {}, el("span", { text: "Text VIRA read" }), r.confidence !== null ? data(` (${r.confidence}%)`) : null), data(r.text, "pre")) : null;
+function form(r, state) {
+  const f = r.fields, touch = () => { state.dirty = true; go_.replaceChildren(ICON("check"), el("span", { text: "Confirm details" })); };
+  const field = (k, cls, props = {}) => el("label", { class: `fld ${cls}` + (r.missing.some(m => m === k) ? " need" : "") }, el("span", { text: FIELDS[k] }), el("input", { name: k, value: f[k] || "", autocomplete: "off", ...props }));
+  const cats = S.home.options.categories, line = (i = {}) => { const l = el("div", { class: "line" }, el("input", { value: i.description || "", placeholder: "Item", "aria-label": "Item", maxlength: "200" }),
+    ...[["quantity", "Quantity"], ["unit_price", "Price"], ["amount", "Amount"]].map(([k, t]) => el("input", { class: "num", inputmode: "decimal", value: k === "quantity" && i[k] ? String(Number(i[k])) : i[k] || "", placeholder: t, "aria-label": t })),
+    el("button", { class: "btn sm", type: "button", "aria-label": "Remove item", onclick: () => { l.remove(); touch(); } }, ICON("x"))); return l; };
+  const items = el("div", { class: "items" }, el("div", { class: "line head" }, el("span", { text: "Item" }), el("span", { class: "num", text: "Quantity" }), el("span", { class: "num", text: "Price" }), el("span", { class: "num", text: "Amount" }), el("span")), r.items.map(line));
+  const go_ = el("button", { class: "btn " + (r.reviewed ? "" : "primary"), type: "submit" }, ICON("check"), el("span", { text: r.reviewed ? "Confirmed" : "Confirm details" }));
+  const box = el("form", { class: "stack", autocomplete: "off", oninput: touch, onsubmit: e => { e.preventDefault();
+      const get = k => box.elements[k].value.trim(), body = Object.fromEntries(Object.keys(FIELDS).map(k => [k, get(k)]));
+      body.items = [...items.querySelectorAll(".line:not(.head)")].map(l => { const [d, q, u, a] = [...l.querySelectorAll("input")].map(x => x.value.trim()); return { description: d, quantity: q, unit_price: u, amount: a }; });
+      busy(go_, async () => { const c = await send(`/receipts/${r.id}`, body, "PUT"); state.dirty = false; S.cards.delete(r.id); showClaim(c, false); const now = c.receipts.find(x => x.id === r.id);
+        toast(now && now.missing.length ? "Saved. Some details are still missing." : "Details confirmed."); }); } },
+    ...flags(r),
+    el("div", { class: "form" }, field("merchant", "w3", { maxlength: "200" }), field("invoice_no", "w3", { maxlength: "80" }), field("date", "w2", { type: "date", max: localDay() }),
+      field("currency", "w2", { list: "currencies", maxlength: "3", placeholder: "NGN", style: "text-transform:uppercase" }),
+      el("label", { class: "fld w2" + (r.missing.includes("category") ? " need" : "") }, el("span", { text: "Category" }), el("select", { name: "category" }, el("option", { value: "", text: T("Choose…") }), [...cats, ...(f.category && !cats.includes(f.category) ? [f.category] : [])].map(c => el("option", { value: c, text: T(c), selected: c === f.category })))),
+      ...["subtotal", "tax", "total"].map(k => field(k, "w2 num", { inputmode: "decimal" }))),
+    items, el("div", { class: "bar" }, btn("Add item", "plus", () => { items.appendChild(line()); touch(); items.lastChild.firstChild.focus(); }, "sm"), el("span", { class: "grow" }), go_), ocrText(r));
+  return box;
+}
+function reading(r) {
+  const was = Object.fromEntries(r.changed.map(c => [c.field, c.read])), show = (k, v) => ["subtotal", "tax", "total"].includes(k) ? amount(v) : v;
+  return el("div", { class: "stack" }, ...flags(r, true),
+    r.by_hand ? el("div", { class: "note info", text: "The employee typed these details by hand. Compare them with the receipt." }) : r.changed.length ? el("div", { class: "note info", text: "The employee changed what VIRA read. The original reading is crossed out." }) : null,
+    el("dl", { class: "kv" }, Object.entries(FIELDS).map(([k, t]) => [el("dt", { text: t }), el("dd", { "data-no-i18n": "" }, el("b", { text: r.fields[k] ? show(k, r.fields[k]) : "–" }), k in was ? [" ", el("del", { text: was[k] ? show(k, was[k]) : "(empty)" })] : null)])),
+    r.items.length ? el("div", { class: "tbl" }, el("table", {}, el("thead", {}, el("tr", {}, el("th", { text: "Item" }), el("th", { class: "num", text: "Quantity" }), el("th", { class: "num hide-s", text: "Price" }), el("th", { class: "num", text: "Amount" }))),
+      el("tbody", { "data-no-i18n": "" }, r.items.map(i => el("tr", {}, el("td", { text: i.description }), el("td", { class: "num", text: i.quantity ? String(Number(i.quantity)) : "–" }), el("td", { class: "num hide-s", text: amount(i.unit_price) }), el("td", { class: "num", text: amount(i.amount) })))))) : null,
+    ocrText(r));
+}
+
+// ---------------------------------------------------------------- what can be done now
+function actions(c, edit) {
+  const post = (b, path, body, done) => busy(b, async () => { const out = await send(`/${c.id}/${path}`, { version: S.claim.version, ...body }); S.cards.clear(); showClaim(out, false); toast(done); refreshCounts(); }), kids = [];
+  if (edit) {
+    const dirty = () => [...S.cards.entries()].find(([, x]) => x.dirty);
+    kids.push(el("div", { class: "bar" }, c.can.submit ? btn(c.status === "rejected" ? "Send again" : "Send for approval", "send", async e => {
+        const b = e.currentTarget, d = dirty(); if (d) { toast("Confirm the details you changed first."); d[1].node.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+        if (S.saveHead && !await S.saveHead()) return;
+        post(b, "submit", {}, "Sent for approval."); }, "primary") : null,
+      el("span", { class: "grow" }),
+      c.status === "draft" && !c.round ? btn("Delete draft", "trash-2", async () => { if (!await ask("Delete this draft and its receipts?", "Delete", true)) return; try { await api("/" + c.id, { method: "DELETE" }); S.cards.clear(); go("mine"); } catch (e) { oops(e); } }, "danger") : null));
+  }
+  if (c.can.approve || c.can.reject) kids.push(el("h3", { text: STAGES[c.status] }), el("label", { class: "fld" }, el("span", { text: "Reason (needed to reject)" }), el("textarea", { id: "reason", maxlength: "1000", rows: "2" })),
+    el("div", { class: "bar" }, btn("Approve", "check", e => post(e.currentTarget, "decide", { decision: "approve", reason: $("reason").value }, "Approved."), "primary"),
+      btn("Reject", "x", e => { if (!$("reason").value.trim()) { $("reason").focus(); return toast("Type a reason, so the employee knows what to correct."); } post(e.currentTarget, "decide", { decision: "reject", reason: $("reason").value }, "Rejected. The employee is told why."); }, "danger")));
+  if (c.can.pay) {
+    const f = el("form", { class: "stack", autocomplete: "off", onsubmit: e => { e.preventDefault(); const v = f.elements; post(f.querySelector("[type=submit]"), "pay", { paid_on: v.paid_on.value, method: v.method.value, reference: v.reference.value }, "Payment recorded."); } },
+      el("h3", { text: "Record the payment" }), el("span", { style: "color:var(--muted)", text: "Pay the employee as usual first. VIRA doesn't move money: it records what you paid." }),
+      el("div", { class: "form" }, el("label", { class: "fld w2" }, el("span", { text: "Payment date" }), el("input", { type: "date", name: "paid_on", value: localDay(), max: localDay(), required: true })),
+        el("label", { class: "fld w2" }, el("span", { text: "Paid by" }), el("select", { name: "method", required: true }, S.home.options.methods.map(m => el("option", { value: m, text: T(m) })))),
+        el("label", { class: "fld w2" }, el("span", { text: "Payment reference" }), el("input", { name: "reference", maxlength: "100", required: true }))),
+      el("div", {}, el("button", { class: "btn primary", type: "submit" }, ICON("circle-check"), el("span", { text: "Mark as paid" }))));
+    kids.push(f);
+  }
+  if (c.can.withdraw || c.can.cancel && c.round) kids.push(el("div", { class: "bar" }, c.can.withdraw ? btn("Take back to correct", "rotate-ccw", async e => { const b = e.currentTarget; if (await ask("Take this claim back? Approvals given so far are asked for again when you send it.", "Take back")) post(b, "withdraw", {}, "The claim is a draft again."); }) : null,
+    c.can.cancel ? btn("Cancel claim", "x", async e => { const b = e.currentTarget; if (await ask("Cancel this claim? It can't be sent again.", "Cancel claim", true)) post(b, "cancel", {}, "Claim cancelled."); }, "danger") : null));
+  return kids.length ? el("section", { class: "blk" }, kids) : null;
+}
+async function refreshCounts() { try { S.home = await api("/home"); drawTabs(); drawBell(); } catch {} }
+const EVENTS = { created: "Claim started", receipt_added: "Receipt added", receipt_removed: "Receipt removed", submitted: "Sent for approval", no_manager: "No manager could be asked, so it went to HR", approved: "Approved", rejected: "Not approved", withdrawn: "Taken back by its owner", cancelled: "Cancelled", paid: "Paid" };
+function history_(c) {
+  if (!c.history.length) return null;
+  return el("section", { class: "blk" }, el("h3", { text: "History" }), el("div", { class: "feed" }, c.history.map(h => el("div", { class: "ev " + h.kind }, el("b", { text: EVENTS[h.kind] || h.kind }), h.detail.stage ? [" · ", el("span", { text: STAGES[h.detail.stage] })] : null,
+    data([h.by && h.by !== "VIRA" ? " · " + h.by : "", h.kind === "submitted" && h.detail.to ? " → " + h.detail.to : "", h.detail.name ? " · " + h.detail.name : "", h.detail.method ? ` · ${h.detail.method}, ${h.detail.reference}` : ""].join("")), data(when(h.at), "time"), h.detail.reason ? data(h.detail.reason, "q") : null))));
+}
+
+// ---------------------------------------------------------------- reports
+async function exportReport(q) {                          // fetched, so a refusal is a message here and not a page of its own
+  const url = URL.createObjectURL(await api("/export?" + q, { blob: true })), a = el("a", { href: url, download: `expense-claims-${S.start}-to-${S.end}.xlsx` });
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+async function loadReport() {
+  const turn = ++S.turn, c = S.home.counts, me = S.home.me, many = c.all || me.hr || me.finance; if (!many) S.scope = "mine";
+  const q = new URLSearchParams({ scope: S.scope, start: S.start, end: S.end }), main = $("main"); let r;
+  const day = (k, t) => el("label", { class: "bar", style: "gap:6px;color:var(--muted);font-size:13px" }, el("span", { text: t }), el("input", { type: "date", value: S[k], onchange: e => { if (e.target.value) { S[k] = e.target.value; loadReport(); } } }));
+  const bar = el("div", { class: "filters" }, many ? el("div", { class: "seg", role: "group", "aria-label": "Whose claims" }, [["mine", "My claims"], ["all", "Claims I can see"]].map(([k, t]) => el("button", { type: "button", "aria-pressed": String(S.scope === k), onclick: () => { S.scope = k; loadReport(); }, text: t }))) : null,
+    day("start", "From"), day("end", "To"));
+  delete main.dataset.tab;
+  try { r = await api("/report?" + q); } catch (e) { if (turn === S.turn) main.replaceChildren(bar, el("div", { class: "note no" }, data(e.message))); return; }
+  if (turn !== S.turn) return;
+  const all = [...new Set(["by_month", "by_category", "by_department", "by_status"].flatMap(k => r[k].map(x => x.currency)).filter(Boolean))].sort();
+  if (!all.includes(S.currency)) S.currency = all[0] || "";
+  if (all.length > 1) bar.append(el("select", { "aria-label": "Currency", onchange: e => { S.currency = e.target.value; loadReport(); } }, all.map(x => el("option", { value: x, text: x, selected: x === S.currency }))));
+  bar.append(el("span", { class: "grow" }), btn("Export to Excel", "download", e => busy(e.currentTarget, () => exportReport(q)), "sm"));
+  if (!r.claims) return main.replaceChildren(bar, el("div", { class: "empty", text: "No claims were sent in this period." }));
+  const mine = k => r[k].filter(x => x.currency === S.currency), sum = rows => rows.reduce((a, x) => a + Number(x.total), 0), st = mine("by_status");
+  const tile = (v, t) => el("div", { class: "tile" }, data(v, "b"), el("span", { text: t }));
+  const bars = (title, rows, name) => { const top = Math.max(...rows.map(x => Number(x.total)), 0); return el("section", { class: "blk" }, el("h3", { text: title }), rows.length ? el("div", { class: "bars" }, rows.map(x => el("div", { class: "b" },
+    name ? el("span", { text: name(x.key) }) : data(x.key || T("Not set")), el("span", { class: "t" }, el("i", { style: `width:${top ? Math.max(0, Number(x.total) / top * 100) : 0}%` })), el("span", { class: "v" }, data(amount(x.total)), el("small", {}, data(x.claims), " ", el("span", { text: x.claims === 1 ? "claim" : "claims" })))))) : el("span", { style: "color:var(--muted)", text: "Nothing in this period." })); };
+  const month = k => { const [y, m] = k.split("-"); return new Date(y, m - 1, 1).toLocaleString([], { month: "short", year: "numeric" }); };
+  main.replaceChildren(bar, el("div", { class: "tiles" }, tile(r.claims, "claims sent"), tile(cash(S.currency, sum(st.filter(x => ["manager", "hr", "finance", "payment"].includes(x.key)))), "being approved or paid"),
+      tile(cash(S.currency, sum(st.filter(x => x.key === "completed"))), "paid"), tile(r.counts.rejected, "not approved"), tile(r.average_days === null ? "–" : r.average_days, "days from sending to payment, on average")),
+    el("div", { class: "two" }, bars("By month", mine("by_month").map(x => ({ ...x, key: month(x.key) }))), bars("By category", mine("by_category"), k => k || "Not set"), S.scope === "all" ? bars("By department", mine("by_department")) : null,
+      bars("By status", Object.keys(STATUS).map(k => st.find(x => x.key === k)).filter(Boolean), k => STATUS[k])),
+    el("small", { style: "color:var(--muted)", text: "By month, category and department leave out claims that weren't approved, were cancelled or were taken back. Currencies are never added together." }));
+}
+
+// ---------------------------------------------------------------- start
+async function start() {
+  const p = new URLSearchParams(location.search), id = /^\d{1,9}$/.test(p.get("id") || "") ? p.get("id") : null;
+  clearTimeout(S.poll); S.claim = null; S.cards.clear(); S.tab = p.get("tab") || "home";
+  if (!id) return refresh();
+  if (!S.home) { try { S.home = await api("/home"); $("currencies").replaceChildren(...S.home.options.currencies.map(c => el("option", { value: c }))); drawTabs(); drawBell(); } catch { return refresh(); } }
+  await openClaim(id, false);
+}
+start();
+</script>
+</body>
+</html>

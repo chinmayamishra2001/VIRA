@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>App feedback · VIRA</title>
+<script src="/static/js/vira-ui.js?v=5"></script>
+<link rel="icon" href="/static/pwa/favicon-32.png?v=2" sizes="32x32">
+<style>
+  :root { --bg:#f5f6fb; --surface:#ffffff; --surface2:#f1f1f8; --ink:#14122a; --muted:#625f7d; --faint:#9a98b3; --line:#e8e7f3; --grid:#efeef6;
+          --accent:#5b5bd6; --accent2:#8b5cf6; --bar:#6366f1; --star:#f59e0b; --ok:#0f9d58; --warn:#d97706; --info:#2563eb; --no:#dc2626;
+          --shadow:0 1px 2px rgba(20,18,42,.04), 0 12px 32px -16px rgba(20,18,42,.22); color-scheme: light; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg:#0b0a16; --surface:#15142a; --surface2:#1e1c36; --ink:#efeefb; --muted:#a6a3c8; --faint:#6f6c92; --line:#2a2846; --grid:#24223f;
+    --accent:#8a8ffb; --accent2:#b892fb; --bar:#818cf8; --star:#fbbf24; --ok:#34d399; --warn:#fbbf24; --info:#60a5fa; --no:#f87171;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 14px 34px -16px rgba(0,0,0,.75); color-scheme: dark; } }
+  :root[data-theme="dark"] { --bg:#0b0a16; --surface:#15142a; --surface2:#1e1c36; --ink:#efeefb; --muted:#a6a3c8; --faint:#6f6c92; --line:#2a2846; --grid:#24223f;
+    --accent:#8a8ffb; --accent2:#b892fb; --bar:#818cf8; --star:#fbbf24; --ok:#34d399; --warn:#fbbf24; --info:#60a5fa; --no:#f87171;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 14px 34px -16px rgba(0,0,0,.75); color-scheme: dark; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; }
+  .i { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .i.sm { width: 14px; height: 14px; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 26px 24px 60px; }
+  .top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+  .top .logo { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, #ec4899, var(--accent2)); box-shadow: 0 10px 22px -12px #ec4899; }
+  .top h1 { margin: 0; font-size: 25px; letter-spacing: -.02em; } .top p { margin: 0; color: var(--muted); }
+  .grow { flex: 1; min-width: 0; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 15px; border-radius: 11px; border: 0; cursor: pointer; font: inherit; font-size: 13.5px; font-weight: 650;
+         color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent2)); text-decoration: none; white-space: nowrap; }
+  .btn.ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .stats { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); }
+  .stat { padding: 16px 18px; } .stat > span:first-child { font-size: 12.5px; color: var(--muted); display: block; } .stat small { display: block; }
+  .stat b { display: block; font-size: 30px; line-height: 1.1; letter-spacing: -.02em; margin-top: 4px; } .stat small { color: var(--muted); font-size: 12.5px; }
+  .hero b { font-size: 44px; display: inline; } .hero .st { color: var(--star); font-size: 20px; letter-spacing: 2px; margin-left: 8px; white-space: nowrap; display: inline-block; } .hero .st span { color: var(--line); }
+  .charts { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 12px; margin-bottom: 22px; }
+  .chart { padding: 16px 18px; } .chart h3 { margin: 0 0 2px; font-size: 14px; } .chart .sub { color: var(--muted); font-size: 12px; margin-bottom: 12px; }
+  .hbar { display: grid; grid-template-columns: 74px 1fr 42px; align-items: center; gap: 10px; font-size: 13px; padding: 3px 0; border-radius: 6px; cursor: default; }
+  .hbar:hover { background: var(--surface2); }
+  .hbar .lbl { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .hbar .val { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .hbar .track, .hbar .fill { display: block; }
+  .hbar .track { height: 10px; border-radius: 0 4px 4px 0; background: var(--grid); overflow: hidden; }
+  .hbar .fill { height: 100%; border-radius: 0 4px 4px 0; background: var(--bar); transition: width .6s cubic-bezier(.2,.9,.3,1); }
+  .tags .hbar { grid-template-columns: 120px 1fr 30px; }
+  .cols { position: relative; height: 150px; display: flex; align-items: flex-end; gap: 4px; padding-left: 22px; border-bottom: 1px solid var(--line); }
+  .cols .gl { position: absolute; left: 22px; right: 0; border-top: 1px dashed var(--grid); font-size: 10.5px; color: var(--faint); }
+  .cols .gl span { position: absolute; left: -20px; top: -8px; }
+  .cols .c { flex: 1; display: flex; align-items: flex-end; height: 100%; position: relative; z-index: 1; }
+  .cols .c i { display: block; width: 100%; border-radius: 4px 4px 0 0; background: var(--bar); min-height: 2px; transition: height .6s cubic-bezier(.2,.9,.3,1); }
+  .cols .c.none i { background: var(--grid); }
+  .cols .c:hover i { filter: brightness(1.15); }
+  .xl { display: flex; justify-content: space-between; padding-left: 22px; font-size: 10.5px; color: var(--faint); margin-top: 4px; }
+  .tip { position: fixed; z-index: 50; pointer-events: none; background: var(--ink); color: var(--bg); padding: 7px 10px; border-radius: 10px; font-size: 12.5px; box-shadow: var(--shadow); white-space: nowrap; }
+  .tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
+  .tabs button { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border: 0; border-radius: 10px; background: none; color: var(--muted); font: inherit; font-size: 14px; cursor: pointer; }
+  .tabs button.on { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; font-weight: 650; }
+  .tabs em { font-style: normal; font-size: 11.5px; font-weight: 700; padding: 0 7px; border-radius: 99px; background: rgba(127,127,160,.18); }
+  .bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 14px 0; }
+  input[type=search], select, textarea { padding: 9px 12px; border-radius: 11px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; outline: none; }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent); }
+  .toggle { display: inline-flex; gap: 7px; align-items: center; font-size: 13.5px; color: var(--muted); cursor: pointer; } .toggle input { accent-color: var(--accent); }
+  .list { display: grid; gap: 12px; }
+  .fb { padding: 16px 18px; display: grid; grid-template-columns: auto 1fr; gap: 12px 14px; animation: in .3s both; }
+  @keyframes in { from { opacity: 0; transform: translateY(5px); } }
+  .fb.isnew { border-color: color-mix(in srgb, var(--info) 45%, var(--line)); }
+  .av { width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 13.5px; background: linear-gradient(135deg, var(--accent), var(--accent2)); }
+  .fb .head { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .fb .head b { font-size: 15px; } .fb .head small { color: var(--muted); }
+  .fb .st { color: var(--star); letter-spacing: 1px; } .fb .st span { color: var(--line); }
+  .fb .when { margin-left: auto; color: var(--muted); font-size: 12.5px; }
+  .fb p { margin: 8px 0 0; } .recbox { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--warn) 9%, var(--surface)); display: flex; gap: 8px; }
+  .recbox .i { color: var(--warn); margin-top: 3px; } .recbox b { display: block; font-size: 12px; color: var(--warn); }
+  .tag { display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: 12px; background: var(--surface2); color: var(--muted); margin: 8px 4px 0 0; }
+  .badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px; border-radius: 99px; font-size: 12px; font-weight: 650; color: var(--b); background: color-mix(in srgb, var(--b) 12%, transparent); }
+  .acts { grid-column: 2; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding-top: 10px; border-top: 1px dashed var(--line); }
+  .acts select { padding: 6px 10px; font-size: 13px; }
+  .reply { margin-top: 10px; padding: 10px 14px; border-left: 3px solid var(--accent); background: var(--surface2); border-radius: 0 12px 12px 0; }
+  .reply b { display: block; font-size: 12px; color: var(--accent); }
+  .mails { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .compose { grid-column: 2; display: grid; gap: 8px; } .compose textarea { width: 100%; min-height: 80px; resize: vertical; }
+  .compose div { display: flex; gap: 8px; justify-content: flex-end; align-items: center; } .compose small { flex: 1; color: var(--muted); font-size: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--faint); padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  td { padding: 11px 16px; border-top: 1px solid var(--line); vertical-align: top; }
+  .empty { text-align: center; color: var(--muted); padding: 44px 16px; } .empty img { width: 110px; } .empty h3 { color: var(--ink); margin: 6px 0 2px; }
+  .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 11px 18px; border-radius: 14px; font-size: 14px; z-index: 40; }
+  @media (max-width: 980px) { .stats { grid-template-columns: 1fr 1fr; } .charts { grid-template-columns: 1fr; } }
+  @media (max-width: 600px) { .wrap { padding: 18px 14px 50px; } .fb { grid-template-columns: 1fr; } .fb .av { display: none; } .acts, .compose { grid-column: 1; } .hide-sm { display: none; } td, th { padding: 10px; } }
+</style>
+</head>
+<body data-phone-tables>
+__ICONS__
+<div class="wrap">
+  <div class="top"><div class="logo"><svg class="i"><use href="#i-message-square-heart"/></svg></div>
+    <div class="grow"><h1>App feedback</h1><p>Ratings, feedback and recommendations from people using VIRA.</p></div>
+    <a class="btn ghost" href="/api/admin/feedback.csv" download><svg class="i sm"><use href="#i-download"/></svg>Export CSV</a></div>
+  <div class="stats" id="stats"></div>
+  <div class="charts" id="charts"></div>
+  <nav class="tabs" id="tabs"><button type="button" data-t="web" class="on"><svg class="i sm"><use href="#i-star"/></svg>Web app <em id="nWeb">0</em></button>
+    <button type="button" data-t="teams"><svg class="i sm"><use href="#i-message-square"/></svg>Teams chat ratings <em id="nTeams">0</em></button></nav>
+  <div id="main"><div class="empty">Loading…</div></div>
+</div>
+<div class="tip" id="tip" hidden></div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+try { const t = localStorage.getItem("vira_theme"); if (t && t !== "system") document.documentElement.dataset.theme = t; } catch {}
+const KINDS = { feedback: ["Feedback", "heart", "#ec4899"], idea: ["Idea", "lightbulb", "#d97706"], problem: ["Problem", "bug", "#dc2626"] };
+const STATUS = { new: ["var(--info)", "New"], reviewing: ["var(--accent)", "Reviewing"], planned: ["var(--warn)", "Planned"], done: ["var(--ok)", "Done"], closed: ["var(--faint)", "Closed"] };
+const starsText = n => "★".repeat(n) + `<span>${"★".repeat(5 - n)}</span>`;
+const when = iso => iso ? new Date(iso).toLocaleString([], { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+const initials = n => String(n || "?").split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase();
+let D = null, tab = "web", open = null;
+const filt = { q: "", rating: "", kind: "", status: "", recs: false };
+
+function toast(t) { const e = document.createElement("div"); e.className = "toast"; e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 2800); }
+async function api(path, method = "GET", body) {
+  const r = await fetch(path, { method, credentials: "same-origin", headers: body ? { "Content-Type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined });
+  if (r.status === 401) { location.href = "/auth/login?next=/admin/feedback"; throw new Error("signed out"); }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || d.error) throw new Error(d.error || "Something went wrong. Please try again.");
+  return d;
+}
+// hover tooltips for every chart mark (data-tip)
+document.addEventListener("mousemove", e => { const m = e.target.closest("[data-tip]"), t = $("tip");
+  if (!m) { t.hidden = true; return; } t.textContent = m.dataset.tip; t.hidden = false;
+  t.style.left = Math.min(e.clientX + 14, innerWidth - t.offsetWidth - 8) + "px"; t.style.top = (e.clientY + 16) + "px"; });
+
+async function load() {
+  D = await api("/api/admin/feedback");
+  const it = D.items, n = it.length, avg = n ? it.reduce((s, x) => s + x.rating, 0) / n : 0;
+  const week = it.filter(x => Date.now() - new Date(x.at) < 7 * 864e5).length, recs = it.filter(x => x.recommendation).length, fresh = it.filter(x => x.status === "new").length;
+  const happy = n ? Math.round(100 * it.filter(x => x.rating >= 4).length / n) : 0;
+  $("stats").innerHTML = `<div class="panel stat hero"><span>Average rating</span><b>${n ? avg.toFixed(1) : "–"}</b><span class="st" aria-label="${avg.toFixed(1)} of 5">${starsText(Math.round(avg))}</span><small>${happy}% rate it 4 or 5 stars</small></div>
+    <div class="panel stat"><span>Responses</span><b>${n}</b><small>${week} in the last 7 days</small></div>
+    <div class="panel stat"><span>Recommendations</span><b>${recs}</b><small>${it.filter(x => x.kind === "idea").length} marked as ideas</small></div>
+    <div class="panel stat"><span>Waiting for review</span><b style="color:${fresh ? "var(--info)" : "inherit"}">${fresh}</b><small>${it.filter(x => x.reply).length} replied to</small></div>`;
+  // rating spread: one series, so one hue and no legend
+  const spread = [5, 4, 3, 2, 1].map(r => [r, it.filter(x => x.rating === r).length]), most = Math.max(1, ...spread.map(s => s[1]));
+  const weeks = Array.from({ length: 12 }, (_, i) => D.weeks.find(w => w.ago === 11 - i) || { ago: 11 - i, avg: 0, n: 0 });
+  const count = list => { const m = new Map(); it.forEach(x => x.tags.forEach(t => list.includes(t) && m.set(t, (m.get(t) || 0) + 1))); return [...m].sort((a, b) => b[1] - a[1]).slice(0, 5); };
+  const tagBars = (rows, label) => rows.length ? rows.map(([t, c]) => `<div class="hbar" data-tip="${esc(t)}: ${c} ${c === 1 ? "person" : "people"}"><span class="lbl">${esc(t)}</span><span class="track"><span class="fill" style="width:${100 * c / rows[0][1]}%"></span></span><span class="val">${c}</span></div>`).join("") : `<p style="color:var(--muted);font-size:13px;margin:0">No ${label} picked yet.</p>`;
+  $("charts").innerHTML = `<div class="panel chart"><h3>Rating spread</h3><div class="sub">Responses per star rating</div>
+      ${spread.map(([r, c]) => `<div class="hbar" data-tip="${r} star${r > 1 ? "s" : ""}: ${c} response${c === 1 ? "" : "s"} (${n ? Math.round(100 * c / n) : 0}%)"><span class="lbl">${r} ★</span><span class="track"><span class="fill" style="width:${100 * c / most}%"></span></span><span class="val">${c}</span></div>`).join("")}</div>
+    <div class="panel chart"><h3>Average rating by week</h3><div class="sub">Last 12 weeks, 1 to 5 stars</div>
+      <div class="cols">${[5, 3, 1].map(v => `<div class="gl" style="bottom:${(v / 5) * 100}%"><span>${v}</span></div>`).join("")}
+        ${weeks.map(w => `<div class="c ${w.n ? "" : "none"}" data-tip="${w.ago === 0 ? "This week" : w.ago === 1 ? "Last week" : w.ago + " weeks ago"}: ${w.n ? w.avg.toFixed(1) + " ★ from " + w.n + " response" + (w.n === 1 ? "" : "s") : "no responses"}"><i style="height:${(w.avg / 5) * 100}%"></i></div>`).join("")}</div>
+      <div class="xl"><span>12 weeks ago</span><span>This week</span></div></div>
+    <div class="panel chart tags"><h3>What people like</h3><div class="sub">Most picked, 4–5 star responses</div>${tagBars(count(D.likes), "likes")}
+      <h3 style="margin-top:14px">What should be better</h3><div class="sub">Most picked, 1–3 star responses</div>${tagBars(count(D.better), "pain points")}</div>`;
+  $("nWeb").textContent = n; $("nTeams").textContent = D.teams.length;
+  draw();
+}
+function draw() {
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === tab));
+  tab === "web" ? drawWeb() : drawTeams();
+}
+$("tabs").onclick = e => { const b = e.target.closest("button"); if (b) { tab = b.dataset.t; draw(); } };
+
+function drawWeb() {
+  $("main").innerHTML = `<div class="bar"><input type="search" id="fq" placeholder="Search name, feedback, recommendation…" value="${esc(filt.q)}" style="flex:1;min-width:200px;max-width:340px">
+      <select id="fr"><option value="">All ratings</option>${[5, 4, 3, 2, 1].map(r => `<option value="${r}" ${filt.rating == r ? "selected" : ""}>${r} star${r > 1 ? "s" : ""}</option>`).join("")}</select>
+      <select id="fk"><option value="">All types</option>${Object.entries(KINDS).map(([k, [t]]) => `<option value="${k}" ${filt.kind === k ? "selected" : ""}>${t}</option>`).join("")}</select>
+      <select id="fs"><option value="">Any status</option>${Object.entries(STATUS).map(([k, [, t]]) => `<option value="${k}" ${filt.status === k ? "selected" : ""}>${t}</option>`).join("")}</select>
+      <label class="toggle"><input type="checkbox" id="frec" ${filt.recs ? "checked" : ""}>With a recommendation</label></div><div class="list" id="list"></div><div id="fbPager"></div>`;
+  const wire = (id, key, ev = "change", get = el => el.value) => $(id).addEventListener(ev, e => { filt[key] = get(e.target); fbPg.page = 1; list(); });
+  wire("fq", "q", "input"); wire("fr", "rating"); wire("fk", "kind"); wire("fs", "status"); wire("frec", "recs", "change", el => el.checked);
+  list();
+}
+const fbPg = { page: 1 }, teamsPg = { page: 1 }, FB_PAGE = 15;   // feedback cards per page
+function list() {
+  const q = filt.q.trim().toLowerCase();
+  const rows = D.items.filter(x => (!filt.rating || x.rating == filt.rating) && (!filt.kind || x.kind === filt.kind) && (!filt.status || x.status === filt.status)
+    && (!filt.recs || x.recommendation) && (!q || [x.name, x.email, x.comment, x.recommendation, x.areaLabel, x.tags.join(" ")].join(" ").toLowerCase().includes(q)));
+  $("list").innerHTML = rows.length ? ViraUI.page(rows, fbPg, FB_PAGE).map((x, i) => { const [kt, kic, kc] = KINDS[x.kind] || KINDS.feedback;
+    return `<article class="panel fb ${x.status === "new" ? "isnew" : ""}" style="animation-delay:${Math.min(i, 10) * 25}ms" data-id="${x.id}"><div class="av" data-no-i18n>${esc(initials(x.name))}</div>
+      <div style="min-width:0"><div class="head"><b data-no-i18n>${esc(x.name || "Unknown")}</b><small data-no-i18n>${esc(x.email || "")}</small><span class="st" aria-label="${x.rating} of 5 stars">${starsText(x.rating)}</span>
+          <span class="badge" style="--b:${kc}"><svg class="i sm"><use href="#i-${kic}"/></svg>${kt}</span><span class="badge" style="--b:var(--muted)">${esc(x.areaLabel)}</span><span class="when">${esc(when(x.at))}</span></div>
+        <div data-no-i18n>${x.comment ? `<p>${esc(x.comment)}</p>` : ""}${x.recommendation ? `<div class="recbox"><svg class="i sm"><use href="#i-lightbulb"/></svg><div><b>Recommendation</b>${esc(x.recommendation)}</div></div>` : ""}
+        ${x.tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}
+        ${x.reply ? `<div class="reply"><b>Reply from ${esc(x.repliedBy)} · ${esc(when(x.repliedAt))}</b>${esc(x.reply)}</div>` : ""}</div>
+        ${x.emails.length ? `<div class="mails">${x.emails.map(m => `<span class="badge" style="--b:${m.result === "sent" ? "var(--info)" : "var(--warn)"}" title="${esc(m.result)} · ${esc(when(m.at))}"><svg class="i sm"><use href="#i-mail"/></svg>${{ received: "Copy sent", status: "Status emailed", reply: "Reply emailed" }[m.kind] || m.kind}${m.result === "sent" ? "" : " · not sent"}</span>`).join("")}</div>` : ""}</div>
+      <div class="acts"><select data-status aria-label="Status">${Object.entries(STATUS).map(([k, [, t]]) => `<option value="${k}" ${x.status === k ? "selected" : ""}>${t}</option>`).join("")}</select>
+        <span class="badge" style="--b:${STATUS[x.status][0]}">${STATUS[x.status][1]}</span><span class="grow"></span>
+        ${x.email ? `<button class="btn ghost" type="button" data-reply><svg class="i sm"><use href="#i-reply"/></svg>${x.reply ? "Edit reply" : "Reply"}</button>` : ""}</div>
+      ${open === x.id ? `<div class="compose"><textarea id="rtext" maxlength="1500" placeholder="Thanks ${esc((x.name || "").split(" ")[0])}! We…">${esc(x.reply)}</textarea>
+        <div><small>They get it by email (with what they sent) and in Teams, and see it under My feedback. Changing the status emails them too.</small><button class="btn ghost" type="button" data-cancel>Cancel</button><button class="btn" type="button" data-send><svg class="i sm"><use href="#i-send"/></svg>Send reply</button></div></div>` : ""}</article>`; }).join("")
+    : `<div class="panel empty"><img src="/static/brand/vira-thinking.png" alt=""><h3>${D.items.length ? "Nothing matches" : "No feedback yet"}</h3><p>${D.items.length ? "Try other filters." : "When people rate VIRA in the web app, it shows up here."}</p></div>`;
+  ViraUI.pager($("fbPager"), rows.length, fbPg, list, FB_PAGE);
+  if (open && $("rtext")) $("rtext").focus();
+}
+document.addEventListener("change", async e => {
+  const s = e.target.closest("[data-status]"); if (!s) return;
+  const id = +s.closest("[data-id]").dataset.id;
+  try { const r = await api(`/api/admin/feedback/${id}`, "PUT", { status: s.value }); toast("Status saved" + mailNote(r.email)); refreshKeep(); } catch (ex) { toast(ex.message); }
+});
+document.addEventListener("click", async e => {
+  const card = e.target.closest("[data-id]"); if (!card) return;
+  const id = +card.dataset.id;
+  if (e.target.closest("[data-reply]")) { open = open === id ? null : id; list(); }
+  else if (e.target.closest("[data-cancel]")) { open = null; list(); }
+  else if (e.target.closest("[data-send]")) {
+    const b = e.target.closest("[data-send]"), text = $("rtext").value.trim(); if (!text) return $("rtext").focus();
+    b.disabled = true;
+    try { const r = await api(`/api/admin/feedback/${id}`, "PUT", { reply: text }); open = null; toast("Reply sent" + mailNote(r.email)); await load(); } catch (ex) { toast(ex.message); b.disabled = false; }
+  }
+});
+const mailNote = e => e === "sent" ? " · emailed to them" : e ? " · email " + e.split(":")[0] : "";
+function refreshKeep() { const y = scrollY; load().then(() => scrollTo(0, y)); }
+function drawTeams() {
+  const t = D.teams;
+  $("main").innerHTML = `<p style="color:var(--muted);font-size:13.5px;margin:14px 2px">Ratings people give at the end of a chat with VIRA in Teams. Conversations aren't shown here.</p>` + (t.length
+    ? `<div class="bar"><input type="search" id="tq" placeholder="Search email or comment…" style="flex:1;min-width:200px;max-width:340px">
+        <select id="tr"><option value="">All ratings</option>${[5, 4, 3, 2, 1].map(r => `<option value="${r}">${r} star${r > 1 ? "s" : ""}</option>`).join("")}</select></div><div id="tout"></div>`
+    : `<div class="panel empty">No Teams ratings yet.</div>`);
+  if (!t.length) return;
+  const show = () => {
+    const q = $("tq").value.trim().toLowerCase(), r = $("tr").value;
+    const rows = t.filter(x => (!r || parseInt(x.rating, 10) === +r) && (!q || [x.email, x.comment].join(" ").toLowerCase().includes(q)));
+    $("tout").innerHTML = rows.length ? `<div class="panel"><table><thead><tr><th>When</th><th>Who</th><th>Rating</th><th>Comment</th></tr></thead><tbody>${ViraUI.page(rows, teamsPg).map(r => { const n = parseInt(r.rating, 10);
+        return `<tr><td style="white-space:nowrap">${esc(when(r.at))}</td><td data-no-i18n>${esc(r.email)}</td><td style="white-space:nowrap">${n >= 1 && n <= 5 ? `<span class="st" style="color:var(--star)">${starsText(n)}</span>` : esc(r.rating)}</td><td data-no-i18n>${esc(r.comment)}</td></tr>`; }).join("")}</tbody></table><div id="teamsPager"></div></div>`
+      : `<div class="panel empty">Nothing matches.</div>`;
+    ViraUI.pager($("teamsPager"), rows.length, teamsPg, show);
+    document.querySelectorAll("#main .st span").forEach(s => s.style.color = "var(--line)");
+  };
+  $("tq").oninput = $("tr").onchange = () => { teamsPg.page = 1; show(); };
+  show();
+}
+load().catch(ex => $("main").innerHTML = `<div class="panel empty"><h3>Couldn't load feedback</h3><p>${esc(ex.message)}</p></div>`);
+</script>
+</body>
+</html>

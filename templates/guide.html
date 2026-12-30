@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VIRA Training Guide</title>
+<script src="/static/js/vira-ui.js?v=5"></script>
+<link rel="icon" href="/static/pwa/favicon-32.png" sizes="32x32">
+<style>
+  :root {
+    --bg:#f6f7fb; --surface:#ffffff; --surface2:#f2f2f9; --ink:#16142b; --muted:#625f7d; --faint:#9a98b3; --line:#e7e6f2;
+    --accent:#5b5bd6; --accent2:#8b5cf6; --ok:#10b981; --warn:#d97706;
+    --c-start:#8b5cf6; --c-support:#6366f1; --c-mail:#0ea5e9; --c-people:#10b981; --c-create:#f59e0b; --c-team:#f43f5e; --c-idp:#a855f7; --c-help:#64748b;
+    --shadow:0 2px 6px rgba(22,20,43,.05), 0 10px 30px -14px rgba(22,20,43,.2);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg:#0c0b17; --surface:#16152a; --surface2:#1f1d37; --ink:#eeedf9; --muted:#a29fc4; --faint:#6f6c92; --line:#2a2846;
+    --accent:#8187f9; --accent2:#b18cfa; --shadow:0 2px 6px rgba(0,0,0,.3), 0 12px 32px -14px rgba(0,0,0,.7); color-scheme: dark; } }
+  :root[data-theme="dark"] {
+    --bg:#0c0b17; --surface:#16152a; --surface2:#1f1d37; --ink:#eeedf9; --muted:#a29fc4; --faint:#6f6c92; --line:#2a2846;
+    --accent:#8187f9; --accent2:#b18cfa; --shadow:0 2px 6px rgba(0,0,0,.3), 0 12px 32px -14px rgba(0,0,0,.7); color-scheme: dark; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+  body { margin: 0; background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased;
+         font: 15px/1.6 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; }
+  .i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .i.sm { width: 15px; height: 15px; }
+  a { color: var(--accent); }
+
+  /* hero */
+  .hero { position: relative; overflow: hidden; padding: 44px 24px 34px; text-align: center; color: #fff;
+          background: radial-gradient(80% 120% at 0% 0%, rgba(99,102,241,.55), transparent 60%), radial-gradient(70% 110% at 100% 100%, rgba(236,72,153,.4), transparent 60%),
+                      linear-gradient(135deg, #100e22, #1d1940); }
+  .hero .badge { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 99px; font-size: 12.5px; font-weight: 600;
+                 background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.18); }
+  .hero h1 { margin: 14px 0 6px; font-size: clamp(26px, 4.5vw, 38px); letter-spacing: -.02em; }
+  .hero p { margin: 0 auto; max-width: 620px; color: #d7d5f0; font-size: 16px; }
+  .tools { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 22px; }
+  .search { position: relative; width: min(440px, 100%); }
+  .search .i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #a9a6d0; }
+  .search input { width: 100%; padding: 12px 14px 12px 42px; border-radius: 14px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.1);
+                  color: #fff; font: inherit; outline: none; }
+  .search input::placeholder { color: #b8b5dc; }
+  .search input:focus { border-color: rgba(167,139,250,.9); background: rgba(255,255,255,.14); }
+  .hbtn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 16px; border-radius: 14px; border: 1px solid rgba(255,255,255,.2);
+          background: rgba(255,255,255,.1); color: #fff; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+  .hbtn:hover { background: rgba(255,255,255,.18); }
+
+  /* layout */
+  .wrap { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 32px; max-width: 1180px; margin: 0 auto; padding: 28px 24px 60px; }
+  nav.toc { position: sticky; top: 20px; align-self: start; max-height: calc(100vh - 40px); overflow-y: auto; font-size: 14px; }
+  .toc h4 { margin: 18px 0 6px; font-size: 11px; letter-spacing: .09em; text-transform: uppercase; color: var(--faint); }
+  .toc h4:first-child { margin-top: 0; }
+  .toc a { display: flex; align-items: center; gap: 9px; padding: 5px 10px; border-radius: 9px; color: var(--muted); text-decoration: none; }
+  .toc a:hover { background: var(--surface2); color: var(--ink); }
+  .toc a.on { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--ink); font-weight: 600; }
+  .toc .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--c); flex: none; }
+  main { min-width: 0; }
+
+  section.part { margin-bottom: 40px; }
+  .part-head { position: relative; display: flex; align-items: center; gap: 12px; margin: 0 0 16px; padding-right: 96px; min-height: 52px; }
+  .part-vira { position: absolute; right: 6px; bottom: -14px; height: 96px; width: auto; pointer-events: none;
+               filter: drop-shadow(0 10px 12px rgba(91,91,214,.2)); }
+  .hero-vira { display: block; height: 120px; margin: -14px auto 6px; filter: drop-shadow(0 16px 20px rgba(0,0,0,.35)); }
+  @media (max-width: 900px) { .part-vira { height: 70px; bottom: -6px; } .part-head { padding-right: 70px; } }
+  @media print { .part-vira, .hero-vira { display: none; } }
+  .part-head .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); }
+  .part-head h2 { margin: 0; font-size: 22px; letter-spacing: -.01em; }
+  .part-head p { margin: 0; color: var(--muted); font-size: 14px; }
+
+  .box { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 20px 22px; box-shadow: var(--shadow); margin-bottom: 14px; }
+  .box h3 { margin: 0 0 8px; font-size: 17px; }
+  .box p { margin: 0 0 10px; } .box p:last-child { margin-bottom: 0; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .tour { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: n; }
+  .tour li { display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: start; counter-increment: n; }
+  .tour li::before { content: counter(n); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 13px; color: #fff;
+                     background: linear-gradient(135deg, var(--accent), var(--accent2)); }
+  .tour b { display: block; }
+  .tour span { color: var(--muted); font-size: 14px; }
+  .kbd { display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface2); font-size: 12.5px; font-weight: 600; }
+
+  /* module cards */
+  .mod { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 20px 22px 18px; margin-bottom: 14px;
+         box-shadow: var(--shadow); overflow: hidden; scroll-margin-top: 20px; }
+  .mod::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--c); }
+  .mod-top { display: flex; align-items: flex-start; gap: 14px; }
+  .mod-top .ic { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; flex: none; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); }
+  .mod-top .ic .i { width: 22px; height: 22px; }
+  .mod-top h3 { margin: 0; font-size: 18px; }
+  .mod-top p { margin: 2px 0 0; color: var(--muted); }
+  .try { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px; border-radius: 11px; border: 0; cursor: pointer; flex: none;
+         font: inherit; font-size: 13.5px; font-weight: 600; color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent2)); text-decoration: none;
+         box-shadow: 0 6px 16px -8px rgba(99,102,241,.8); }
+  .cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; margin-top: 16px; }
+  .cols h4 { margin: 0 0 8px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  ol.steps { margin: 0; padding-left: 20px; } ol.steps li { margin: 4px 0; }
+  .say { display: flex; flex-wrap: wrap; gap: 6px; }
+  .say button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface2);
+                color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; text-align: left; }
+  .say button:hover { border-color: var(--c); }
+  .say button .i { color: var(--c); }
+  .notes { margin: 14px 0 0; padding: 12px 14px; border-radius: 12px; background: color-mix(in srgb, var(--c) 7%, transparent); font-size: 14px; }
+  .notes ul { margin: 0; padding-left: 18px; } .notes li { margin: 3px 0; }
+  .notes b { color: var(--ink); }
+
+  details.faq { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 8px; box-shadow: var(--shadow); }
+  details.faq summary { cursor: pointer; list-style: none; padding: 14px 18px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+  details.faq summary::-webkit-details-marker { display: none; }
+  details.faq summary::after { content: "+"; margin-left: auto; font-size: 20px; color: var(--faint); }
+  details.faq[open] summary::after { content: "–"; }
+  details.faq div { padding: 0 18px 14px; color: var(--muted); }
+  .none { padding: 30px; text-align: center; color: var(--muted); }
+  .toast { position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 18px; border-radius: 12px; font-size: 14px; z-index: 9; }
+  footer.end { text-align: center; color: var(--faint); font-size: 13px; padding: 10px 0 40px; }
+
+  @media (max-width: 900px) {
+    .wrap { grid-template-columns: 1fr; padding: 18px 14px 50px; gap: 10px; }
+    nav.toc { position: static; max-height: none; display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+    .toc h4 { display: none; }
+    .toc a { white-space: nowrap; border: 1px solid var(--line); background: var(--surface); }
+    .cols { grid-template-columns: 1fr; gap: 14px; }
+    .mod-top { flex-wrap: wrap; }
+    .mod-top > div:nth-child(2) { flex: 1 1 calc(100% - 58px) !important; }   /* title and description use the full width */
+    .try { margin-left: 58px; }
+    .hero { padding: 32px 16px 26px; }
+  }
+  @media print {
+    .hero { color: #000; background: none; padding: 0 0 16px; text-align: left; }
+    .hero p { color: #333; } .hero .badge, .tools, nav.toc, .try, .say button .i { display: none !important; }
+    .wrap { display: block; padding: 0; }
+    .mod, .box, details.faq { box-shadow: none; break-inside: avoid; }
+    details.faq div { display: block; }
+    section.part { break-before: page; } section.part:first-of-type { break-before: auto; }
+    body { background: #fff; color: #000; }
+  }
+</style>
+</head>
+<body>
+__ICONS__
+<header class="hero">
+  <img class="hero-vira" src="/static/brand/vira-pose-present.png" alt="VIRA presenting">
+  <span class="badge"><svg class="i sm"><use href="#i-sparkles"/></svg>VIRA · Training guide</span>
+  <h1>How to use VIRA</h1>
+  <p>Everything VIRA can do for you, with simple steps and phrases you can try straight away.</p>
+  <div class="tools">
+    <label class="search"><svg class="i"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Search the guide, e.g. flipbook, approvals…" aria-label="Search the guide"></label>
+    <button class="hbtn" type="button" id="printBtn"><svg class="i"><use href="#i-download"/></svg>Print / save as PDF</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="toc" id="toc" aria-label="Contents"></nav>
+  <main id="content">
+
+    <!-- ======================================================== getting started -->
+    <section class="part" id="getting-started" style="--c:var(--c-start)" data-find="getting started edit message version versions change resend reply quote select part highlight sign in screen tour internal external blocked words keywords reserved install phone app ask tips voice speak microphone talk read aloud translate language">
+      <div class="part-head"><img class="part-vira" src="/static/brand/vira-pose-wave.png" alt=""><div class="ic"><svg class="i"><use href="#i-sparkles"/></svg></div>
+        <div><h2>Getting started</h2><p>Sign in, find your way around and get the best answers.</p></div></div>
+
+      <div class="box" id="what-is-vira">
+        <h3>What is VIRA?</h3>
+        <p>VIRA is the company's AI assistant. You talk to it in plain English, the way you would message a colleague, and it does the work for you:
+          raising and tracking IT tickets, approving requests, summarising your email, managing your calendar, finding company documents,
+          making presentations, Word, PDF and Excel files, charts, org charts and flipbooks, translating documents, and more.</p>
+        <p>You can use VIRA in <b>Microsoft Teams</b> or in your <b>browser</b> (this website), on your computer or your phone. It's the same VIRA in both places<span class="ws-off">, except for SharePoint: in your browser VIRA uses only the SharePoint libraries you connect on the <b>Connectors</b> page, and in Teams it also searches the company's documents</span>.</p>
+      </div>
+
+      <div class="grid2">
+        <div class="box" id="signing-in">
+          <h3>Signing in</h3>
+          <ol class="steps">
+            <li>Open VIRA's web address in your browser.</li>
+            <li>Choose <b>Sign in with Microsoft</b> and use your normal <b>work account</b> (the one you use for Outlook and Teams).</li>
+            <li>You'll land on the VIRA home screen, greeted by name.</li>
+          </ol>
+          <p style="margin-top:10px;color:var(--muted);font-size:14px">Only company work accounts can sign in. For your security, you're signed out automatically after a while; just sign in again.</p>
+        </div>
+        <div class="box" id="install">
+          <h3>Install VIRA on your phone</h3>
+          <p><b>Android / computer (Chrome or Edge):</b> tap <b>Install VIRA app</b> in the menu (or <b>Install</b> on the banner) and confirm.</p>
+          <p><b>iPhone / iPad:</b> open VIRA in <b>Safari</b>, tap <b>Share</b> <svg class="i sm" style="vertical-align:-2px"><use href="#i-share"/></svg>, then <b>Add to Home Screen</b> and <b>Add</b>.</p>
+          <p style="color:var(--muted);font-size:14px">VIRA then opens from its own icon, full screen, like any other app. Press and hold the icon for shortcuts such as <i>New chat</i> and <i>My tickets</i>.</p>
+        </div>
+      </div>
+
+      <div class="box" id="tour">
+        <h3>A tour of the screen</h3>
+        <ol class="tour">
+          <li><div><b>Menu (left side)</b><span>All of VIRA's features, grouped by colour. Every section starts closed; opening one closes the others, and the feature you're using stays highlighted. Type in <i>Find a feature…</i> to jump to one. On a phone, open the menu with ☰.</span></div></li>
+          <li><div><b>My plugins</b><span>The plugins you've switched on, and <i>Browse and request plugins</i> to find more. Administrators also see <b>Configuration</b>.</span></div></li>
+          <li><div><b>New chat</b><span>Starts a fresh conversation (keyboard: <span class="kbd">Alt</span> + <span class="kbd">N</span>). Your earlier chats are saved under <i>Recent chats</i>.</span></div></li>
+          <li><div><b>Home screen</b><span>Quick buttons and tiles for the most-used features. Tap one to start.</span></div></li>
+          <li><div><b>The conversation</b><span>VIRA's answers appear here, often as <b>cards</b> with buttons and forms you can use directly.</span></div></li>
+          <li><div><b>Message box (bottom)</b><span>Type your question and press <span class="kbd">Enter</span> (<span class="kbd">Shift</span> + <span class="kbd">Enter</span> for a new line). Use the paperclip, or drag files onto the page, to attach documents.</span></div></li>
+          <li><div><b>Your profile (bottom of the menu)</b><span>Switch between light, dark or automatic theme, and sign out.</span></div></li>
+        </ol>
+        <p style="margin-top:12px">The first time you open VIRA on the web, a short guided tour points these out one by one. Take it again any time with <b>Take the tour</b> in the menu, or here:</p>
+        <a class="try" id="tourStart" href="/app?tour=1" style="margin-left:0"><svg class="i sm"><use href="#i-map-pin"/></svg>Take the guided tour</a>
+      </div>
+
+      <div class="grid2">
+        <div class="box" id="favorites">
+          <h3>Favorites</h3>
+          <p>Hover over any feature in the menu (or a tile on the home screen) and tap the <b>☆ star</b>. It's pinned under <b>Favorites</b> at the top of the menu and shown as quick buttons on your home screen. Tap the star again to remove it.</p>
+          <p style="color:var(--muted);font-size:14px">Favorites are saved to your account, so they're the same on your computer and your phone.</p>
+        </div>
+        <div class="box" id="settings">
+          <h3>Language, colours and layout</h3>
+          <p>Switch the language at the <b>top right</b> of the screen. There are 18 languages, including French, Spanish, Portuguese, Arabic, Hausa, Yorùbá, Igbo, Hindi, Bengali, Tamil, Telugu, Marathi, Gujarati, Kannada, Malayalam, Punjabi and Urdu. The whole web app changes, including this guide, and <b>VIRA replies in that language</b> even when you type in English.</p>
+          <p>Open <b>Settings</b> (the gear next to your name) to pick your <b>colour</b>, the <b>menu layout</b> (vertical on the side, or horizontal across the top) and a light or dark <b>theme</b>. Your choices follow you to every device.</p>
+        </div>
+        <div class="box" id="documents">
+          <h3>My documents &amp; previews</h3>
+          <p>Open <b>My documents</b> in the menu to see every file you attached, every file VIRA made for you (presentations, exports) and your flipbooks. Tap <b>Preview</b> to read it without downloading: PDF, Word, PowerPoint, Excel, CSV, pictures and text files.</p>
+          <p style="color:var(--muted);font-size:14px">In a chat, tap any file to preview it. Every file you attach and every file VIRA makes for you is also saved in <b>your OneDrive</b>, in the <b>VIRA</b> folder (<b>Uploaded</b> and <b>Created by VIRA</b>), where it stays; press <b>Open in OneDrive</b> on My documents to go there. My documents itself keeps files for 7 days. Password-protected files can only be downloaded.</p>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="box" id="asking">
+          <h3>Three ways to ask</h3>
+          <p><b>1. Just type.</b> Write what you need in your own words, e.g. <i>"My laptop won't connect to Wi-Fi"</i>.</p>
+          <p><b>2. Use the menu.</b> Pick a feature; VIRA either starts it straight away or puts a starter sentence in the box for you to finish.</p>
+          <p><b>3. Use the cards.</b> When VIRA shows a card, fill it in or press its buttons. Your choice is sent to VIRA for you.</p>
+        </div>
+        <div class="box" id="tips">
+          <h3>Tips for the best results</h3>
+          <ul style="margin:0;padding-left:18px">
+            <li>Give details: names, dates, ticket numbers, what you already tried.</li>
+            <li>Ask one thing at a time, then follow up: VIRA remembers the conversation.</li>
+            <li>Check before you confirm: emails, meetings and tickets are real.</li>
+            <li>Start a <b>New chat</b> when you change topic.</li>
+            <li>After an answer, rate it 1–5 when asked: it helps us improve VIRA.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="box" id="access">
+        <h3><svg class="i sm" style="vertical-align:-2px"><use href="#i-key-round"/></svg> Access to features</h3>
+        <p>Most features are open to everyone. A few are given by <b>role</b> (for example the LD calculator); they show a <b>lock</b> in the menu.</p>
+        <ol class="steps">
+          <li>Open <b>My access</b> in the menu to see what you can use and where it comes from.</li>
+          <li>Tap a locked feature and choose <b>Request access</b>: say why you need it and for how long (you can attach a screenshot).</li>
+          <li>Your request goes to VIRA's administrators or to <b>your manager</b>, who approves or rejects it by email or in VIRA. You get an email with the decision, and access starts straight away when approved.</li>
+        </ol>
+        <p style="color:var(--muted);font-size:14px">Managers see requests waiting for them under <b>My access → To approve</b>. Administrators manage roles in <b>Roles and permissions</b>.</p>
+      </div>
+
+      <div class="box" id="external">
+        <h3><svg class="i sm" style="vertical-align:-2px"><use href="#i-globe"/></svg> Internal or External</h3>
+        <p>After you sign in, VIRA asks where to go. <b>Internal</b> is this workspace with all your work tools. <b>External</b> is a simple chat for any general question (ideas, writing, explanations, learning). It has <b>no access</b> to company systems, mail or files, and files can't be attached or answers copied there.</p>
+        <ol class="steps">
+          <li>Choose <b>External</b> and type a question, or tap a suggested one.</li>
+          <li>Go back with the <b>Internal</b> button at the top. On Internal, the <svg class="i sm" style="vertical-align:-2px"><use href="#i-globe"/></svg> button next to Sign out takes you straight to External.</li>
+          <li>Pick your <b>language</b> at the top: VIRA answers in it. Under an answer, <b>Translate</b> shows it in another language and <b>Read aloud</b> speaks it.</li>
+          <li>Tap the <b>microphone</b> to talk: VIRA answers out loud and listens again. Tap <b>Stop</b> to end.</li>
+          <li>Your questions are saved in <b>History</b> on the left (only you see them): search them, open one again, or delete them.</li>
+          <li>Some words and topics are blocked by VIRA's administrators. If you ask about one, VIRA replies <i>"Sorry, VIRA could not assist with such requests."</i></li>
+        </ol>
+        <p style="color:var(--muted);font-size:14px">Only administrators can change the External screen: open <b>Roles and permissions → External screen and blocked words</b> to change the welcome text and suggested questions, add <b>keywords</b> (blocked anywhere, even inside longer words) and <b>reserved words</b> (blocked as whole words only), test a question and see refused questions.</p>
+      </div>
+
+      <div class="grid2">
+        <div class="box" id="voice">
+          <h3><svg class="i sm" style="vertical-align:-2px"><use href="#i-mic"/></svg> Voice chat</h3>
+          <ol class="steps">
+            <li>Tap the <b>microphone</b> in the message box. The first time, your browser asks to use the microphone: choose <b>Allow</b>.</li>
+            <li>A voice panel opens. Speak normally, in the language chosen at the top right; your words appear as you talk.</li>
+            <li>VIRA <b>answers out loud</b> in a few sentences (cards and details still appear in the chat), then <b>listens again</b> by itself: just keep talking.</li>
+            <li>Tap VIRA to interrupt it. Say <b>"goodbye"</b>, tap <b>End</b> or press <span class="kbd">Esc</span> to finish; <b>Pause</b> stops listening for a moment.</li>
+          </ol>
+          <p>Hover any VIRA message and tap <b>Read aloud</b> <svg class="i sm" style="vertical-align:-2px"><use href="#i-volume-2"/></svg> to hear it. In <b>Settings → Voice replies</b> choose whether replies to typed messages are read aloud too: <i>Only when I talk</i> (default), <i>Always</i> or <i>Off</i>.</p>
+          <p style="color:var(--muted);font-size:14px">Works in Edge, Chrome and Safari (Firefox can read aloud but can't listen). Use a quiet place or a headset for best results.</p>
+        </div>
+        <div class="box" id="translate">
+          <h3><svg class="i sm" style="vertical-align:-2px"><use href="#i-languages"/></svg> Translate a message</h3>
+          <p>Hover any VIRA message or card (on a phone, the buttons are always shown under it):</p>
+          <ul style="margin:0 0 10px;padding-left:18px">
+            <li><b>Translate</b> puts it into your language in one tap.</li>
+            <li>The <b>arrow</b> next to it lists all 18 languages, with their flags: pick any one.</li>
+            <li><b>Show original</b> switches back.</li>
+          </ul>
+          <p style="color:var(--muted);font-size:14px">Names, email addresses, ticket and asset numbers, document names and links are never translated.</p>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="box" id="reply">
+          <h3><svg class="i sm" style="vertical-align:-2px"><use href="#i-reply"/></svg> Reply to a message, or part of it</h3>
+          <ul style="margin:0 0 10px;padding-left:18px">
+            <li>Hover a VIRA message and tap <b>Reply</b>: your next message answers that one, even if other things were said since.</li>
+            <li>To ask about just one part, <b>select those words</b> in VIRA's answer and tap the <b>Reply</b> button that appears beside them. Then ask, for example, <i>"explain this"</i> or <i>"make this shorter"</i>.</li>
+          </ul>
+          <p style="color:var(--muted);font-size:14px">The quote shows above your message; tap it to jump back to the original.</p>
+        </div>
+        <div class="box" id="edit-message">
+          <h3><svg class="i sm" style="vertical-align:-2px"><use href="#i-square-pen"/></svg> Edit a message you sent</h3>
+          <ol class="steps">
+            <li>Hover your message and tap <b>Edit</b>.</li>
+            <li>Change the text, then press <b>Send</b> (or <span class="kbd">Enter</span>). <b>Cancel</b> or <span class="kbd">Esc</span> leaves it as it was.</li>
+          </ol>
+          <p style="margin-top:10px">VIRA answers the edited message afresh. Nothing is lost: the earlier version and the replies that followed it are kept. Use the arrows under the message (<b>‹ 1 / 2 ›</b>) to switch between the versions; VIRA remembers the version you're looking at.</p>
+          <p style="color:var(--muted);font-size:14px">Only typed text can be edited (not files or button clicks), and not while VIRA is still working. Anything VIRA already did, such as an email sent or a ticket raised, isn't undone.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================== plugins and administration -->
+    <section class="part" id="plugins-admin" style="--c:var(--c-team)" data-find="plugins plugin connect account request mcp slash at rate vira web feedback stars administrator admin configuration roles permissions app feedback access log catalogue enterprise freshservice epicor sap darwinbox">
+      <div class="part-head"><img class="part-vira" src="/static/brand/vira-pose-present.png" alt=""><div class="ic"><svg class="i"><use href="#i-plug"/></svg></div>
+        <div><h2>Plugins &amp; administration</h2><p>Give VIRA new skills, tell us what you think, and (for administrators) look after VIRA.</p></div></div>
+
+      <div class="grid2">
+        <div class="box" id="plugins">
+          <h3><svg class="i sm" style="vertical-align:-2px"><use href="#i-plug"/></svg> Plugins</h3>
+          <p>Plugins teach VIRA to help with a product or job, for example Freshservice, Jira, Power BI or an Excel helper. Some also connect VIRA to that product so it can look things up for you.</p>
+          <ol class="steps">
+            <li>Open <b>My plugins → Browse and request plugins</b> in the menu (tabs <b>Discover</b> and <b>My plugins</b>).</li>
+            <li>Switch a plugin on, or press <b>Request</b> if your administrator gives it out. You get a Teams message when it's approved.</li>
+            <li>If it says <b>Connect</b>, sign in with your own account for that product: VIRA then sees only what you can see.</li>
+            <li>In the message box, type <span class="kbd">/</span> or <span class="kbd">@</span> to pick one of your plugins, then ask your question.</li>
+          </ol>
+          <p style="color:var(--muted);font-size:14px">Company systems (IT support, ERP, HR) start <b>read-only</b>: VIRA can look things up but won't create, change or send anything there. Your personal results (tickets, leave, finance) are only shown in your own chat.</p>
+        </div>
+        <div class="box" id="rate">
+          <h3><svg class="i sm" style="vertical-align:-2px"><use href="#i-heart"/></svg> Rate VIRA Web</h3>
+          <p>Open <b>Rate VIRA Web</b> in the menu: give 1 to 5 stars, say what you like or what should be better, and add an idea if you have one. You get an <b>email copy</b> of what you sent.</p>
+          <p>Under <b>My feedback</b> you can see everything you've sent, its status and the team's reply. You're emailed when the team replies or changes the status.</p>
+          <p style="color:var(--muted);font-size:14px">Only you and VIRA's administrators see your feedback. Administrators don't rate VIRA: they read and answer everyone's feedback instead.</p>
+        </div>
+      </div>
+
+      <div class="box" id="admin">
+        <h3><svg class="i sm" style="vertical-align:-2px"><use href="#i-settings"/></svg> For administrators: Configuration</h3>
+        <p>Administrators see a <b>Configuration</b> section in the menu (others don't). It holds:</p>
+        <ul style="margin:0 0 10px;padding-left:18px">
+          <li><b>Roles and permissions</b>: requests waiting, who has access, roles, modules (<i>Everyone</i> or <i>Locked</i>, and <i>Admins approve</i> or <i>Manager approves</i>), check a person and change history.</li>
+          <li><b>App feedback</b>: everyone's ratings, ideas and problems, with filters. Change a status or write a reply: the person is emailed either way.</li>
+          <li><b>Access log</b>: every time someone used, or tried to use, a locked feature.</li>
+          <li><b>Plugins</b>: plugin requests, adding plugins, and who gets each one.</li>
+        </ul>
+        <p style="color:var(--muted);font-size:14px">On a phone, Roles and permissions shows all its sections as tiles at the top, and long tables turn into cards, so nothing needs scrolling sideways.</p>
+      </div>
+
+      <div class="box" id="catalogue">
+        <h3><svg class="i sm" style="vertical-align:-2px"><use href="#i-shield-check"/></svg> Adding company systems (enterprise app catalogue)</h3>
+        <p>In <b>Configuration → Plugins → Add a plugin</b>, the gallery lists the reviewed <b>enterprise app catalogue</b>. <b>Priority systems</b> are at the top (Freshservice, Epicor Kinetic, SAP ERP, Darwinbox), then more enterprise systems, then productivity and collaboration tools. Each card shows how it connects (<i>Tenant MCP</i>, <i>Hosted MCP</i>, <i>API adapter</i>…) and who owns it.</p>
+        <ol class="steps">
+          <li>Press <b>Add</b>. The plugin is added <b>switched off</b> and given to nobody yet.</li>
+          <li>Read the <b>setup steps</b> shown next to the connection: setup, scope check, pilot tests and fallback.</li>
+          <li>Replace each <b>YOUR-…</b> part of the address with your company's own (for example your Freshservice subdomain). Systems marked <i>API adapter</i>, <i>Publish MCP</i> or <i>Vendor approval</i> first need the approved MCP address from the system's owner.</li>
+          <li>Save, then press <b>Sign in and find tools</b>. Only the catalogue's <b>reviewed read tools</b> are ticked; anything that changes data stays off and asks the user first. Review any other tool before ticking it.</li>
+          <li>Test with a permitted record, a record the person must not see, and a removed user. Then choose <b>who gets it</b> and switch it on.</li>
+        </ol>
+        <p style="color:var(--muted);font-size:14px">No catalogue connection is active until an administrator finishes these steps. Writes and file uploads stay off during the pilot.</p>
+      </div>
+    </section>
+
+    <!-- ======================================================== modules (built from the list below) -->
+    <div id="modules"></div>
+
+    <!-- ======================================================== faq -->
+    <section class="part" id="faq" style="--c:var(--c-help)" data-find="faq troubleshooting problems help questions">
+      <div class="part-head"><img class="part-vira" src="/static/brand/vira-thinking.png" alt=""><div class="ic"><svg class="i"><use href="#i-circle-help"/></svg></div>
+        <div><h2>Questions &amp; troubleshooting</h2><p>Quick answers to common questions.</p></div></div>
+      <details class="faq"><summary>Is VIRA in Teams the same as VIRA on the web?</summary><div>Yes. It's the same assistant with the same features. The website adds a menu of shortcuts, saved chat history and the option to install it on your phone. Notifications (for example ticket updates and approvals) still arrive in Teams.</div></details>
+      <details class="faq"><summary>Where are my earlier conversations?</summary><div>On the website, open the menu and look under <b>Recent chats</b>. Pick one to continue it. Use <b>New chat</b> to start afresh.</div></details>
+      <details class="faq"><summary>VIRA asked me to sign in again</summary><div>For security, sign-ins expire after a while. Sign in again with your work account and carry on; your chats are kept.</div></details>
+      <details class="faq"><summary>"I can't make a flipbook / presentation from this file"</summary><div>Check the file type and size in the module's <i>Good to know</i> box above. Images and Excel files can't be turned into flipbooks: save them as a PDF first. If the file is password-protected, VIRA will ask for the password.</div></details>
+      <details class="faq"><summary>A link or upload page says it has expired</summary><div>Upload links work for one hour and flipbooks are kept for 7 days. Ask VIRA again (for example type <b>flipbook</b>) to get a new link, or make the flipbook again from your original file.</div></details>
+      <details class="faq"><summary>The microphone doesn't work</summary><div>Check that your browser is allowed to use the microphone: click the padlock next to the web address and set <b>Microphone</b> to <b>Allow</b>, then reload. Use Edge, Chrome or Safari; Firefox can't listen. If VIRA says it didn't hear anything, speak a little closer to the microphone. You can always type instead.</div></details>
+      <details class="faq"><summary>VIRA doesn't speak in my language</summary><div>Spoken replies use the voices installed on your device. Most devices have voices for English, French, Spanish, Portuguese, Arabic and the main Indian languages, but not yet for Hausa, Yorùbá or Igbo: in those languages VIRA replies in text. On Windows you can add voices in <b>Settings → Time &amp; language → Speech</b>.</div></details>
+      <details class="faq"><summary>I see "You're offline"</summary><div>VIRA needs an internet connection. Check your Wi-Fi or mobile data and tap <b>Try again</b>; it also reloads by itself when the connection returns.</div></details>
+      <details class="faq"><summary>A feature has a lock, or says I don't have access</summary><div>That feature is given by role. Open <b>My access</b>, tap the feature and choose <b>Request access</b>. Your manager or VIRA's administrators decide, and you get an email either way.</div></details>
+      <details class="faq"><summary>"My Approval" doesn't show an email I expected</summary><div>VIRA looks at emails in <b>your own</b> Inbox and <b>VIRA_Approvals</b> folder, read or unread, in the period you chose, that you haven't replied to yet. Emails sent to a shared mailbox (for example a team address) are not included. Widen the period with <b>Custom</b>. If you already replied to it, VIRA treats it as decided.</div></details>
+      <details class="faq"><summary>I can't find a plugin I need</summary><div>Open <b>My plugins → Browse and request plugins</b> and search for it. If it's there, switch it on or press <b>Request</b>. If it isn't, ask VIRA's administrators: they can add it from the gallery or draft a new one.</div></details>
+      <details class="faq"><summary>A plugin asks me to connect, or says my sign-in expired</summary><div>Some plugins work with your own account for that product. Open the plugin on the Plugins page, press <b>Connect</b> and sign in. VIRA only sees what your own account can see, and you can <b>Disconnect</b> at any time.</div></details>
+      <details class="faq"><summary>Is my information safe?</summary><div>You only ever see your own tickets, assets, email and calendar. SharePoint search only shows documents you are already allowed to open. Passwords you type to open protected files are used once and never stored. VIRA cannot change or reset your password.</div></details>
+      <details class="faq"><summary>VIRA's answer looks wrong</summary><div>Rephrase the question with more detail, or start a <b>New chat</b>. VIRA can make mistakes, so double-check important facts. If it keeps happening, rate the answer low and contact IT support.</div></details>
+    </section>
+
+    <section class="part" id="more-help" style="--c:var(--c-help)" data-find="contact support help phone email">
+      <div class="box">
+        <h3>Still need help?</h3>
+        <p>Contact IT support at <b>GlobalSupport@energy-mgt.com</b> or call <b>IP Phone 1212</b>. You can also ask VIRA to <i>raise a ticket</i> for you.</p>
+      </div>
+    </section>
+    <footer class="end">VIRA Training Guide</footer>
+  </main>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const icon = (n, c = "") => `<svg class="i ${c}"><use href="#i-${n}"/></svg>`;
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const IN_APP = window.self !== window.top && new URLSearchParams(location.search).get("embed") === "web";
+try { const t = localStorage.getItem("vira_theme"); if (t && t !== "system") document.documentElement.dataset.theme = t; } catch {}
+
+// ================================================================ the modules
+// key: the VIRA web app feature it opens (Try it) · say: phrases users can try · notes: limits and good-to-know
+const GUIDE = [
+  { id: "knowledge", vira: "pose-walk", title: "Enterprise Knowledge Search", sub: "Seepco GPT: prompt-based search of company knowledge in SharePoint, with source references", icon: "library", color: "var(--c-people)", modules: [
+    { key: "connectors", icon: "plug", title: "Your SharePoint files", what: "Connect SharePoint libraries once, then use their Excel, CSV, Word and PDF files from the chat.",
+      steps: ["<b>Once:</b> choose <b>Connectors</b> in the menu, press <b>Connect a library</b>, and choose your site and library.", "<b>In the chat:</b> say <b>Show my files</b>. With several libraries, tick the ones you want, or name one: <b>Show my Finance files</b>.", "Spreadsheets: <b>Ask questions</b> or <b>Create dashboard</b>. Word and PDF documents: <b>Ask questions</b>, then keep asking about it."],
+      say: ["Show my files", "Show my Finance documents", "Open the budget file", "Create a dashboard from Budget 2026", "What is the deadline in this document?"],
+      notes: ["You only see files you can already open in SharePoint, and VIRA only reads them.", "You can connect more than one library, and remove one at any time.", "<span class=\"ws-off\">On VIRA web, SharePoint is used only through the libraries you connect here. To search all of the company's documents, use VIRA in Microsoft Teams.</span>", "You can also paste a file's SharePoint link in the chat."] },
+    { key: "livedash", icon: "layout-dashboard", title: "Live dashboards", what: "Dashboards that stay connected to your data: open one and it shows today's figures.",
+      steps: ["Choose <b>Live dashboards</b> in the menu and press <b>New live dashboard</b>.", "Choose where the data is: a file in a connected SharePoint library, a OneDrive or SharePoint file, a SharePoint list, a database your administrator connected, or a link to a CSV or Excel file.", "Let VIRA choose the key figures, or type your own KPIs, then press <b>Create dashboard</b>.", "Open it any time from <b>Live dashboards</b>. VIRA reads the data again each time, checks for changes every few minutes while it's open, and <b>Refresh</b> reads it at once. Change it on the dashboard with <b>Edit dashboard</b>, or download a PDF of today's figures."],
+      say: [],
+      notes: ["Only the design is saved, never your data: it stays where it is, and you only see what you can still open.", "A dashboard VIRA made in the chat from a SharePoint or OneDrive file can become live with <b>Keep it live</b>.", "If a column a chart uses is renamed or removed, that chart is left out and the dashboard says so."] },
+    { key: "search", company: true, icon: "library", title: "Search documents", what: "Answers from company SharePoint documents: contracts, vendors, policies and IT guidelines, with the source.",
+      steps: ["Choose <b>Search documents</b> and type your question.", "VIRA answers and names the documents it used.", "Narrow it down if needed: file type, date, folder or author."],
+      say: ["What is our policy on working from home?", "Which vendor supplies our laptops?", "Show PDFs about safety from last month in the PMO site"],
+      notes: ["You only get answers from documents you're already allowed to open.", "For the Drilling Operations site, mention <i>drilling</i>.", "VIRA can only read SharePoint, never change or delete files."] },
+    { key: "files", company: true, icon: "folder-open", title: "List files", what: "A complete list of the files in a SharePoint site or folder.",
+      steps: ["Choose <b>List files</b> and name the site or folder."],
+      say: ["List all files in the PMO site", "Show the files in the Templates folder"] },
+    { key: "table", company: true, icon: "table-2", title: "Table from Excel", what: "Rows from SharePoint spreadsheets shown as a table, with no row limit, ready to export.",
+      steps: ["Choose <b>Table from Excel</b> and describe the records you want, with any conditions.", "VIRA builds the table in the chat.", "Press <b>Excel</b> on the result to download it."],
+      say: ["Show all open POs over 10,000", "List every opportunity on hold in a table"] },
+  ]},
+  { id: "idp", vira: "pose-present", title: "Intelligent Document Processing", sub: "Intelligence from manuals, maintenance records, equipment history and spare-parts documents", icon: "sparkles", color: "var(--c-idp)", modules: [
+    { key: "summary", icon: "book-open-text", title: "Summarise a document", what: "A summary of an attached document, or answers to your questions about it.",
+      steps: ["Choose <b>Summarise a document</b> and attach the file (or attach it and ask a question).", "VIRA reads it and replies using only what the document says.", "Ask follow-up questions about it for up to an hour."],
+      say: ["Summarise this document", "What does the attached contract say about penalties?", "List the key dates in this file"],
+      notes: ["If you attach a PDF without a message, VIRA asks whether to <b>summarise it</b> or <b>calculate LD</b>.", "Only in your private chat with VIRA."] },
+    { key: "viraidp", icon: "table-2", title: "VIRA IDP", what: "Send an O&M manual or a logbook to the IDP (Intelligent Document Processing), get its maintenance checks, spare parts and troubleshooting back as an Excel file, then review the rows and sign the document off.",
+      steps: ["Open <b>VIRA IDP</b> in the menu and press <b>Extract a document</b>, then pick the file (PDF or Word). Or attach the file in the chat and choose <b>VIRA IDP</b>.", "Say whether it is an <b>O&amp;M manual</b> (maintenance, spare parts and troubleshooting) or a <b>logbook</b> (dated maintenance entries). If your message already says, for example <b>Extract details from this logbook</b>, VIRA doesn't ask.", "VIRA shows the progress. Long manuals take a while (about 6 to 15 seconds a page); you can keep chatting.", "When it's done you get a short summary with the first rows. Tick the files you want (Excel with every row, a PDF or Word report, or a flipbook of the report) and press <b>Create</b>; they are also saved to <b>My documents</b>.", "To have it signed off, press <b>Submit for sign-off</b>. Your approver reviews the rows on the <b>VIRA IDP</b> page (approve, reject with a reason, or send it back) and you can follow it there."],
+      say: ["Extract details from this O&M manual", "Extract details from this logbook", "Extract the spare parts from this manual"],
+      notes: ["After attaching a PDF or Word file, <b>VIRA IDP</b> is among the choices if you have access. To ask for it, open <b>My access</b> and choose <b>Request access</b>.", "PDF and Word (.docx) files up to 100 MB, up to 3 at a time. With several files VIRA asks once, for all of them.", "The rows are AI output and start as <b>Pending Review</b>: have an engineer check them before use. Rows with low confidence are highlighted in the Excel file.", "Your administrator decides who can use it. A file the IDP has read before comes back straight away."] },
+    { key: "compare", icon: "file-text", title: "Document comparison", what: "Compare two or more documents (versions of a policy, vendor proposals, contracts) and get the answer plus a Word and PDF report.",
+      steps: ["Attach two or more documents in the chat.", "In the same message, say what you want, e.g. <b>What changed between these versions?</b> or <b>Which proposal is cheapest?</b>", "Read the answer in the chat. Then tick what you want on the card (Word, PDF, PowerPoint, Excel or flipbooks) and press <b>Create</b>. Nothing is made until you do.", "Files are saved to <b>My documents</b> (in Teams, press <b>Allow</b> to save them to OneDrive). Ask follow-up questions about the same documents, or say <b>make a flipbook of it</b>."],
+      say: ["Compare these documents", "What changed between these versions?", "Do these policies contradict each other?", "Check these contracts against the template", "Compare these and make a flipbook of each document", "Merge these into one flipbook"],
+      notes: ["Word, PowerPoint, Excel, CSV, PDF and text files. Your administrator sets how many documents you can compare at once (5 unless changed).", "Everything in the answer and report comes only from your documents; anything missing from one of them is shown as <b>Not mentioned</b>.", "Say what you want in your message and VIRA makes it straight away, e.g. <b>Compare these and give me a PDF</b> or <b>…and make a flipbook of each document</b>.", "Flipbooks: of the report, of each document, or one flipbook of all the documents (PDF, Word and PowerPoint files only).", "Follow-ups work for 30 minutes after a comparison. To compare new documents, attach them again."] },
+    { key: "validate", icon: "circle-check", title: "Document validation", what: "Check a PowerPoint, Word or Excel file before you send it: figures, structure, company format and spelling.",
+      steps: ["Attach the file and choose <b>Validate</b>, or say <b>Validate this document</b>.", "To have the figures checked, attach the source too (for example the Excel or PDF the document was made from).", "Read the card: each check shows <b>Passed</b> or what to look at, with the slide, section or cell.", "Files VIRA makes for you are checked automatically. Press <b>Full validation</b> on the card to add the spelling and language check.", "To keep the result, press <b>PDF</b>, <b>Excel</b>, <b>Word</b> or <b>PowerPoint</b> under <b>Would you like to download this report?</b>, then choose where to save it."],
+      say: ["Validate this document", "Proofread my presentation", "Check this report for errors"],
+      notes: ["PowerPoint (.pptx), Word (.docx) and Excel (.xlsx). The source can also be a PDF, CSV or text file.", "Without a source, VIRA checks only that the document agrees with itself, such as totals and repeated figures.", "Nothing in your file is changed or blocked: you decide what to correct.", "Microsoft Edge and Chrome let you choose the folder for the report. Other browsers save it to their own download folder.", "Only in VIRA web."] },
+  ]},
+  { id: "create", vira: "pose-sit", title: "Business Document Services", sub: "Presentations, Word, PDF and Excel documents, charts, translations into any language, org charts and flipbooks", icon: "presentation", color: "var(--c-create)", modules: [
+    { key: "presentation", icon: "presentation", title: "Presentations", what: "A modern slide deck in the look you choose, from content you paste, your files, or a topic.",
+      steps: ["Choose <b>Presentation</b> (or say <i>\"create a presentation about ...\"</i>).", "Answer VIRA's quick questions by tapping a button: the <b>logo</b> (SEEPCO, none or your own), the <b>look</b> (Corporate, Bold dark, Fresh light or Minimal), <b>text-based, image-based or both</b> (text and images), and the <b>number of slides</b>.", "Give the content: paste it, upload your file(s), or tap <b>Write a first draft</b>.", "VIRA builds the deck (a minute or two). Press <b>Download</b> to get the PowerPoint file.", "Want changes? Just say so, for example <i>\"make slide 3 a chart\"</i>, <i>\"use the dark look\"</i> or <i>\"remove the logo\"</i>.", "To correct the wording, tap <b>Edit slide text</b> (or say <i>\"edit slide 4\"</i>): VIRA shows the text of each slide. Copy it, change what you want, send it back, and VIRA makes the new version with exactly your text."],
+      say: ["Create a presentation about phishing awareness", "Make an 8-slide image-based deck in the dark look from this file", "Use the minimal look", "Add a slide on risks"],
+      notes: ["Anything you already say in your request (slides, look, style, logo) isn't asked again. Say <i>cancel</i> to stop the questions.", "Image-based decks (and the picture slides of a text-and-images deck) use your own pictures where you upload them, and pictures made by VIRA for the rest.", "Files: Excel, CSV, Word, PowerPoint, PDF, text or pictures: up to <b>5 documents</b>, 50 MB each (PDFs 14 MB). Your logo: a PNG or JPG.", "Slides can have charts (column, bar, line, area, pie, doughnut, stacked), KPI cards, timelines, process flows and tables. Up to 20 content slides, plus a cover, agenda and closing slide.", "No file? Ask a question first, then say <i>\"create a PPT for that\"</i>: VIRA uses its last answer.", "Every figure is checked against your files."] },
+    { key: "worddoc", icon: "file-text", title: "Word & PDF documents", what: "Reports, memos and documents on the company template, as Word or PDF, from your files or what you type.",
+      steps: ["Choose <b>Word or PDF document</b>, attach files if you have them, and say what the document is for.", "VIRA writes it (with charts, tables and timelines where they help) and sends the file.", "Ask for changes in your own words, or for the other format (<i>\"as PDF\"</i>)."],
+      say: ["Create a Word document summarising this report", "Make a PDF of the project status from this file", "Convert it to PDF", "Create a Word document for that"],
+      notes: ["Every figure must come from your files or your message.", "Each change makes a new version, so earlier ones are kept."] },
+    { key: "excel", icon: "table-2", title: "Excel workbooks", what: "Styled Excel workbooks with tables and real Excel charts.",
+      steps: ["Choose <b>Excel workbook</b> and say what it should contain.", "Use an attached file, numbers you type, or VIRA's last answer, presentation or document.", "VIRA sends the workbook."],
+      say: ["Create an Excel workbook from this file", "Give me that as an Excel file", "Make an Excel of: Lagos 40, Abuja 35, Port Harcourt 25"],
+      notes: ["Every figure must come from the data you give."] },
+    { key: "chart", icon: "activity", title: "Charts in the chat", what: "A chart drawn right in the conversation: line, bar, column, pie, doughnut, area or stacked.",
+      steps: ["Choose <b>Chart</b> and give the numbers, or ask for a chart of VIRA's last answer.", "VIRA draws it in the chat."],
+      say: ["Draw a pie chart of sales: Lagos 40, Abuja 35, Port Harcourt 25", "Make a column chart of that", "Plot monthly tickets as a line chart"],
+      notes: ["Calculated values are worked out safely and checked."] },
+    { key: "dashboard", icon: "layout-dashboard", title: "Dashboards", what: "A dashboard made from your data. VIRA works out which key figures and charts suit it.",
+      steps: ["Choose <b>Dashboard</b> and attach an <b>Excel</b> or <b>CSV</b> file (tables in Word, PowerPoint and PDF work too).", "Let VIRA choose the key figures, or choose <b>Use my own KPIs</b> and type the ones you track, e.g. <i>total spend, % of projects closed, average days late</i>. VIRA builds exactly those and tells you any it couldn't make from the data, and why. You can also type them in the chat: <i>create a dashboard with these KPIs: …</i>", "Download the <b>PDF</b>, or press <b>Publish to Power BI</b> and choose one of your workspaces: VIRA puts the dashboard there and gives you a link to open it in Power BI. Ask for <b>Excel</b> or an <b>interactive web page</b> if you need them.", "Press <b>Open and edit</b> to change the dashboard on the dashboard itself: the title, colours (Corporate, Ocean, Sunset or Forest), the layout (two, three or one chart a row), the pages (add, rename or remove a page, and move charts between them), each chart (type, order, width, top 5/10, name, remove), key figures and filters, or add a chart or a key figure. Bigger dashboards come with an <b>Overview</b> and a <b>Details</b> page. Press <b>Save changes</b> and the updated dashboard comes back in the chat. Or ask in your own words, e.g. <i>use the ocean colours</i>."],
+      say: ["Create a dashboard from this file", "Create a dashboard of my tickets", "Add a chart by department to the dashboard", "Use the ocean colours", "Move the budget chart to the top", "Give me the dashboard as Excel"],
+      notes: ["Every figure is calculated from your rows, never written by AI.", "Use one row of column names with one record per row. Total rows are left out so nothing is counted twice.", "The first time you publish, connect Power BI with your work account. You need a role of Contributor or higher in the workspace and a Power BI licence that allows publishing (usually Pro).", "A dashboard in Power BI (and the web page, if you ask for it) holds the records behind the charts: people who can open that workspace can see them."] },
+    { key: "askdata", icon: "message-square", title: "Ask about a spreadsheet", what: "Ask questions about an Excel or CSV file and get answers worked out from every row.",
+      steps: ["Attach the file and ask, or open one of your SharePoint files by saying <b>Show my files</b>.", "Ask in your own words: totals, averages, top values, comparisons, dates or single records.", "Keep asking: VIRA remembers the file and your last questions."],
+      say: ["What is in this file?", "Total spend by site in March", "Which ticket took the longest?", "And for Abuja?"],
+      notes: ["Every answer says which records it comes from.", "You can also ask about the data behind the dashboard you just made."] },
+    { key: "translate", icon: "languages", title: "Translate documents", what: "Translate a Word, PowerPoint, Excel or PDF file, or VIRA's last presentation or document, into any language.",
+      steps: ["Choose <b>Translate a file</b>, attach the file and name the language.", "VIRA sends the translated file: only the text changes, the layout, fonts, tables and pictures stay the same.", "To translate a message instead, use <b>Translate</b> under the message."],
+      say: ["Translate this file into French", "Translate the presentation into Hausa", "Translate that into Portuguese"],
+      notes: ["Numbers, dates and codes are kept exactly.", "Scanned PDF pages get the translation placed over the original text."] },
+    { key: "org", icon: "building-2", title: "Org charts", what: "Who reports to whom, for a person or a department, drawn as an organogram on the company template.",
+      steps: ["Choose <b>Org chart</b> and name a person or department.", "VIRA draws the chart in the chat.", "Download it as <b>PDF</b>, editable <b>PowerPoint</b>, <b>picture</b>, <b>Word</b> or an <b>interactive page</b> (search, zoom, collapse).", "Or attach an org chart PDF, picture or staff spreadsheet and ask VIRA to redraw it."],
+      say: ["Show the org structure for the Digitalization department", "Org chart for Adesina Olajide", "Show my team's structure"],
+      notes: ["VIRA uses the HR org master file on SharePoint when you are allowed to open it, otherwise the Microsoft 365 directory."] },
+    { key: "flipbook", icon: "book-open", title: "Flipbooks", what: "Turn a PDF, Word or PowerPoint document into a page-turning online book you can share.",
+      steps: ["Choose <b>Flipbook</b> and press <b>Choose a document</b> (or attach the file in the chat).", "Pick your file; if it's password-protected, type the password when asked.", "Press <b>Open flipbook</b>. Turn pages with the arrows, by swiping or clicking the page.", "Press <b>▶ Autoplay</b> to turn pages automatically and choose the seconds per page; <b>🔁 Loop</b> starts again at the end."],
+      say: ["flipbook", "my flipbooks", "delete my flipbook"],
+      notes: ["PDF, Word (.docx, .doc) or PowerPoint (.pptx, .ppt): up to 50 MB and 300 pages. Images and Excel files can't be used: save them as PDF first.", "Every page carries a <b>Generated by VIRA</b> watermark. You can add <b>your own logo</b> (optional): it appears at the top of the flipbook.", "Any PDF, Word or PowerPoint file in <b>My documents</b> can become a flipbook: tap <b>Make flipbook</b>.", "Flipbooks are kept for <b>7 days</b>. Type <b>my flipbooks</b> to open or delete yours.", "Only people signed in with a company account can open a flipbook link. Passwords are never stored, and protected files get no PDF download."] },
+    { key: "compress", icon: "file-archive", title: "File compressor", what: "Make files smaller so they're easy to email and store: PDFs, Word, PowerPoint and Excel files, pictures and more.",
+      steps: ["Open <b>File compressor</b> in the menu and drop your files there, <b>or</b> attach files in the chat and choose <b>Compress</b> (or type <i>compress this</i>).",
+              "VIRA scales pictures down to 150 dpi (sharp on screen and in print) and cleans up the file. Text, tables and drawings are untouched, so PDFs stay searchable.",
+              "Download the smaller files. They're also saved in <b>My documents</b>.",
+              "When you ask VIRA to email a file that's too big to attach, it compresses it for you. If it's still too big, VIRA asks before sharing it as a OneDrive link with just the people on the email."],
+      say: ["Compress this file", "Compress the PDF I sent", "Email the deck to Ibraheem"],
+      notes: ["Up to 100 MB per file, 10 files at a time.", "Files that can't get smaller (ZIP files, videos, already small files) are left as they are.", "Other file types (CSV, text, logs) come back as a .zip, which every computer can open."] },
+    { key: "sign", icon: "signature", title: "VIRA Sign", what: "Send documents for electronic signature, to colleagues and to people outside the company, and keep a sealed, signed copy.",
+      steps: ["Open <b>VIRA Sign</b> in the menu and press <b>New document</b>. Drop a PDF, Word, Excel or PowerPoint file (Office files become a PDF).",
+              "Add the people who need to sign (search colleagues, or type anyone's email) and anyone who should just get a copy. Turn on <b>Sign in order</b> if they must sign one after another.",
+              "Drag <b>Signature</b>, <b>Initials</b>, <b>Date signed</b>, <b>Name</b>, <b>Text</b> or <b>Checkbox</b> fields onto the pages for each signer.",
+              "Check everything on <b>Review</b> and press <b>Send</b>. Each signer gets an email (colleagues also a Teams message) with their own link.",
+              "Follow who has opened and signed on the <b>In progress</b> tab; send a reminder or cancel from there. Documents waiting for <b>your</b> signature are on <b>Waiting for me</b>.",
+              "When everyone has signed, everyone gets the signed PDF by email. Use <b>Send by email</b> to send it to more people, groups or departments with your own subject and message."],
+      notes: ["Colleagues sign in with their work account. People outside the company confirm it's them with a one-time code VIRA emails them.",
+              "The signed PDF ends with a <b>certificate of completion</b> (who signed, when, how they proved who they are) and is sealed: any change shows in Adobe Reader.",
+              "Signed copies are saved in <b>My documents</b> (VIRA Sign) and in your OneDrive, in <b>VIRA › VIRA Sign</b>.",
+              "Signers can ask VIRA to explain the document in plain language before they sign, and can decline with a reason.",
+              "Requests expire after 30 days unless you choose otherwise; reminders go out every 3 days by default. Files up to 25 MB and 100 pages."] },
+    { key: "memo", icon: "square-pen", title: "Memos", what: "Describe a memo in plain words, upload a file or start from a template; VIRA drafts it on the company's memo layout, you check it, and send it for signature in VIRA Sign.",
+      steps: ["Open <b>Memos</b> in the menu and describe the memo, e.g. <i>a memo from HR to all staff about the new leave policy, for SEEPCO</i>. Press <b>Draft it</b>.",
+              "VIRA fills in To, From, CC, the date, the subject and the text. Anything you didn't tell it stays a <b>yellow blank</b> (VIRA never makes up names, dates or figures): fill each one in.",
+              "Change any detail or the text on the left, or tell VIRA what to change (<i>make it shorter</i>, <i>add that it applies to contractors too</i>). The page on the right shows the memo exactly as it will look.",
+              "Press <b>Approve &amp; send for signature</b>. The memo is locked and gets its reference number (e.g. SEEPCO/HR/2026/014), and VIRA Sign opens with your signature and date already placed: add anyone else who signs or gets a copy, and send.",
+              "To change an approved memo, open it and choose <b>New version</b>: it gets its own number when you approve it.",
+              "Already have the text? Choose <b>Upload a file</b> (Word, PDF or text) and VIRA puts it on the memo layout, without adding anything it doesn't say.",
+              "For memos you write often, open one and choose <b>Save as template</b>: keep [[blanks]] for what changes each time, like [[employee name]], and share it with everyone on that company if you like. Start the next one from <b>From a template</b>."],
+      say: ["Write a memo", "Open memos"],
+      notes: ["You can only issue memos for the companies an administrator has allowed you to (Configuration › <b>Memo companies</b>), each with its own logo, address and footer.",
+              "Reference numbers run per company and department and restart each year. Drafts don't use up a number.",
+              "Memos are stored encrypted. Who created, approved and sent each one is recorded."] },
+    { key: "ld", icon: "calculator", title: "LD calculator", what: "Works out Liquidated Damages for a purchase order (PO).",
+      steps: ["Choose <b>LD calculator</b>.", "Fill in the form, <b>or</b> attach the PO as a PDF and VIRA reads the values for you.", "Check every value (nothing is assumed) and press <b>Calculate LD</b>.", "Use <b>Export Excel</b> to download the calculation; past calculations can be viewed and recalculated."],
+      say: ["Calculate liquidated damages", "Calculate LD for this PO"],
+      notes: ["You'll need: PO number, vendor, currency, PO value, LD rate (% per week), maximum LD (%), readiness period and start date, material received date and any force majeure days.", "PO PDFs up to 14 MB. Only in your private chat with VIRA."] },
+  ]},
+  { id: "mail", vira: "pose-point", title: "Teams & Email Self-service", sub: "Inbox summaries, My Approval, email and calendar automation, and meeting minutes and actions", icon: "mail", color: "var(--c-mail)", modules: [
+    { key: "inbox", icon: "inbox", title: "Inbox brief", what: "A short summary of the last 24 hours of email: what matters and what needs a reply.",
+      steps: ["Choose <b>Inbox brief</b>.", "Read the summary; ask follow-up questions about any email."],
+      say: ["Give me my inbox brief", "What emails need my attention today?"] },
+    { key: "mailapprovals", icon: "mail-open", title: "My Approval", what: "Everything waiting for your approval, in Outlook email or in Freshservice, in one place.",
+      steps: ["Click <b>My Approval</b> in the menu (or type it). The My Approval page opens.", "Choose <b>Outlook</b> or <b>Freshservice</b>. A table shows everything waiting for you: sender, subject and when it was sent.", "Use the filters on top (<b>1 day</b>, <b>2 days</b>, <b>5 days</b>, <b>1 week</b> or <b>Custom</b> dates) and the <b>search box</b> to find one.", "Click <b>View</b> to read the whole email, add a comment and press <b>Approve</b> or <b>Reject</b>.", "Open <b>History</b> to see every decision you made, with your comments."],
+      say: ["My Approval", "Any approvals in my Outlook for the last 2 days?", "Show my Freshservice approvals for this week"],
+      notes: ["<b>Outlook</b>: VIRA reads your inbox emails (<b>read and unread</b>) and finds the ones that ask <i>you</i> to approve, sign off or decide something (\"kindly approve\", \"for your necessary action\", leave, purchase or payment requests, and so on). Emails you already replied to are left out.", "Approval emails are <b>moved to a folder called VIRA_Approvals</b> under your Inbox in Outlook, so they're all in one place. VIRA keeps looking in that folder too.", "Your decision is sent as a reply to the person who asked: <b>APPROVED</b> or <b>REJECTED</b>, with your comment. A comment is <b>required to reject</b>.", "Approvals that need a link or button in another system (for example SAP) still have to be done there: use <b>Open in Outlook</b>.", "VIRA only searches your own mailbox, not shared mailboxes."] },
+    { key: "emails", icon: "mail", title: "Read, reply to and send email", what: "See recent emails, reply to them, or send a new email.",
+      steps: ["Choose <b>Recent emails</b> to see your latest messages.", "To reply, say which email and what to say.", "To send a new email, choose <b>Send an email</b> and say who to, the subject and the message.", "Check the draft VIRA shows before it's sent."],
+      say: ["Show my recent emails", "Show unread emails from John", "Send an email to Mary about tomorrow's meeting"],
+      notes: ["Emails are really sent from your mailbox: always check the recipient and wording."] },
+    { key: "meetings", icon: "calendar", title: "Calendar & meetings", what: "See your schedule, book meetings, and change or cancel them.",
+      steps: ["Choose <b>Today's meetings</b> to see your day, or ask about any date.", "To book, choose <b>Schedule a meeting</b> and say who, when, how long and the topic.", "VIRA warns you about clashes and shows the meeting before booking it.", "Ask to move or cancel a meeting at any time."],
+      say: ["What's on my calendar today?", "Schedule a 30-minute meeting with Ahmed tomorrow at 10am", "Move my 3pm meeting to Thursday", "Cancel my meeting with the vendor"],
+      notes: ["Times use your device's time zone."] },
+    { key: "minutes", icon: "file-text", title: "Meeting minutes & questions", what: "Minutes of a Teams meeting from its transcript, and answers about what was said.",
+      steps: ["Choose <b>Meeting minutes</b> (or name the meeting).", "VIRA writes the minutes: summary, decisions and action points.", "Ask questions such as who agreed to what."],
+      say: ["Generate minutes of my last meeting", "What did we decide about the budget in today's project meeting?"],
+      notes: ["Needs a Teams meeting that was <b>transcribed</b>."] },
+    { key: "ooo", icon: "tree-palm", title: "Out of office", what: "See, switch on, schedule or switch off your automatic replies.",
+      steps: ["Choose <b>Out of office</b> to see your current setting.", "To switch it on, give the dates and the message (or let VIRA suggest one).", "Say <i>turn off my out of office</i> when you're back."],
+      say: ["Show my automatic replies settings", "Set my out of office from 20 to 27 December", "Turn off my out of office"] },
+  ]},
+  { id: "support", vira: "pose-thumbsup", title: "IT Services & Asset Management", sub: "Freshservice requests, ticket tracking, Freshservice approvals, self-service and your assets", icon: "laptop", color: "var(--c-support)", modules: [
+    { key: "tickets", icon: "ticket", title: "My tickets", what: "See your IT support tickets and where each one stands.",
+      steps: ["Choose <b>My tickets</b> in the menu, or ask in your own words.", "VIRA shows your recent tickets as cards with their status.", "Ask about any ticket by its number to see more."],
+      say: ["Show my recent tickets", "Show my open tickets", "Which of my tickets are resolved?"],
+      notes: ["You only see your own tickets."] },
+    { key: "raise", icon: "circle-plus", title: "Raise a ticket", what: "Report a problem or request something from IT; VIRA logs the ticket for you.",
+      steps: ["Choose <b>Raise a ticket</b> and finish the sentence <i>\"I need help with…\"</i>.", "Describe the problem: what happened, since when, and what you tried.", "Answer any questions VIRA asks, check the summary and confirm.", "VIRA gives you the ticket number."],
+      say: ["My laptop won't connect to the office Wi-Fi", "I need access to the Finance shared folder", "Outlook keeps asking for my password"],
+      notes: ["The more detail you give, the faster IT can help.", "Licence requests (for example <b>Power BI Pro</b> or <b>Visio</b>) are raised the same way."] },
+    { key: "platform_access", icon: "shield-check", title: "Access Request", what: "Request access such as LinkedIn, YouTube, Job Portal, Media Team or HOD Access, for yourself or on behalf of someone, and follow its approval.",
+      steps: ["Choose <b>Access Request</b>: its own page opens.", "On <b>New request</b>, pick the access, say who it is for (leave empty for yourself), and the start and expiration dates.", "Choose <b>Review request</b>, check the details and confirm: VIRA raises the ticket and gives you the number.", "On <b>History</b>, see every request you raised or that was raised for you, with its approval and ticket status. Filter by approval, access type, who, access period or date, or search."],
+      say: ["I need LinkedIn access", "Request YouTube access for Jane Doe from 2027-01-05 to 2027-03-31"],
+      notes: ["You can also ask in chat, for example \"I need LinkedIn access\": VIRA raises the request directly (it asks for dates only when they are needed), and it appears in History too.", "The start date can be today or later and must be before the expiration date.", "No dates are needed for a Head of Department (raised as HOD Access), or for HR staff on some access types.", "Some access is only for HR staff, and HOD Access only for a Head of Department.", "Your administrator chooses which access can be requested, and who may use this page."] },
+    { key: "powerapps", icon: "key-round", title: "Request Power Apps access", what: "Ask for access to a company Power App (such as Cashflow, Invoice Tracker or Payment Request), for yourself or a colleague.",
+      steps: ["Choose <b>Request Power Apps access</b>: VIRA shows the request form.", "Pick the app, say who needs access (leave it empty for yourself) and fill in the details it asks for.", "Submit: VIRA raises the ticket, and for most apps access is given automatically once it is approved."],
+      say: ["I need access to a Power App", "I need access to the Cashflow App", "Give jane.doe@company.com access to Invoice Tracker"],
+      notes: ["If access can't be given automatically, VIRA notes the result on your ticket so IT can finish it."] },
+    { key: "status", icon: "search", title: "Ticket status & updates", what: "Check a ticket, add a note or reply to IT, or change details.",
+      steps: ["Choose <b>Ticket status</b> and add the ticket number.", "To add information, ask VIRA to reply to or add a note on the ticket.", "To change something (for example the priority), say what should change."],
+      say: ["What is the status of ticket #12345?", "Add a note to ticket #12345: the issue is back", "Reply to ticket #12345 that it's fixed"],
+      notes: ["You can only view or change your own tickets."] },
+    { key: "assets", icon: "laptop", title: "My assets", what: "See the equipment assigned to you (laptop, phone, and so on) and request changes.",
+      steps: ["Choose <b>My assets</b>.", "VIRA lists your devices.", "To request something for a device, say what you need; VIRA may ask you to choose the request type."],
+      say: ["Show my assets", "What laptop is assigned to me?"] },
+    { key: "approvals", icon: "circle-check", title: "Pending approvals (Freshservice)", what: "Approve or reject Freshservice ticket approvals that are waiting for you.",
+      steps: ["Choose <b>Pending approvals</b>.", "Open a request to see its details.", "Press <b>Approve</b> or <b>Reject</b> on the card (you can add a comment)."],
+      say: ["Show my pending approvals", "Show the approvals for ticket #12345"],
+      notes: ["New approval requests also arrive as a message in Teams.", "Remarks are required to reject."] },
+    { key: "lost", icon: "map-pin", title: "Lost or stolen device", what: "Report a lost or stolen laptop, mobile phone, IP phone or CUG SIM: urgently.",
+      steps: ["Choose <b>Lost or stolen device</b> and say which device.", "Tell VIRA the asset tag or serial number if you know it, and when and where you last had it.", "VIRA raises an <b>urgent</b> ticket for the security team."],
+      say: ["I lost my company laptop", "My work phone was stolen this morning"],
+      notes: ["If the device was signed in, <b>change your Microsoft 365 password straight away</b>.", "Don't try to recover the device yourself. A police report is not needed to report it."] },
+    { key: "account", icon: "user-plus", title: "New email account", what: "Request a new email ID / user account for a new joiner.",
+      steps: ["Choose <b>New email account</b>.", "Fill in the form: requested email, first and last name, department, job title, office (and building) and the reason.", "Submit; VIRA raises the request for approval."],
+      say: ["I want to request a new email account"] },
+    { key: "performance", icon: "trending-up", title: "Team performance", what: "How your support team is doing: status, pending work, complaints and top issues.",
+      steps: ["Choose <b>Team performance</b>, or ask about a specific view and period.", "VIRA prepares the report and posts it in the chat."],
+      say: ["How is my team doing this month?", "Show my team's overdue tickets", "What are users complaining about?", "Top 5 issues for IT-Apps in the last 90 days"],
+      notes: ["For members of IT support teams. Periods from 1 to 90 days (30 by default)."] },
+    { key: "recurring", icon: "repeat", title: "Recurring incidents", what: "Issues that keep coming back: candidates for a Problem record.",
+      steps: ["Choose <b>Recurring incidents</b>; name a team or period if you like."],
+      say: ["Show recurring incidents for my team", "Which issues keep repeating at the Lagos office?"] },
+  ]},
+  { id: "people", vira: "pose-run", title: "People Search & Automation", sub: "The employee directory, your own details, and Automations", icon: "users", color: "var(--c-team)", modules: [
+    { key: "details", icon: "user", title: "Employee details", what: "Your own HR details, or a colleague's work details.",
+      steps: ["Choose <b>My details</b>, or ask about a colleague by name, email or employee ID."],
+      say: ["Show my employee details", "Who is the manager of Sarah Johnson?"] },
+    { key: "colleague", icon: "contact", title: "Find a colleague", what: "Search the company directory by name, email, role or department.",
+      steps: ["Choose <b>Find a colleague</b> and type a name, role or department."],
+      say: ["Find John in Finance", "Who works in the IT Service Desk?"] },
+    { key: "automations", icon: "zap", title: "Automations", what: "Let VIRA do routine work for you in Outlook, Calendar and OneDrive on its own: daily digests, saving invoice attachments, filing newsletters, drafting replies, reminders.",
+      steps: ["Open <b>Automations</b> in the menu, or just ask in the chat, for example <i>\"every Monday at 8, summarise my unread emails\"</i>.",
+              "Describe what you want, or pick a <b>template</b>. VIRA shows the steps: <b>When</b> (a schedule, a new email, or a new file in a OneDrive folder), an optional <b>AI step</b> (for example <i>only if it's an invoice</i>), and what to <b>Do</b>.",
+              "Check the steps and press <b>Turn on</b> (in the chat) or <b>Save and turn on</b> (on the page). Nothing runs before that.",
+              "Emails to other people are saved as <b>drafts</b> in Outlook for you to send, unless you switch that step to <b>Send automatically</b>. Messages to you, filing and saving happen on their own.",
+              "Use <b>Run now</b> to try it, <b>History</b> to see what it did, and the switch to turn it off. New automations only handle emails and files that arrive after you turn them on."],
+      say: ["Every weekday at 8, summarise my unread emails", "Whenever an invoice arrives, save the attachment to OneDrive Invoices", "Every Friday at 4pm remind me to submit my timesheet", "Show my automations"] },
+  ]},
+];
+
+function buildGuide() {
+  const content = $("modules"), toc = $("toc");
+  toc.innerHTML = `<h4>Start here</h4><a href="#getting-started" style="--c:var(--c-start)"><span class="dot"></span>Getting started</a>`
+    + `<a href="#plugins-admin" style="--c:var(--c-team)"><span class="dot"></span>Plugins &amp; administration</a><h4>Features</h4>`;
+  for (const g of GUIDE) {
+    const sec = document.createElement("section"); sec.className = "part"; sec.id = g.id; sec.style.setProperty("--c", g.color);
+    sec.dataset.find = (g.title + " " + g.sub).toLowerCase();
+    sec.innerHTML = `<div class="part-head"><img class="part-vira" src="/static/brand/vira-${g.vira}.png" alt=""><div class="ic">${icon(g.icon)}</div><div><h2>${esc(g.title)}</h2><p>${esc(g.sub)}</p></div></div>`;
+    for (const m of g.modules) {
+      const card = document.createElement("article"); card.className = "mod"; card.id = "m-" + m.key;
+      card.dataset.find = [m.title, m.what, ...m.steps, ...(m.say || []), ...(m.notes || [])].join(" ").replace(/<[^>]+>/g, "").toLowerCase();
+      card.innerHTML = `
+        <div class="mod-top"><div class="ic">${icon(m.icon)}</div><div style="flex:1;min-width:0"><h3>${esc(m.title)}${m.auto ? ' <span style="font-size:11px;font-weight:700;vertical-align:3px;padding:2px 8px;border-radius:99px;color:#fff;background:var(--c)">New</span>' : ""}</h3><p>${esc(m.what)}</p></div>
+          ${IN_APP ? `<button class="try" type="button" data-key="${esc(m.key)}">${icon("arrow-right", "sm")}Try it</button>`
+                   : `<a class="try" href="/app?shortcut=${encodeURIComponent(m.key)}">${icon("arrow-right", "sm")}Try it</a>`}</div>
+        <div class="cols">
+          <div><h4>How to use it</h4><ol class="steps">${m.steps.map(s => `<li>${s}</li>`).join("")}</ol></div>
+          ${!(m.say || []).length ? "" : `<div><h4>Try saying</h4><div class="say">${m.say.map(s => `<button type="button" data-say="${esc(s)}">${icon("message-square", "sm")}${esc(s)}</button>`).join("")}</div></div>`}
+        </div>
+        ${m.notes ? `<div class="notes"><b>Good to know</b><ul>${m.notes.map(n => `<li>${n}</li>`).join("")}</ul></div>` : ""}`;
+      sec.appendChild(card);
+    }
+    content.appendChild(sec);
+    toc.insertAdjacentHTML("beforeend", `<a href="#${g.id}" style="--c:${g.color}"><span class="dot"></span>${esc(g.title)}</a>`);
+  }
+  toc.insertAdjacentHTML("beforeend", `<h4>Help</h4><a href="#faq" style="--c:var(--c-help)"><span class="dot"></span>Questions &amp; troubleshooting</a><a href="#more-help" style="--c:var(--c-help)"><span class="dot"></span>Contact support</a>`);
+}
+// VIRA web without the company-wide index (WEB_COMPANY_SEARCH off): SharePoint only through the connected libraries
+const COMPANY_SEARCH = "__COMPANY_SEARCH__" === "true";
+if (COMPANY_SEARCH) {                                   // the web notes about Connectors-only SharePoint don't apply
+  document.querySelectorAll(".ws-off").forEach(e => e.remove());
+  GUIDE.forEach(g => g.modules.forEach(m => { if (m.notes) m.notes = m.notes.filter(n => !n.includes("ws-off")); }));
+} else {
+  GUIDE.forEach(g => { g.modules = g.modules.filter(m => !m.company); });
+  const knowledge = GUIDE.find(g => g.id === "knowledge");
+  if (knowledge) knowledge.sub = "Your SharePoint files, from the libraries you connect on the Connectors page";
+}
+// VIRA Tasks: its guide entry only when the server has it switched on (VIRA_TASKS=on, /api/web/me "tasks")
+const TASKS_GUIDE = { key: "tasks", icon: "circle-check", title: "Tasks", what: "Give work to a named colleague (or yourself), get their manager's approval when it's needed, and follow it on the Tasks page until it's done.",
+  steps: ["Just ask in the chat, for example <i>\"Assign Tunde to prepare the vendor payment list by Friday, high priority\"</i>, or open <b>Tasks</b> in the menu and press <b>New task</b>.",
+          "If several people match the name, pick the right one. VIRA checks the reporting line in the company directory: your own team gets the task at once; anyone else's manager approves it first (the person isn't told until then).",
+          "The person moves it to <b>In progress</b>, <b>Blocked</b> or <b>Done</b>. Done needs a short <b>completion note</b>, and you're told straight away.",
+          "VIRA reminds before the due date and escalates when it passes. Use <b>Reports</b> for open, overdue and on-time numbers, and export them to Excel."],
+  say: ["Assign Tunde to prepare the vendor payment list by Friday", "Create a task for me to renew the permit by 15 January", "Show my tasks", "What's waiting for my approval?", "How is my team doing on tasks this month?"] };
+const REIMBURSEMENT_GUIDE = { key: "reimbursements", icon: "calculator", title: "Reimbursements", what: "Claim back what you paid for work: upload the receipts, check what VIRA read from them, and follow the claim until it's paid.",
+  steps: ["Open <b>Reimbursements</b> in the menu, press <b>New claim</b> and give it a title, for example <i>\"Lagos client visit\"</i>.",
+          "Add your receipts (PDF, JPG or PNG). VIRA reads the merchant, date, amounts and items on the company's own server.",
+          "Compare each receipt with what VIRA read, correct anything that's wrong, choose the category and press <b>Confirm details</b>. Anything VIRA couldn't find is left empty for you.",
+          "Press <b>Send for approval</b>. Your manager, then HR, then Finance approve it, and Finance records the payment. You're told at each step.",
+          "If someone doesn't approve it, you see the reason: correct the claim and send it again."],
+  say: ["Open reimbursements", "Where can I claim my travel expenses?"],
+  notes: ["Put receipts in different currencies in separate claims.", "Receipts are never sent to a cloud AI."] };
+// modules added later get their section automatically (feature_registry.py, /api/web/features): no hand-made page needed
+(async () => {
+  try {
+    const me = await Promise.race([fetch("/api/web/me", { credentials: "same-origin" }).then(x => x.ok ? x.json() : {}), new Promise(ok => setTimeout(() => ok({}), 2500))]);
+    if (me.tasks) (GUIDE.find(g => g.id === "people") || GUIDE[GUIDE.length - 1]).modules.push(TASKS_GUIDE);     // VIRA Tasks
+    if (me.reimbursement) (GUIDE.find(g => g.id === "create") || GUIDE[GUIDE.length - 1]).modules.push(REIMBURSEMENT_GUIDE);
+  } catch {}
+  try {
+    const r = await Promise.race([fetch("/api/web/features", { credentials: "same-origin" }).then(x => x.ok ? x.json() : {}),
+                                  new Promise(ok => setTimeout(() => ok({}), 2500))]);
+    for (const f of r.features || []) {
+      const g = GUIDE.find(x => x.title === f.group) || GUIDE.find(x => x.id === "create");
+      if (g.modules.some(m => m.key === f.key)) continue;
+      g.modules.push({ key: f.key, icon: f.icon, title: f.label, what: f.what, steps: f.steps || [], say: f.say || [],
+                       notes: f.notes && f.notes.length ? f.notes : null, auto: true });
+    }
+  } catch {}
+  buildGuide();
+  wireContents();
+})();
+
+// "Try it" and "Try saying": inside the VIRA web app they act in the chat; on their own they open the app / copy the phrase
+function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
+document.addEventListener("click", async e => {
+  const run = e.target.closest("button.try"), say = e.target.closest("[data-say]");
+  if (e.target.closest("#tourStart") && IN_APP) { e.preventDefault(); window.parent.postMessage({ type: "vira-tour" }, location.origin); return; }
+  if (run && IN_APP) window.parent.postMessage({ type: "vira-run", key: run.dataset.key }, location.origin);
+  if (say) {
+    if (IN_APP) window.parent.postMessage({ type: "vira-ask", text: say.dataset.say }, location.origin);
+    else { try { await navigator.clipboard.writeText(say.dataset.say); toast("Copied: paste it into VIRA"); } catch { toast(say.dataset.say); } }
+  }
+});
+
+// search
+$("q").addEventListener("input", e => {
+  const q = e.target.value.trim().toLowerCase();
+  let any = false;
+  document.querySelectorAll("section.part").forEach(sec => {
+    const cards = sec.querySelectorAll(".mod");
+    if (!cards.length) { const hit = !q || sec.dataset.find.includes(q) || sec.textContent.toLowerCase().includes(q); sec.hidden = !hit; any = any || hit; return; }
+    // show the matching modules; only when none match but the group's own title does, show the whole group
+    const cardHit = c => !q || c.dataset.find.includes(q);
+    const groupOnly = q && ![...cards].some(cardHit) && sec.dataset.find.includes(q);
+    let shown = 0;
+    cards.forEach(c => { const hit = groupOnly || cardHit(c); c.hidden = !hit; shown += hit; });
+    sec.hidden = !shown; any = any || shown > 0;
+  });
+  let none = $("none");
+  if (!any) { if (!none) $("content").insertAdjacentHTML("afterbegin", `<div class="none" id="none">Nothing found for “${esc(q)}”. Try another word, or ask VIRA directly.</div>`); }
+  else if (none) none.remove();
+});
+
+// contents: highlight the section on screen
+function wireContents() {
+  const links = [...document.querySelectorAll(".toc a")];
+  const spy = new IntersectionObserver(entries => entries.forEach(en => {
+    if (en.isIntersecting) links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + en.target.id));
+  }), { rootMargin: "-20% 0px -70% 0px" });
+  document.querySelectorAll("section.part").forEach(s => spy.observe(s));
+  if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+}
+
+$("printBtn").onclick = () => { document.querySelectorAll("details.faq").forEach(d => d.open = true); window.print(); };
+</script>
+</body>
+</html>

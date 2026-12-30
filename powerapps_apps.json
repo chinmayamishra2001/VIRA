@@ -1,0 +1,28 @@
+{
+  "_help": "Key: the Freshservice sub-category (tower 'Power App / Power Automate', category 'Apps-Specific Access Requests / Permission'); it must match Freshservice exactly (case does not matter). Value: either the app code as text (the flow is called as soon as the ticket is raised; empty = IT grants access manually), or an object: {\"code\": app code sent to the flow and written in the description, \"name\": optional name shown on the access card, \"approval\": \"freshservice\" - Freshservice runs the HOD approval (its workflow must set Approval = Yes for this sub-category) and VIRA calls the flow only after the ticket is approved, \"flow_url_setting\": optional .env setting with this app's flow URL (default POWERAPPS_ACCESS_FLOW_URL), \"approval_for\": optional \"accountants\" - approval only when the person getting access is an accountant; everyone else's request goes to the flow at once, \"account_leads_list\": optional {\"site_url\": SharePoint site URL, \"list\": list name, \"name_column\": column with the lead's name (default Title), \"email_column\": optional column with the lead's email} - the access card asks whether the person is an accountant and, if so, which account lead; the lead is added to the description as '| Accountant | Account Lead: Name (email)'}.",
+  "apps": {
+    "Access to C&F Tracker App": "C&F Shipping Tracker",
+    "Access to Cashflow App": "Cashflow App",
+    "Access to Import Trade Finance App": {
+      "code": "Import Trade Finance App",
+      "name": "Import Trade Workflow Management System (ITWMS)",
+      "approval": "freshservice"
+    },
+    "Access to Invoice Submission App": {
+      "code": "Invoice Submission App",
+      "approval": "freshservice",
+      "approval_for": "accountants",
+      "account_leads_list": {
+        "site_url": "https://bqubeglobal.sharepoint.com/sites/accounts/",
+        "list": "AP_Invoice_DB",
+        "name_column": "AccountLead",
+        "email_column": "LeadEmailID"
+      }
+    },
+    "Access to Invoice Tracker App": "Invoice Tracker App",
+    "Access to Payment Request App - FX": "Payment Request App - FX",
+    "Access to Payment Request App - NGN": "",
+    "Access to Shipping Request App": "Shipping Request App",
+    "Grant Access to GPP Agility App": ""
+  }
+}

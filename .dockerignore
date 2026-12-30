@@ -1,0 +1,37 @@
+# Secrets: settings come from the environment, never from the image
+.env
+.env.*
+*.pem
+*.pfx
+
+# Local environments and caches
+venv/
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+offline_packages/
+
+# Data created at run time (lives in the /data volume)
+flipbooks/
+webchat_files/
+*.log
+
+# Local tools and chat logs from the Agents Playground
+devTools/
+tools.txt
+package.json
+package-lock.json
+
+# Not needed in the image
+.git/
+.github/
+.vscode/
+.idea/
+docs/
+*.ps1
+Dockerfile
+docker-compose*.yml
+.dockerignore
+_backups/
+terraform/

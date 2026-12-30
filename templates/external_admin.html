@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>External screen · VIRA admin</title>
+<script src="/static/js/vira-ui.js?v=5"></script>
+<link rel="icon" href="/static/pwa/favicon-32.png?v=2" sizes="32x32">
+<style>
+  :root { --bg:#f5f6fb; --surface:#ffffff; --surface2:#f1f1f8; --ink:#14122a; --muted:#625f7d; --faint:#9a98b3; --line:#e8e7f3;
+          --accent:#5b5bd6; --kw:#dc2626; --rw:#7c3aed; --ok:#0f9d58;
+          --shadow:0 1px 2px rgba(20,18,42,.04), 0 12px 32px -16px rgba(20,18,42,.22); color-scheme: light; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg:#0b0a16; --surface:#15142a; --surface2:#1e1c36; --ink:#efeefb; --muted:#a6a3c8; --faint:#6f6c92; --line:#2a2846;
+    --accent:#8a8ffb; --kw:#f87171; --rw:#b892fb; --ok:#34d399;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 14px 34px -16px rgba(0,0,0,.75); color-scheme: dark; } }
+  :root[data-theme="dark"] { --bg:#0b0a16; --surface:#15142a; --surface2:#1e1c36; --ink:#efeefb; --muted:#a6a3c8; --faint:#6f6c92; --line:#2a2846;
+    --accent:#8a8ffb; --kw:#f87171; --rw:#b892fb; --ok:#34d399;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 14px 34px -16px rgba(0,0,0,.75); color-scheme: dark; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; }
+  .i { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .i.sm { width: 14px; height: 14px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 22px 20px 60px; }
+  .hero { border-radius: 22px; padding: 22px 26px; color: #fff; display: flex; gap: 16px; align-items: center;
+          background: radial-gradient(120% 140% at 100% 0%, #34d39988 0%, transparent 55%), linear-gradient(135deg, #0e7490, #4f46e5); box-shadow: 0 24px 50px -24px #0e7490aa; }
+  .hero .ic { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35); }
+  .hero .ic .i { width: 26px; height: 26px; }
+  .hero h1 { margin: 0; font-size: 24px; letter-spacing: -.02em; }
+  .hero p { margin: 2px 0 0; opacity: .88; font-size: 14px; }
+  .hero .t { flex: 1; }
+  .hero a { color: #fff; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 10px; background: rgba(255,255,255,.16); font-size: 14px; }
+  .grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 18px; margin-top: 18px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 20px; box-shadow: var(--shadow); min-width: 0; }
+  .card h2 { margin: 0 0 4px; font-size: 17px; display: flex; align-items: center; gap: 8px; }
+  .card .sub { margin: 0 0 14px; color: var(--muted); font-size: 13.5px; }
+  .full { grid-column: 1 / -1; }
+  label.f { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 5px; }
+  input[type=text], textarea { width: 100%; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--line); background: var(--surface2); color: var(--ink); font: inherit; font-size: 14px; }
+  input[type=search], select { padding: 9px 12px; border-radius: 11px; border: 1px solid var(--line); background: var(--surface2); color: var(--ink); font: inherit; font-size: 14px; }
+  input[type=search]:focus, select:focus { outline: none; border-color: var(--accent); }
+  input[type=text]:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 15%, transparent); }
+  textarea { resize: vertical; min-height: 70px; }
+  .hint { font-size: 12px; color: var(--faint); margin-top: 4px; }
+  .btn { display: inline-flex; align-items: center; gap: 7px; padding: 9px 15px; border-radius: 11px; border: 1px solid transparent; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+         background: var(--accent); color: #fff; }
+  .btn.ghost { background: transparent; border-color: var(--line); color: var(--ink); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
+  .switch { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 13px; background: var(--surface2); }
+  .switch b { display: block; font-size: 14px; } .switch small { color: var(--muted); font-size: 12.5px; }
+  .tg { position: relative; width: 44px; height: 25px; flex: none; margin-left: auto; }
+  .tg input { opacity: 0; width: 0; height: 0; }
+  .tg span { position: absolute; inset: 0; border-radius: 99px; background: var(--line); cursor: pointer; transition: .2s; }
+  .tg span::after { content: ""; position: absolute; width: 19px; height: 19px; left: 3px; top: 3px; border-radius: 50%; background: #fff; transition: .2s; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+  .tg input:checked + span { background: var(--ok); } .tg input:checked + span::after { transform: translateX(19px); }
+  /* preview */
+  .preview { border-radius: 16px; border: 1px dashed var(--line); padding: 22px 16px; text-align: center; background: var(--surface2); }
+  .preview img { width: 70px; height: 70px; }
+  .preview h3 { margin: 4px 0; font-size: 19px; }
+  .preview p { margin: 0 auto; max-width: 380px; color: var(--muted); font-size: 13px; }
+  .preview .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 12px; }
+  .preview .chips span { font-size: 12px; padding: 5px 10px; border-radius: 9px; background: var(--surface); border: 1px solid var(--line); }
+  .preview .refuse { margin-top: 14px; display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; padding: 8px 12px; border-radius: 12px;
+                     background: #fff7ed; border: 1px solid #fed7aa; color: #b45309; }
+  /* words */
+  .words { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .kind { border-radius: 15px; border: 1px solid var(--line); padding: 16px; --c: var(--kw); }
+  .kind.reserved { --c: var(--rw); }
+  .kind h3 { margin: 0; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+  .kind h3 .n { margin-left: auto; font-size: 12px; padding: 2px 9px; border-radius: 99px; background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--c); }
+  .kind p { margin: 4px 0 10px; font-size: 12.5px; color: var(--muted); }
+  .kind .add { display: flex; gap: 8px; }
+  .kind .add input { flex: 1; }
+  .kind .add .btn { background: var(--c); }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; max-height: 260px; overflow-y: auto; }
+  .tag { display: inline-flex; align-items: center; gap: 4px; padding: 4px 6px 4px 11px; border-radius: 99px; font-size: 13px; font-weight: 600;
+         background: color-mix(in srgb, var(--c) 11%, transparent); color: var(--c); border: 1px solid color-mix(in srgb, var(--c) 25%, transparent); }
+  .tag button { border: 0; background: transparent; color: inherit; cursor: pointer; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; padding: 0; }
+  .tag button:hover { background: color-mix(in srgb, var(--c) 22%, transparent); }
+  .empty { font-size: 13px; color: var(--faint); padding: 6px 0; }
+  .filter { margin-bottom: 12px; }
+  /* test */
+  .result { margin-top: 12px; padding: 11px 14px; border-radius: 12px; font-size: 14px; display: flex; gap: 9px; align-items: center; }
+  .result.no { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+  .result.yes { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+  /* log */
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td.q { max-width: 420px; overflow-wrap: anywhere; color: var(--muted); }
+  .pill { font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+  .pill.keyword { background: color-mix(in srgb, var(--kw) 14%, transparent); color: var(--kw); }
+  .pill.reserved { background: color-mix(in srgb, var(--rw) 14%, transparent); color: var(--rw); }
+  .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: 14px;
+           box-shadow: var(--shadow); z-index: 9; }
+  .who b { display: block; font-weight: 600; } .who small { color: var(--faint); font-size: 12px; }
+  .pill.custom { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+  .pill.blockedp { background: color-mix(in srgb, var(--kw) 14%, transparent); color: var(--kw); }
+  .pill.dflt { background: var(--surface2); color: var(--muted); }
+  .linkbtn { border: 0; background: transparent; color: var(--accent); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; padding: 2px 4px; }
+  @media (max-width: 860px) { .grid, .words { grid-template-columns: 1fr; } .hero { flex-wrap: wrap; } }
+</style>
+</head>
+<body data-phone-tables>
+__ICONS__
+<div class="wrap">
+  <section class="hero">
+    <span class="ic"><svg class="i"><use href="#i-globe"/></svg></span>
+    <div class="t"><h1>External screen</h1><p>Customise what people see on VIRA External and the words VIRA must refuse.</p></div>
+    <a href="/external" target="_blank"><svg class="i sm"><use href="#i-eye"/></svg> Open External</a>
+    <a href="/start"><svg class="i sm"><use href="#i-arrow-left"/></svg> Back</a>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2><svg class="i"><use href="#i-palette"/></svg> Screen</h2>
+      <p class="sub">The welcome area of the External screen and the message shown when a request is refused.</p>
+      <div class="switch">
+        <div><b>External screen is on</b><small>When off, people only see Internal.</small></div>
+        <label class="tg"><input type="checkbox" id="enabled"><span></span></label>
+      </div>
+      <label class="f" for="title">Title</label>
+      <input type="text" id="title" maxlength="80">
+      <label class="f" for="welcome">Welcome text</label>
+      <textarea id="welcome" maxlength="600"></textarea>
+      <label class="f" for="suggestions">Suggested questions</label>
+      <textarea id="suggestions" rows="4"></textarea>
+      <div class="hint">One per line, up to 8. People click one to ask it.</div>
+      <label class="f" for="refusal">Message when a request is refused</label>
+      <input type="text" id="refusal" maxlength="300">
+      <div class="row">
+        <button class="btn" id="saveSettings"><svg class="i sm"><use href="#i-circle-check"/></svg> Save screen</button>
+        <button class="btn ghost" id="resetSettings"><svg class="i sm"><use href="#i-rotate-ccw"/></svg> Use defaults</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><svg class="i"><use href="#i-eye"/></svg> Preview</h2>
+      <p class="sub">How the top of the External screen looks.</p>
+      <div class="preview" data-no-i18n>
+        <img src="/static/brand/vira-hello.png" alt="">
+        <h3 id="pvTitle"></h3>
+        <p id="pvWelcome"></p>
+        <div class="chips" id="pvChips"></div>
+        <div class="refuse"><svg class="i sm"><use href="#i-lock"/></svg><span id="pvRefusal"></span></div>
+      </div>
+    </section>
+
+    <section class="card full">
+      <h2><svg class="i"><use href="#i-shield-check"/></svg> Blocked words</h2>
+      <p class="sub">A question containing one of these is never sent to the AI: the person sees the refusal message. VIRA's answers are checked too.
+        Add several at once, separated by commas or new lines. Upper and lower case and accents don't matter.</p>
+      <input type="text" class="filter" id="filter" placeholder="Find a word…" aria-label="Find a word">
+      <div class="words">
+        <div class="kind keyword">
+          <h3><svg class="i"><use href="#i-search"/></svg> Keywords <span class="n" id="nKeyword">0</span></h3>
+          <p>Blocked <b>wherever they appear</b>, even inside a longer word or written with spaces, dots or numbers for letters:
+            <i>salary</i> also stops <i>salaryslip</i>, <i>s.a.l.a.r.y</i> and <i>s4lary</i>. Avoid very short keywords.</p>
+          <form class="add" data-kind="keyword"><input type="text" placeholder="e.g. salary, merger, password" aria-label="New keywords"><button class="btn"><svg class="i sm"><use href="#i-plus"/></svg> Add</button></form>
+          <div class="tags" id="tagsKeyword" data-no-i18n></div>
+        </div>
+        <div class="kind reserved">
+          <h3><svg class="i"><use href="#i-lock"/></svg> Reserved words <span class="n" id="nReserved">0</span></h3>
+          <p>Blocked <b>only as a whole word or phrase</b>: <i>Project X</i> stops "tell me about project x" but not
+            "projects". Use these for names, codes and short words.</p>
+          <form class="add" data-kind="reserved"><input type="text" placeholder="e.g. Project X, BQ-42" aria-label="New reserved words"><button class="btn"><svg class="i sm"><use href="#i-plus"/></svg> Add</button></form>
+          <div class="tags" id="tagsReserved" data-no-i18n></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><svg class="i"><use href="#i-lightbulb"/></svg> Test a question</h2>
+      <p class="sub">Check whether a question would be refused. Nothing is sent to the AI or logged.</p>
+      <form class="add" id="testForm" style="display:flex;gap:8px"><input type="text" id="testText" placeholder="Type a question…" aria-label="Question to test"><button class="btn">Test</button></form>
+      <div id="testResult" hidden></div>
+    </section>
+
+    <section class="card">
+      <h2><svg class="i"><use href="#i-activity"/></svg> At a glance</h2>
+      <p class="sub">Refused questions (last 100 kept on screen).</p>
+      <div id="glance" style="display:flex;gap:12px;flex-wrap:wrap"></div>
+    </section>
+
+    <section class="card full">
+      <h2><svg class="i"><use href="#i-history"/></svg> Recent refusals</h2>
+      <p class="sub">Who asked, what they asked and which word stopped it. "Answer" means VIRA's reply contained a blocked word.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px">
+        <input type="search" id="logQ" placeholder="Search who, question or word…" aria-label="Search refusals" style="flex:1;min-width:200px;max-width:340px">
+        <select id="logStage" aria-label="Caught in"><option value="">Question and answer</option><option value="question">Question</option><option value="answer">Answer</option></select></div>
+      <div style="overflow-x:auto"><table><thead><tr><th>When</th><th>Who</th><th>Question</th><th>Word</th><th>Caught in</th></tr></thead>
+        <tbody id="log" data-no-i18n></tbody></table></div>
+      <div id="logPager"></div>
+      <div class="empty" id="logEmpty" hidden>Nothing has been refused yet.</div>
+    </section>
+
+    <section class="card full" id="allowCard">
+      <h2><svg class="i"><use href="#i-calculator"/></svg> Token allowances</h2>
+      <p class="sub">How much AI each person may use on External (and in Internal VIRA), when it refreshes and the message people see when it runs out are now set in one place.</p>
+      <a class="btn" href="/admin/ai-models#allowances"><svg class="i sm"><use href="#i-arrow-right"/></svg> Open AI models › Allowances</a>
+    </section>
+  </div>
+</div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+let state = null;
+
+function toast(text) {
+  const t = document.createElement("div"); t.className = "toast"; t.textContent = text; document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2600);
+}
+async function api(path, method = "GET", body) {
+  const r = await fetch(path, { method, credentials: "same-origin", headers: body ? { "Content-Type": "application/json" } : {},
+                                body: body ? JSON.stringify(body) : undefined });
+  if (r.status === 401) { location.href = "/auth/login?next=/admin/external"; throw new Error("signed out"); }
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) { toast(data.error || "That didn't work. Please try again."); throw new Error(data.error || r.status); }
+  return data;
+}
+
+function fillSettings(s) {
+  $("enabled").checked = !!s.enabled;
+  $("title").value = s.title; $("welcome").value = s.welcome; $("refusal").value = s.refusal;
+  $("suggestions").value = (s.suggestions || []).join("\n");
+  preview();
+}
+function preview() {
+  $("pvTitle").textContent = $("title").value;
+  $("pvWelcome").textContent = $("welcome").value;
+  $("pvRefusal").textContent = $("refusal").value;
+  $("pvChips").innerHTML = $("suggestions").value.split("\n").map(s => s.trim()).filter(Boolean).slice(0, 8).map(s => `<span>${esc(s)}</span>`).join("");
+}
+function renderWords() {
+  const q = $("filter").value.trim().toLowerCase();
+  for (const [kind, box, n] of [["keyword", "tagsKeyword", "nKeyword"], ["reserved", "tagsReserved", "nReserved"]]) {
+    const all = state.words.filter(w => w.kind === kind);
+    const list = all.filter(w => !q || w.word.toLowerCase().includes(q));
+    $(n).textContent = all.length;
+    $(box).innerHTML = list.length ? list.map(w => `<span class="tag" title="Added by ${esc(w.by || "")}">${esc(w.word)}<button data-id="${w.id}" aria-label="Remove ${esc(w.word)}"><svg class="i sm"><use href="#i-x"/></svg></button></span>`).join("")
+                                   : `<div class="empty">${q ? "No match." : "None yet."}</div>`;
+  }
+}
+const logPg = { page: 1 };
+function renderLog() {
+  const when = d => d ? new Date(d).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "";
+  const q = $("logQ").value.trim().toLowerCase(), stage = $("logStage").value;
+  const rows = state.log.filter(r => (!stage || (r.stage === "answer" ? "answer" : "question") === stage)
+                                  && (!q || [r.user, r.question, r.matched].join(" ").toLowerCase().includes(q)));
+  $("log").innerHTML = ViraUI.page(rows, logPg).map(r => `<tr><td>${esc(when(r.at))}</td><td>${esc(r.user)}</td><td class="q">${esc(r.question)}</td>
+    <td><span class="pill ${esc(r.kind)}">${esc(r.matched)}</span></td><td>${r.stage === "answer" ? "Answer" : "Question"}</td></tr>`).join("");
+  ViraUI.pager($("logPager"), rows.length, logPg, renderLog);
+  $("logEmpty").hidden = rows.length > 0; $("logEmpty").textContent = state.log.length ? "Nothing matches." : "Nothing has been refused yet.";
+  const counts = {};
+  for (const r of state.log) counts[r.matched] = (counts[r.matched] || 0) + 1;
+  const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  $("glance").innerHTML = `<div class="switch" style="flex:1;min-width:150px"><div><b style="font-size:24px">${state.log.length}</b><small>refused questions</small></div></div>
+    <div class="switch" style="flex:2;min-width:200px"><div><b>Most hit</b><small data-no-i18n>${top.length ? top.map(([w, c]) => `${esc(w)} (${c})`).join(" · ") : "None yet"}</small></div></div>`;
+}
+function render(data) { state = data; renderWords(); renderLog(); }
+
+["title", "welcome", "refusal", "suggestions"].forEach(id => $(id).addEventListener("input", preview));
+$("saveSettings").onclick = async () => {
+  const data = await api("/api/admin/external/settings", "PUT", {
+    enabled: $("enabled").checked, title: $("title").value, welcome: $("welcome").value, refusal: $("refusal").value,
+    suggestions: $("suggestions").value.split("\n").map(s => s.trim()).filter(Boolean) });
+  render(data); fillSettings(data.settings); toast("Saved. People see the change within a minute.");
+};
+$("resetSettings").onclick = () => { fillSettings({ ...state.defaults, enabled: $("enabled").checked }); toast("Defaults filled in. Save to keep them."); };
+$("enabled").onchange = async () => {
+  const data = await api("/api/admin/external/settings", "PUT", { enabled: $("enabled").checked });
+  render(data); toast($("enabled").checked ? "External screen is on." : "External screen is off.");
+};
+document.querySelectorAll("form.add[data-kind]").forEach(f => f.addEventListener("submit", async e => {
+  e.preventDefault();
+  const input = f.querySelector("input");
+  if (!input.value.trim()) return;
+  render(await api("/api/admin/external/words", "POST", { kind: f.dataset.kind, words: input.value }));
+  input.value = ""; toast("Added.");
+}));
+document.addEventListener("click", async e => {
+  const b = e.target.closest(".tag button");
+  if (!b) return;
+  render(await api(`/api/admin/external/words/${b.dataset.id}`, "DELETE")); toast("Removed.");
+});
+$("filter").addEventListener("input", renderWords);
+$("logQ").addEventListener("input", () => { logPg.page = 1; renderLog(); });
+$("logStage").addEventListener("change", () => { logPg.page = 1; renderLog(); });
+$("testForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!$("testText").value.trim()) return;
+  const r = await api("/api/admin/external/test", "POST", { text: $("testText").value });
+  const box = $("testResult"); box.hidden = false;
+  box.className = "result " + (r.blocked ? "no" : "yes");
+  box.innerHTML = r.blocked
+    ? `<svg class="i"><use href="#i-lock"/></svg><span>Refused: matches the ${r.kind === "reserved" ? "reserved word" : "keyword"} <b data-no-i18n>${esc(r.word)}</b>. People see: "<span data-no-i18n>${esc(r.reply)}</span>"</span>`
+    : `<svg class="i"><use href="#i-circle-check"/></svg><span>Allowed: no blocked word found.</span>`;
+});
+
+api("/api/admin/external").then(data => { render(data); fillSettings(data.settings); }).catch(() => {});
+</script>
+</body>
+</html>

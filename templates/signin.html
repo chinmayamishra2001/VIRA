@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · VIRA</title>
+<script src="/static/js/vira-ui.js?v=5"></script>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#100e22">
+<link rel="icon" href="/static/pwa/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/static/pwa/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="VIRA">
+<style>
+  :root { --bg:#eef0fb; --card:rgba(255,255,255,.88); --ink:#1e1b3a; --muted:#5f5c7a; --line:#d9d7ec; --accent:#5b5fc7;
+          --accent2:#8b5cf6; --err:#d13438; color-scheme: light; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0f0e1a; --card:rgba(28,27,45,.88); --ink:#f1f0fb; --muted:#a9a6c6; --line:#3a3858; --accent:#8b8ff7;
+            --accent2:#b794f6; --err:#f87171; color-scheme: dark; }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 32px 16px; color: var(--ink);
+         background: radial-gradient(circle at 15% 10%, color-mix(in srgb, var(--accent) 28%, transparent), transparent 45%),
+                     radial-gradient(circle at 85% 90%, color-mix(in srgb, var(--accent2) 22%, transparent), transparent 45%), var(--bg);
+         font: 15px/1.5 "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif; }
+  main { width: 100%; max-width: 420px; background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 36px 30px;
+         box-shadow: 0 24px 60px -24px rgba(49,46,129,.4); backdrop-filter: blur(16px); text-align: center; }
+  .vira { display: block; height: 150px; margin: -10px auto 10px; transform-origin: 50% 92%;
+          filter: drop-shadow(0 16px 20px rgba(91,91,214,.3)); animation: sway 3.6s ease-in-out infinite; }
+  @keyframes sway { 0%, 100% { transform: rotate(0) translateY(0); } 25% { transform: rotate(-3deg) translateY(-4px); }
+                    50% { transform: rotate(0) translateY(-7px); } 75% { transform: rotate(3deg) translateY(-3px); } }
+  @media (prefers-reduced-motion: reduce) { .vira { animation: none !important; } }
+  .logo { width: 60px; height: 60px; margin: 0 auto 16px; border-radius: 18px; display: grid; place-items: center; color: #fff;
+          font-weight: 800; font-size: 22px; letter-spacing: .02em; background: linear-gradient(135deg, var(--accent), var(--accent2));
+          box-shadow: 0 10px 24px -8px var(--accent); }
+  h1 { margin: 0; font-size: 23px; }
+  p.sub { margin: 4px 0 24px; color: var(--muted); }
+  .btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 12px 18px; border-radius: 12px;
+         border: 0; cursor: pointer; font: inherit; font-weight: 600; text-decoration: none; }
+  .ms { background: var(--ink); color: var(--bg); }
+  .ms:hover { opacity: .9; }
+  .msg { margin: 0 0 18px; padding: 10px 12px; border-radius: 10px; color: var(--err); font-size: 14px;
+         background: color-mix(in srgb, var(--err) 10%, transparent); }
+  .dev { margin-top: 26px; padding-top: 20px; border-top: 1px dashed var(--line); text-align: left; }
+  .dev h2 { margin: 0 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .dev p { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
+  .dev form { display: flex; gap: 8px; }
+  .dev input { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--line); background: transparent;
+               color: var(--ink); font: inherit; outline: none; }
+  .dev input:focus { border-color: var(--accent); }
+  .dev button { width: auto; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; }
+</style>
+</head>
+<body>
+<main>
+  <img class="vira" src="/static/brand/vira-hello.png" alt="VIRA waving hello">
+  <h1>Sign in to VIRA</h1>
+  <p class="sub">Your AI assistant, now in the browser.</p>
+  <p class="msg" id="msg" hidden>__MESSAGE__</p>
+  <a class="btn ms" href="/auth/microsoft?next=__NEXT__">
+    <svg width="18" height="18" viewBox="0 0 21 21" aria-hidden="true"><rect width="10" height="10" fill="#f25022"/><rect x="11" width="10" height="10" fill="#7fba00"/><rect y="11" width="10" height="10" fill="#00a4ef"/><rect x="11" y="11" width="10" height="10" fill="#ffb900"/></svg>
+    Sign in with Microsoft
+  </a>
+  <section class="dev" id="dev" hidden>
+    <h2>Developer sign-in</h2>
+    <p>Only on this computer while VIRA runs with PLAYGROUND=true. Sign in as a user from your directory.</p>
+    <form method="post" action="/auth/dev">
+      <input type="hidden" name="next" value="__NEXT__">
+      <input type="email" name="email" placeholder="name@company.com" required autocomplete="email">
+      <button class="btn" type="submit">Continue</button>
+    </form>
+  </section>
+</main>
+<script>
+  const msg = document.getElementById("msg");
+  msg.hidden = !msg.textContent.trim();
+  document.getElementById("dev").hidden = !__DEV__;
+</script>
+</body>
+</html>

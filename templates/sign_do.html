@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>VIRA Sign</title>
+<script src="/static/js/vira-ui.js?v=5"></script>
+<link rel="icon" href="/static/pwa/favicon-32.png?v=2" sizes="32x32">
+<style>
+  :root { --bg:#eef0f7; --surface:#ffffff; --surface2:#f1f1f8; --ink:#14122a; --muted:#625f7d; --faint:#9a98b3; --line:#e8e7f3;
+          --accent:#5b5bd6; --ok:#0f9d58; --okbg:#ecfdf5; --no:#dc2626; --nobg:#fef2f2; --warn:#d97706; --want:#f59e0b;
+          --shadow:0 1px 2px rgba(20,18,42,.04), 0 12px 32px -16px rgba(20,18,42,.22); color-scheme: light; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg:#0b0a16; --surface:#15142a; --surface2:#1e1c36; --ink:#efeefb; --muted:#a6a3c8; --faint:#6f6c92; --line:#2a2846;
+    --accent:#8a8ffb; --ok:#34d399; --okbg:#0d2a20; --no:#f87171; --nobg:#2a1214; --shadow:0 1px 2px rgba(0,0,0,.3), 0 14px 34px -16px rgba(0,0,0,.75); color-scheme: dark; } }
+  :root[data-theme="dark"] { --bg:#0b0a16; --surface:#15142a; --surface2:#1e1c36; --ink:#efeefb; --muted:#a6a3c8; --faint:#6f6c92; --line:#2a2846;
+    --accent:#8a8ffb; --ok:#34d399; --okbg:#0d2a20; --no:#f87171; --nobg:#2a1214; --shadow:0 1px 2px rgba(0,0,0,.3), 0 14px 34px -16px rgba(0,0,0,.75); color-scheme: dark; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; display: flex; flex-direction: column; }
+  .i { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .i.sm { width: 14px; height: 14px; }
+  .btn { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+         padding: 9px 16px; border-radius: 10px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; white-space: nowrap; justify-content: center; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .btn.ghost { background: transparent; border-color: transparent; }
+  .btn.danger { color: var(--no); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  input[type=text], input[type=password], textarea { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; width: 100%; }
+  input:focus, textarea:focus { outline: 2px solid color-mix(in srgb, var(--accent) 40%, transparent); border-color: var(--accent); }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+  .brand .i { color: var(--accent); width: 22px; height: 22px; }
+  .brand span { font-weight: 400; color: var(--muted); }
+  /* the gate screens */
+  .center { flex: 1; display: grid; place-items: center; padding: 24px 16px; }
+  .gate { width: min(480px, 100%); background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); padding: 28px; display: grid; gap: 16px; }
+  .gate .acts { display: flex; gap: 8px; flex-wrap: wrap; }
+  .gate h1 { font-size: 21px; margin: 0; line-height: 1.3; }
+  .gate p { margin: 0; color: var(--muted); }
+  .doc { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 14px; background: var(--surface2); }
+  .doc .i { width: 26px; height: 26px; color: var(--accent); }
+  .doc b { display: block; overflow-wrap: anywhere; }
+  .doc small { color: var(--muted); }
+  .msg { padding: 12px 14px; border-radius: 12px; border-left: 3px solid var(--accent); background: var(--surface2); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .code { font-size: 26px; letter-spacing: 10px; text-align: center; font-weight: 700; }
+  .err { color: var(--no); font-weight: 600; font-size: 14px; }
+  .agree { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; cursor: pointer; }
+  .agree input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--accent); flex: none; }
+  .big { width: 64px; height: 64px; border-radius: 20px; display: grid; place-items: center; background: var(--okbg); color: var(--ok); }
+  .big .i { width: 34px; height: 34px; }
+  .big.no { background: var(--nobg); color: var(--no); }
+  /* signing */
+  .bar { background: var(--surface); border-bottom: 1px solid var(--line); padding: 10px 16px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; position: sticky; top: 0; z-index: 10; }
+  .bar .t { flex: 1; min-width: 160px; }
+  .bar .t b { display: block; overflow-wrap: anywhere; line-height: 1.3; }
+  .bar .t small { color: var(--muted); }
+  .prog { position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--surface2); }
+  .prog i { display: block; height: 100%; background: var(--ok); transition: width .3s; }
+  .count { color: var(--muted); font-size: 13.5px; font-weight: 600; }
+  .pages { flex: 1; overflow: auto; padding: 22px 12px 90px; display: grid; gap: 18px; justify-items: center; align-content: start; }
+  .pg { position: relative; width: min(100%, 860px); background: #fff; box-shadow: 0 2px 14px rgba(0,0,0,.18); }
+  .pg img { display: block; width: 100%; height: 100%; }
+  .f { position: absolute; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+  .f.todo { border: 2px solid var(--want); background: rgba(245,158,11,.16); color: #92400e; cursor: pointer; }
+  .f.todo.here { animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(245,158,11,.55); } 50% { box-shadow: 0 0 0 7px rgba(245,158,11,0); } }
+  .f.done { border: 1.5px dashed rgba(15,157,88,.55); background: rgba(15,157,88,.05); cursor: pointer; }
+  .f img { width: 100%; height: 100%; object-fit: contain; }
+  .f input[type=text] { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0 4px; border-radius: 3px; border: 0; background: transparent; color: #14122a; font: 600 12px "Segoe UI", sans-serif; }
+  .f.seal { border: 0 !important; background: transparent !important; box-shadow: none !important; border-radius: 50%; }
+  .f .sealsvg { width: 100%; height: 100%; display: block; }
+  .f input[type=checkbox] { width: 80%; height: 80%; margin: 0; accent-color: var(--accent); cursor: pointer; }
+  .f .dt { color: #14122a; font-weight: 600; font-size: 12px; white-space: nowrap; overflow: hidden; }
+  .here-tag { position: absolute; right: 100%; margin-right: 8px; top: 50%; transform: translateY(-50%); background: var(--want); color: #fff; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 8px 0 0 8px; white-space: nowrap; pointer-events: none; }
+  .foot { position: fixed; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--line); padding: 10px 16px; display: flex; gap: 10px; align-items: center; z-index: 10; }
+  .foot .sp { flex: 1; }
+  /* dialogs */
+  .modal { position: fixed; inset: 0; background: rgba(10,8,30,.5); display: grid; place-items: center; padding: 14px; z-index: 50; }
+  .dlg { width: min(560px, 100%); max-height: 100%; overflow: auto; background: var(--surface); border-radius: 18px; box-shadow: var(--shadow); padding: 20px; display: grid; gap: 14px; }
+  .dlg header { display: flex; align-items: center; gap: 10px; }
+  .dlg header h2 { margin: 0; font-size: 18px; flex: 1; }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); }
+  .tab { border: 0; background: none; color: var(--muted); font: inherit; font-weight: 600; padding: 8px 14px; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tab.on { color: var(--accent); border-bottom-color: var(--accent); }
+  .pad { position: relative; border: 1px solid var(--line); border-radius: 12px; background: #fff; height: 170px; overflow: hidden; }
+  .pad canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+  .pad .line { position: absolute; left: 18px; right: 18px; bottom: 38px; border-bottom: 1px solid #cbd5e1; pointer-events: none; }
+  .pad .hint { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; color: #94a3b8; pointer-events: none; }
+  .styles { display: flex; gap: 8px; flex-wrap: wrap; }
+  .styles button { border: 1px solid var(--line); background: #fff; color: #14122a; border-radius: 10px; padding: 6px 14px; font-size: 22px; cursor: pointer; min-width: 110px; }
+  .styles button.on { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); }
+  .legal { font-size: 12.5px; color: var(--muted); }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .saved { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 12px; background: var(--surface2); }
+  .saved img { height: 44px; background: #fff; border-radius: 8px; border: 1px solid var(--line); padding: 2px 8px; }
+  .md h3 { font-size: 15px; margin: 14px 0 4px; } .md p { margin: 0 0 8px; } .md ul { margin: 0 0 8px; padding-left: 20px; }
+  .spin { width: 22px; height: 22px; border: 3px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: s .8s linear infinite; display: inline-block; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  .behalf { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 9%, var(--surface)); border-left: 3px solid var(--accent); font-size: 14px; text-align: left; }
+  .behalf .i { flex: none; margin-top: 2px; color: var(--accent); }
+  .bar .for { font-size: 12px; color: var(--accent); font-weight: 600; }
+  .dlg input[type=text], .dlg textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); }
+  .who { position: relative; }
+  .hits { position: absolute; left: 0; right: 0; top: calc(100% + 4px); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); z-index: 2; overflow: hidden; }
+  .hits button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 8px 12px; font: inherit; color: var(--ink); cursor: pointer; }
+  .hits button:hover, .hits button.on { background: var(--surface2); }
+  .hits small, .chosen small { display: block; color: var(--muted); font-size: 12px; }
+  .chosen { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 12px; background: var(--surface2); }
+  .chosen div { flex: 1; min-width: 0; }
+  .delegate-link { justify-self: center; }
+  @media (max-width: 640px) { .foot .lbl { display: none; } .bar .count { display: none; } }
+  /* box text keeps its size relative to the page, so a phone shows what a desktop shows ("24 Dec 2026" isn't cut) */
+  .pg { container-type: inline-size; }
+  .f, .f .dt { font-size: clamp(6px, 1.4cqw, 12px); }
+  .f input[type=text] { font-size: clamp(7px, 1.4cqw, 12px); }
+  .f > .i { width: 1.3em; height: 1.3em; }
+  @media (max-width: 640px) { .here-tag { font-size: 11px; padding: 2px 7px; } .pages { padding: 14px 8px 90px; } }
+</style>
+</head>
+<body>
+__ICONS__
+<div id="app" style="flex:1;display:flex;flex-direction:column;min-height:0"><div class="center"><span class="spin"></span></div></div>
+<script>
+const TOKEN = __TOKEN__;
+const BASE = `/api/sign/r/${TOKEN}`;
+const $ = id => document.getElementById(id);
+const T = s => (window.ViraUI && ViraUI.t ? ViraUI.t(s) : s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ic = (n, c = "sm") => `<svg class="i ${c}"><use href="#i-${n}"/></svg>`;
+const day = iso => iso ? new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" }) : "";
+const app = $("app");
+const BRAND = `<div class="brand">${ic("signature", "")}VIRA <span>Sign</span></div>`;
+async function call(path, body) {
+  const res = await fetch(BASE + path, { method: body === undefined ? "GET" : "POST", credentials: "same-origin",
+                                         headers: body === undefined ? {} : { "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
+  const x = await res.json().catch(() => ({}));
+  if (!res.ok) { const e = new Error(x.error || T("Something went wrong.")); e.data = x; e.status = res.status; throw e; }
+  return x;
+}
+const gate = (inner) => { app.innerHTML = `<div class="center"><div class="gate">${BRAND}${inner}</div></div>`; };
+// colleagues can go straight to their VIRA Sign dashboard (inside VIRA, on the "Signed by me" tab); outside signers can't sign in to VIRA
+const dashBtn = (primary = false) => S && S.internal ? `<a class="btn${primary ? " primary" : ""}" target="_top" href="/app?page=${encodeURIComponent("/sign?tab=signed")}">${ic("layout-dashboard")}${esc(T("Go to my VIRA Sign dashboard"))}</a>` : "";
+// once you've signed and others still have to: open the document with the signatures so far (marked as a preview)
+const previewBtn = (primary = false) => `<a class="btn${primary ? " primary" : ""}" id="preview" target="_blank" rel="noopener" href="${BASE}/preview">${ic("eye")}${esc(T("Preview with the signatures so far"))}</a>`;
+const docBox = S => `<div class="doc">${ic("file-text", "")}<div><b data-no-i18n>${esc(S.title)}</b><small>${esc(T("From"))} <span data-no-i18n>${esc(S.from)}</span></small></div></div>`;
+
+let S = null;
+async function start() {
+  try { S = await call(""); }
+  catch (e) {
+    const d = e.data || {};
+    if (d.need === "login") return gate(`<h1>${esc(T("Sign in to open this document"))}</h1><p>${esc(T("It was sent to your work account. Sign in with Microsoft to review and sign it."))}</p>
+      <a class="btn primary" href="/auth/login?next=${encodeURIComponent(location.pathname)}">${ic("user")}${esc(T("Sign in with Microsoft"))}</a>`);
+    if (d.need === "other") return gate(`<h1>${esc(T("This document is for someone else"))}</h1><p>${esc(e.message)}</p>
+      <a class="btn" href="/auth/logout">${esc(T("Sign in as someone else"))}</a>`);
+    if (d.need === "code") return codeGate(d.email);
+    return gate(`<div class="big no">${ic("x", "")}</div><h1>${esc(e.message)}</h1><p>${esc(T("If you expected to sign something, ask the person who sent it."))}</p>`);
+  }
+  route();
+}
+function route() {
+  if (S.closed) return gate(`<div class="big no">${ic("x", "")}</div><h1>${esc(T(S.closed))}</h1>${docBox(S)}`);
+  if (S.download) return gate(`<div class="big">${ic("circle-check", "")}</div><h1>${esc(T("Everyone has signed"))}</h1>${docBox(S)}
+    <p>${esc(T("The signed copy ends with a certificate of completion and is sealed, so any change to it would show."))}</p>
+    <div class="acts"><a class="btn primary" href="${BASE}/download">${ic("download")}${esc(T("Download the signed copy"))}</a>${dashBtn()}</div>`);
+  if (S.waitingForOthers) return gate(`<div class="big">${ic("circle-check", "")}</div><h1>${esc(T("You've signed"))}</h1>${docBox(S)}
+    <p>${esc(T("When everyone has signed, VIRA emails you the signed copy. Until then you can preview the document with the signatures given so far."))}</p>
+    <div class="acts">${previewBtn(true)}${dashBtn()}</div>`);
+  if (S.role === "cc") return gate(`<h1>${esc(T("You'll get a copy"))}</h1>${docBox(S)}<p>${esc(T("VIRA emails you the signed copy when everyone has signed."))}</p>`);
+  if (!S.consented) return consent();
+  signing();
+}
+function codeGate(email) {
+  gate(`<h1>${esc(T("Confirm it's you"))}</h1><p>${esc(T("To keep this document safe, VIRA emails a one-time code to"))} <b data-no-i18n>${esc(email)}</b>.</p>
+    <div id="cstep"><button class="btn primary" id="send" style="width:100%">${ic("mail")}${esc(T("Email me a code"))}</button></div><div class="err" id="cerr"></div>`);
+  $("send").onclick = sendCode;
+}
+async function sendCode() {
+  $("cerr").textContent = "";
+  const b = $("send"); if (b) b.disabled = true;
+  try {
+    await call("/code", {});
+    $("cstep").innerHTML = `<form id="cf" style="display:grid;gap:12px" autocomplete="off"><input class="code" type="text" id="code" inputmode="numeric" maxlength="6" placeholder="••••••" aria-label="${esc(T("Code"))}" autocomplete="one-time-code">
+      <button class="btn primary">${esc(T("Confirm"))}</button><button class="btn ghost" type="button" id="again">${esc(T("Send a new code"))}</button></form>`;
+    $("code").focus();
+    $("code").oninput = e => { e.target.value = e.target.value.replace(/\D/g, ""); if (e.target.value.length === 6) $("cf").requestSubmit(); };
+    $("again").onclick = sendCode;
+    $("cf").onsubmit = async ev => {
+      ev.preventDefault(); $("cerr").textContent = "";
+      try { await call("/verify", { code: $("code").value }); start(); }
+      catch (e) { $("cerr").textContent = e.message; $("code").value = ""; $("code").focus(); }
+    };
+  } catch (e) { $("cerr").textContent = e.message; if (b) b.disabled = false; }
+}
+function consent() {
+  gate(`<h1><span data-no-i18n>${esc(S.from)}</span> ${esc(T("sent you a document to sign"))}</h1>${docBox(S)}${behalfNote()}
+    ${S.message ? `<div class="msg" data-no-i18n>${esc(S.message)}</div>` : ""}
+    ${S.expiresAt ? `<p>${esc(T("Please sign by"))} ${esc(day(S.expiresAt))}.</p>` : ""}
+    <label class="agree"><input type="checkbox" id="ok"><span>${esc(T("I agree to use electronic records and signatures. My electronic signature on this document is as valid as my handwritten one."))}</span></label>
+    <button class="btn primary" id="go" disabled>${esc(T("Continue"))}</button>
+    ${S.canReturn || S.canDelegate ? `<div class="row" style="justify-content:center">${S.canReturn ? `<button class="btn ghost" id="ret">${ic("reply")}${esc(T("Send back with comments"))}</button>` : ""}
+      ${S.canDelegate ? `<button class="btn ghost" id="deleg">${ic("users")}${esc(T("Ask someone else to sign"))}</button>` : ""}</div>` : ""}
+    <p class="legal">${esc(T("Signed in as"))} <span data-no-i18n>${esc(S.email)}</span> · ${esc(T(S.how))}</p>`);
+  $("ok").onchange = e => $("go").disabled = !e.target.checked;
+  if ($("deleg")) $("deleg").onclick = delegate;
+  if ($("ret")) $("ret").onclick = sendBack;
+  $("go").onclick = async () => { $("go").disabled = true; try { await call("/consent", {}); S.consented = true; signing(); } catch (e) { alert(e.message); $("go").disabled = false; } };
+}
+
+// ---------------------------------------------------------------- signing
+const V = {};                    // field id -> value
+let adopted = { signature: null, initials: null }, saveIt = { signature: false, initials: false };
+let SEALN = 0;
+function sealSvg(name, when) {           // the company seal, as stamped on the signed PDF
+  const id = "sl" + (++SEALN), t = String(name || "").replace(/\s+/g, " ").trim().toUpperCase().slice(0, 60);
+  const fs = Math.min(8, 0.82 * Math.PI * 37 / Math.max(1, t.length * 0.66));
+  return `<svg class="sealsvg" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="${id}t" d="M 13,50 a 37,37 0 1,1 74,0"/><path id="${id}b" d="M 7.4,50 a 42.6,42.6 0 0,0 85.2,0"/></defs>
+    <g fill="none" stroke="#b8172a"><circle cx="50" cy="50" r="46" stroke-width="2.4"/><circle cx="50" cy="50" r="35.5" stroke-width=".9"/></g>
+    <g fill="#b8172a" font-family="Helvetica, Arial, sans-serif" font-weight="700" text-anchor="middle">
+      <text font-size="${fs.toFixed(2)}"><textPath href="#${id}t" startOffset="50%">${esc(t)}</textPath></text>
+      <text font-size="6"><textPath href="#${id}b" startOffset="50%">* OFFICIAL SEAL *</textPath></text>
+      <text x="50" y="${when ? 51 : 54}" font-size="11">SEAL</text>${when ? `<text x="50" y="61" font-size="6.2" font-weight="400">${esc(when)}</text>` : ""}</g></svg>`;
+}
+const needs = f => f.type !== "date" && f.type !== "seal" && (f.required || f.type === "signature" || f.type === "initials");
+const filled = f => f.type === "date" || f.type === "seal" || (f.type === "checkbox" ? V[f.id] === true : !!(V[f.id] && String(V[f.id]).trim()));
+function signing() {
+  S.fields.forEach(f => { if (f.type === "name" && V[f.id] === undefined) V[f.id] = S.name; if (f.type === "date") V[f.id] = S.today; });
+  app.innerHTML = `<div class="bar" style="position:sticky">${BRAND}<div class="t"><b data-no-i18n>${esc(S.title)}</b><small>${esc(T("From"))} <span data-no-i18n>${esc(S.from)}</span>${S.onBehalfOf ? ` · <span class="for">${esc(T("Signing for"))} <span data-no-i18n>${esc(S.onBehalfOf)}</span></span>` : ""}</small></div>
+      <span class="count" id="count"></span><button class="btn primary" id="next">${esc(T("Start"))} ${ic("arrow-right")}</button><div class="prog"><i id="prog"></i></div></div>
+    <div class="pages" id="pages">${S.pages.map((s, i) => `<div class="pg" data-p="${i}" style="aspect-ratio:${s[0]}/${s[1]}"><img loading="lazy" src="${BASE}/page/${i}" alt="${esc(T("Page"))} ${i + 1}"></div>`).join("")}</div>
+    <div class="foot"><button class="btn ghost danger" id="decline">${ic("x")}<span class="lbl">${esc(T("Decline"))}</span></button>
+      ${S.canReturn ? `<button class="btn ghost" id="ret">${ic("reply")}<span class="lbl">${esc(T("Send back with comments"))}</span></button>` : ""}
+      ${S.canDelegate ? `<button class="btn ghost" id="deleg">${ic("users")}<span class="lbl">${esc(T("Ask someone else to sign"))}</span></button>` : ""}
+      <button class="btn ghost" id="explain">${ic("sparkles")}<span class="lbl">${esc(T("Ask VIRA to explain this document"))}</span></button><span class="sp"></span>
+      <button class="btn ok" id="finish" disabled>${ic("check")}${esc(T("Finish"))}</button></div>`;
+  S.fields.forEach(drawField);
+  $("next").onclick = goNext;
+  $("finish").onclick = finish;
+  $("decline").onclick = decline;
+  if ($("deleg")) $("deleg").onclick = delegate;
+  if ($("ret")) $("ret").onclick = sendBack;
+  $("explain").onclick = explain;
+  progress();
+}
+function drawField(f) {
+  const pg = document.querySelector(`.pg[data-p="${f.page}"]`); if (!pg) return;
+  let el = document.querySelector(`.f[data-id="${f.id}"]`);
+  if (!el) { el = document.createElement("div"); el.className = "f"; el.dataset.id = f.id; pg.appendChild(el); }
+  el.style.cssText = `left:${f.x * 100}%;top:${f.y * 100}%;width:${f.w * 100}%;height:${f.h * 100}%`;
+  const done = filled(f);
+  el.className = "f " + (done ? "done" : (needs(f) ? "todo" : "done"));
+  if (f.type === "signature" || f.type === "initials") {
+    el.innerHTML = V[f.id] ? `<img src="${V[f.id]}" alt="">` : `${ic("signature")}&nbsp;${esc(T(f.type === "signature" ? "Sign" : "Initial"))}`;
+    el.onclick = () => { if (!V[f.id] && adopted[f.type]) { V[f.id] = adopted[f.type]; drawField(f); progress(); goNext(true); } else signDialog(f); };
+  } else if (f.type === "seal") {
+    el.innerHTML = sealSvg((f.options || [])[0], S.today); el.classList.add("seal");
+    el.title = `${T("Company seal")}: ${(f.options || [])[0] || ""}. ${T("Stamped with the date when you finish.")}`;
+  } else if (f.type === "date") {
+    el.innerHTML = `<span class="dt">${esc(S.today)}</span>`; el.title = T("Date signed: filled in automatically");
+  } else if (f.type === "checkbox") {
+    el.innerHTML = `<input type="checkbox" ${V[f.id] ? "checked" : ""} aria-label="${esc(f.label || T("Checkbox"))}">`;
+    el.querySelector("input").onchange = e => { V[f.id] = e.target.checked; el.className = "f " + (filled(f) || !needs(f) ? "done" : "todo"); progress(); };
+  } else {
+    if (!el.querySelector("input")) {
+      el.innerHTML = `<input type="text" maxlength="${f.type === "name" ? 200 : 500}" placeholder="${esc(f.label || T(f.type === "name" ? "Your name" : "Type here"))}" data-no-i18n>`;
+      const inp = el.querySelector("input"); inp.value = V[f.id] || "";
+      inp.oninput = () => { V[f.id] = inp.value; el.className = "f " + (filled(f) || !needs(f) ? "done" : "todo"); progress(); };
+    }
+  }
+}
+function todo() { return S.fields.filter(f => needs(f) && !filled(f)); }
+function progress() {
+  const all = S.fields.filter(needs), left = todo().length, done = all.length - left;
+  $("count").textContent = `${done} ${T("of")} ${all.length} ${T("done")}`;
+  $("prog").style.width = (all.length ? done * 100 / all.length : 100) + "%";
+  $("finish").disabled = left > 0;
+  $("next").innerHTML = left ? `${esc(T(done ? "Next" : "Start"))} ${ic("arrow-right")}` : `${ic("check")} ${esc(T("Finish"))}`;
+  $("next").className = "btn " + (left ? "primary" : "ok");
+}
+function goNext(quiet) {
+  document.querySelectorAll(".f.here").forEach(x => x.classList.remove("here"));
+  document.querySelectorAll(".here-tag").forEach(x => x.remove());
+  const next = todo()[0];
+  if (!next) { if (quiet !== true) finish(); return; }
+  const el = document.querySelector(`.f[data-id="${next.id}"]`);
+  el.classList.add("here");
+  el.insertAdjacentHTML("beforeend", `<span class="here-tag">${esc(T(next.type === "signature" ? "Sign here" : next.type === "initials" ? "Initial here" : "Fill in"))}</span>`);
+  el.scrollIntoView({ behavior: "smooth", block: "center" });
+  el.querySelector("input")?.focus({ preventScroll: true });
+}
+
+// the signature pop-up: Type, Draw, Upload
+const FONTS = ["'Segoe Script', 'Brush Script MT', cursive", "'Brush Script MT', 'Segoe Script', cursive", "'Lucida Handwriting', 'Segoe Script', cursive"];
+function initialsOf(name) { return (name || "").split(/\s+/).filter(Boolean).map(w => w[0].toUpperCase()).join("").slice(0, 3); }
+function signDialog(f) {
+  const kind = f.type, W = kind === "signature" ? 600 : 300, H = 180;
+  let tab = "type", font = 0, drawn = false, uploaded = null;
+  const m = document.createElement("div"); m.className = "modal";
+  const saved = S.saved && S.saved[kind];
+  m.innerHTML = `<div class="dlg" role="dialog" aria-modal="true"><header><h2>${esc(T(kind === "signature" ? "Your signature" : "Your initials"))}</h2><button class="btn ghost" data-x>${ic("x")}</button></header>
+    ${saved ? `<div class="saved"><img src="${saved}" alt=""><span style="flex:1">${esc(T("Your saved one"))}</span><button class="btn" id="usesaved">${esc(T("Use it"))}</button></div>` : ""}
+    <div class="tabs">${["type", "draw", "upload"].map(t => `<button class="tab${t === tab ? " on" : ""}" data-t="${t}">${esc(T(t[0].toUpperCase() + t.slice(1)))}</button>`).join("")}</div>
+    <div id="pane"></div>
+    ${S.internal ? `<label class="agree"><input type="checkbox" id="keep" ${saveIt[kind] || !saved ? "checked" : ""}><span>${esc(T("Save it for next time"))}</span></label>` : ""}
+    <p class="legal">${esc(T("By selecting Sign, I agree that this is my electronic signature and that it is as valid as my handwritten signature."))}</p>
+    <div class="row" style="justify-content:flex-end"><button class="btn" data-x>${esc(T("Cancel"))}</button><button class="btn primary" id="adopt">${ic("signature")}${esc(T("Sign"))}</button></div></div>`;
+  document.body.appendChild(m);
+  const close = () => m.remove();
+  m.querySelectorAll("[data-x]").forEach(b => b.onclick = close);
+  m.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+  const pane = m.querySelector("#pane");
+  const canvas = document.createElement("canvas"); canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  const typed = () => {
+    ctx.clearRect(0, 0, W, H);
+    const text = m.querySelector("#tname")?.value.trim() || "";
+    let size = kind === "signature" ? 78 : 84;
+    ctx.fillStyle = "#14122a"; ctx.textBaseline = "middle"; ctx.textAlign = "center";
+    do { ctx.font = `${size}px ${FONTS[font]}`; size -= 2; } while (ctx.measureText(text).width > W - 40 && size > 20);
+    ctx.fillText(text, W / 2, H / 2 + 6);
+    return !!text;
+  };
+  function show() {
+    m.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.t === tab));
+    if (tab === "type") {
+      const def = kind === "signature" ? S.name : initialsOf(S.name);
+      pane.innerHTML = `<div style="display:grid;gap:10px"><input type="text" id="tname" maxlength="60" value="${esc(def)}" data-no-i18n aria-label="${esc(T("Name"))}">
+        <div class="pad"></div><div class="styles">${FONTS.map((fo, i) => `<button type="button" data-f="${i}" class="${i === font ? "on" : ""}" style="font-family:${fo}" data-no-i18n>${esc(def || "Aa")}</button>`).join("")}</div></div>`;
+      pane.querySelector(".pad").appendChild(canvas);
+      pane.querySelector("#tname").oninput = typed;
+      pane.querySelectorAll(".styles button").forEach(b => b.onclick = () => { font = +b.dataset.f; pane.querySelectorAll(".styles button").forEach(x => x.classList.toggle("on", x === b)); typed(); });
+      document.fonts?.ready.then(typed); typed();
+    } else if (tab === "draw") {
+      ctx.clearRect(0, 0, W, H); drawn = false;
+      pane.innerHTML = `<div style="display:grid;gap:8px"><div class="pad"><div class="line"></div><div class="hint" id="hint">${esc(T("Draw here with your mouse or finger"))}</div></div>
+        <div class="row"><button class="btn ghost" type="button" id="clear">${ic("rotate-ccw")}${esc(T("Clear"))}</button></div></div>`;
+      pane.querySelector(".pad").appendChild(canvas);
+      let last = null;
+      const pos = e => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
+      canvas.onpointerdown = e => { canvas.setPointerCapture(e.pointerId); last = pos(e); $("hint")?.remove(); };
+      canvas.onpointermove = e => { if (!last) return; const p = pos(e); ctx.strokeStyle = "#14122a"; ctx.lineWidth = kind === "signature" ? 4 : 5; ctx.lineCap = ctx.lineJoin = "round";
+        ctx.beginPath(); ctx.moveTo(...last); ctx.lineTo(...p); ctx.stroke(); last = p; drawn = true; };
+      canvas.onpointerup = canvas.onpointercancel = () => last = null;
+      pane.querySelector("#clear").onclick = () => { ctx.clearRect(0, 0, W, H); drawn = false; };
+    } else {
+      ctx.clearRect(0, 0, W, H); uploaded = null;
+      pane.innerHTML = `<div style="display:grid;gap:8px"><div class="pad"><div class="hint" id="hint">${esc(T("A picture of your signature (PNG or JPG)"))}</div></div>
+        <div class="row"><label class="btn">${ic("upload")}${esc(T("Choose a picture"))}<input type="file" id="up" accept="image/png,image/jpeg" hidden></label></div></div>`;
+      pane.querySelector(".pad").appendChild(canvas);
+      pane.querySelector("#up").onchange = e => {
+        const file = e.target.files[0]; if (!file) return;
+        const img = new Image();
+        img.onload = () => { ctx.clearRect(0, 0, W, H); const s = Math.min((W - 20) / img.width, (H - 20) / img.height);
+          ctx.drawImage(img, (W - img.width * s) / 2, (H - img.height * s) / 2, img.width * s, img.height * s);
+          // make a white background see-through, so the signature sits on the page like ink
+          const d = ctx.getImageData(0, 0, W, H); for (let i = 0; i < d.data.length; i += 4) if (d.data[i] > 225 && d.data[i + 1] > 225 && d.data[i + 2] > 225) d.data[i + 3] = 0;
+          ctx.putImageData(d, 0, 0); uploaded = true; $("hint")?.remove(); URL.revokeObjectURL(img.src); };
+        img.src = URL.createObjectURL(file);
+      };
+    }
+  }
+  m.querySelectorAll(".tab").forEach(t => t.onclick = () => { tab = t.dataset.t; show(); });
+  show();
+  const use = url => {
+    adopted[kind] = url;
+    if (m.querySelector("#keep")) saveIt[kind] = m.querySelector("#keep").checked;
+    V[f.id] = url; drawField(f); progress(); close(); goNext(true);
+  };
+  if (saved) m.querySelector("#usesaved").onclick = () => { if (m.querySelector("#keep")) m.querySelector("#keep").checked = false; use(saved); };
+  m.querySelector("#adopt").onclick = () => {
+    const ok = tab === "type" ? typed() : tab === "draw" ? drawn : uploaded;
+    if (!ok) { alert(T(tab === "type" ? "Type your name first." : tab === "draw" ? "Draw your signature first." : "Choose a picture first.")); return; }
+    use(canvas.toDataURL("image/png"));
+  };
+}
+
+async function finish() {
+  if (todo().length) { goNext(true); return; }
+  const b = $("finish"); b.disabled = true; $("next").disabled = true;
+  try {
+    const values = {}; S.fields.forEach(f => values[f.id] = V[f.id]);
+    await call("/finish", { values, save: saveIt });
+    const now = await call("").catch(() => null);            // the last signature finishes it: then it's the signed copy, not a preview
+    if (now && now.download) { S = now; return route(); }
+    gate(`<div class="big">${ic("circle-check", "")}</div><h1>${esc(T("Thank you, you've signed"))}</h1>${docBox(S)}
+      <p>${esc(T(S.internal ? "VIRA emails you the signed copy when everyone has signed. You'll also find it on your dashboard under Signed by me."
+                             : "VIRA emails you the signed copy when everyone has signed. You can close this page."))}</p>
+      <div class="acts">${previewBtn(true)}${dashBtn()}</div>`);
+  } catch (e) {
+    alert(e.message); b.disabled = false; $("next").disabled = false;
+    if (e.data?.field) { const el = document.querySelector(`.f[data-id="${e.data.field}"]`); el?.scrollIntoView({ block: "center" }); }
+  }
+}
+function decline() {
+  const m = document.createElement("div"); m.className = "modal";
+  m.innerHTML = `<div class="dlg"><header><h2>${esc(T("Decline to sign"))}</h2><button class="btn ghost" data-x>${ic("x")}</button></header>
+    <p style="margin:0;color:var(--muted)">${esc(T("The sender will see your reason. Once you decline, nobody can sign this document."))}</p>
+    <textarea id="why" rows="4" maxlength="1000" placeholder="${esc(T("Why are you declining?"))}" data-no-i18n></textarea><div class="err" id="derr"></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn" data-x>${esc(T("Cancel"))}</button><button class="btn primary" id="dgo" style="background:var(--no);border-color:var(--no)">${esc(T("Decline"))}</button></div></div>`;
+  document.body.appendChild(m);
+  m.querySelectorAll("[data-x]").forEach(b => b.onclick = () => m.remove());
+  m.querySelector("#why").focus();
+  m.querySelector("#dgo").onclick = async () => {
+    try { await call("/decline", { reason: m.querySelector("#why").value }); m.remove();
+      gate(`<div class="big no">${ic("x", "")}</div><h1>${esc(T("You declined to sign"))}</h1>${docBox(S)}<p>${esc(T("VIRA let the sender know."))}</p>`); }
+    catch (e) { m.querySelector("#derr").textContent = e.message; }
+  };
+}
+const behalfNote = () => S.onBehalfOf ? `<div class="behalf">${ic("users")}<div>${esc(T("You're signing on behalf of"))} <b data-no-i18n>${esc(S.onBehalfOf)}</b>.
+  ${esc(T("They asked you to sign for them and are kept in copy of the emails."))}</div></div>` : "";
+function delegate() {                // a colleague passes the signing to another colleague; they stay in copy
+  const m = document.createElement("div"); m.className = "modal";
+  const forWho = S.onBehalfOf || T("you");
+  m.innerHTML = `<div class="dlg" role="dialog" aria-labelledby="dh"><header><h2 id="dh">${esc(T("Ask someone else to sign"))}</h2><button class="btn ghost" data-x aria-label="${esc(T("Close"))}">${ic("x")}</button></header>
+    <p style="margin:0;color:var(--muted)">${esc(T("Choose a colleague to sign in your place, for example while you're on leave. They get their own link, the signed copy shows they signed for"))} <span data-no-i18n>${esc(forWho)}</span>, ${esc(T("and you stay in copy of every email about it. The sender is told."))}</p>
+    <div class="who" id="who"><input type="text" id="wq" placeholder="${esc(T("Search staff by name"))}" autocomplete="off" aria-label="${esc(T("Colleague"))}" data-no-i18n><div class="hits" id="hits" hidden></div></div>
+    <textarea id="wnote" rows="3" maxlength="500" placeholder="${esc(T("Note for them (optional), e.g. I'm on leave until 6 January"))}" data-no-i18n></textarea>
+    <div class="err" id="werr"></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn" data-x>${esc(T("Cancel"))}</button><button class="btn primary" id="wgo" disabled>${ic("send")}${esc(T("Send to them"))}</button></div></div>`;
+  document.body.appendChild(m);
+  m.querySelectorAll("[data-x]").forEach(b => b.onclick = () => m.remove());
+  m.addEventListener("keydown", e => { if (e.key === "Escape") m.remove(); });
+  let chosen = null, hits = [], seq = 0, timer = null, at = -1;
+  const box = m.querySelector("#who"), list = m.querySelector("#hits"), go = m.querySelector("#wgo"), err = m.querySelector("#werr");
+  const pickAt = i => { const p = hits[i]; if (!p) return; chosen = p;
+    box.innerHTML = `<div class="chosen">${ic("user-check")}<div><b data-no-i18n>${esc(p.name)}</b><small data-no-i18n>${esc([p.email, p.title, p.department].filter(Boolean).join(" · "))}</small></div>
+      <button class="btn ghost sm" type="button" id="wchange">${esc(T("Change"))}</button></div>`;
+    go.disabled = false; go.innerHTML = `${ic("send")}${esc(T("Send to"))} <span data-no-i18n>${esc(p.name.split(" ")[0])}</span>`;
+    box.querySelector("#wchange").onclick = () => { m.remove(); delegate(); };
+    m.querySelector("#wnote").focus(); };
+  const draw = () => { list.hidden = !hits.length;
+    list.innerHTML = hits.map((p, i) => `<button type="button" data-i="${i}" class="${i === at ? "on" : ""}"><b data-no-i18n>${esc(p.name)}</b><small data-no-i18n>${esc([p.email, p.department].filter(Boolean).join(" · "))}</small></button>`).join("");
+    list.querySelectorAll("button").forEach(b => b.onclick = () => pickAt(+b.dataset.i)); };
+  const q = m.querySelector("#wq"); q.focus();
+  q.oninput = () => { clearTimeout(timer); const v = q.value.trim(), n = ++seq;
+    if (v.length < 2) { hits = []; draw(); return; }
+    timer = setTimeout(async () => { try { const r = await call("/people?q=" + encodeURIComponent(v)); if (n === seq) { hits = r; at = -1; draw(); } } catch (e) { err.textContent = e.message; } }, 250); };
+  q.onkeydown = e => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (hits.length) { at = (at + (e.key === "ArrowDown" ? 1 : hits.length - 1)) % hits.length; draw(); } }
+    else if (e.key === "Enter") { e.preventDefault(); pickAt(at < 0 ? 0 : at); } };
+  go.onclick = async () => {
+    if (!chosen) return;
+    go.disabled = true; err.textContent = "";
+    try {
+      const r = await call("/delegate", { name: chosen.name, email: chosen.email, note: m.querySelector("#wnote").value });
+      m.remove();
+      gate(`<div class="big ok">${ic("user-check", "")}</div><h1>${esc(r.back ? T("Sent back to") : T("Passed to"))} <span data-no-i18n>${esc(r.name)}</span></h1>${docBox(S)}
+        <p>${r.back ? esc(T("They'll sign it themselves. VIRA emailed them their link and told the sender."))
+                    : `${esc(T("VIRA emailed them their own link and told the sender. You're in copy of the emails, and you'll get the signed copy when everyone has signed."))}`}</p>
+        <p class="legal">${esc(T("Your link no longer works."))}</p>${dashBtn(true)}`);
+    } catch (e) { err.textContent = e.message; go.disabled = false; }
+  };
+}
+function sendBack() {               // ask the sender for changes: signing pauses, and the corrected version comes back here first
+  const m = document.createElement("div"); m.className = "modal";
+  m.innerHTML = `<div class="dlg" role="dialog" aria-labelledby="rh"><header><h2 id="rh">${esc(T("Send back with comments"))}</h2><button class="btn ghost" data-x aria-label="${esc(T("Close"))}">${ic("x")}</button></header>
+    <p style="margin:0;color:var(--muted)">${esc(T("Tell"))} <span data-no-i18n>${esc(S.from)}</span> ${esc(T("what needs to change. Signing pauses until they correct it and send it again, and the corrected version comes to you first."))}</p>
+    <textarea id="rwhy" rows="5" maxlength="2000" placeholder="${esc(T("e.g. The start date in section 2 should be 1 March, and the fee on page 3 is missing VAT."))}" data-no-i18n></textarea>
+    <div class="err" id="rerr"></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn" data-x>${esc(T("Cancel"))}</button><button class="btn primary" id="rgo">${ic("reply")}${esc(T("Send back"))}</button></div></div>`;
+  document.body.appendChild(m);
+  m.querySelectorAll("[data-x]").forEach(b => b.onclick = () => m.remove());
+  m.addEventListener("keydown", e => { if (e.key === "Escape") m.remove(); });
+  m.querySelector("#rwhy").focus();
+  m.querySelector("#rgo").onclick = async () => {
+    const b = m.querySelector("#rgo"); b.disabled = true; m.querySelector("#rerr").textContent = "";
+    try {
+      const r = await call("/return", { comment: m.querySelector("#rwhy").value });
+      m.remove();
+      gate(`<div class="big">${ic("reply", "")}</div><h1>${esc(T("Sent back to"))} <span data-no-i18n>${esc(r.to)}</span></h1>${docBox(S)}
+        <p>${esc(T("VIRA sent them your comments and paused signing. When they've made the changes and send it again, VIRA emails you a new link: you'll see the corrected version first."))}</p>${dashBtn(true)}`);
+    } catch (e) { m.querySelector("#rerr").textContent = e.message; b.disabled = false; }
+  };
+}
+function md(text) {        // a small, safe Markdown subset for VIRA's explanation
+  const lines = esc(text).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").split(/\n/);
+  let out = "", list = false;
+  for (const l of lines) {
+    const li = l.match(/^\s*[-*•]\s+(.*)/);
+    if (li) { if (!list) { out += "<ul>"; list = true; } out += `<li>${li[1]}</li>`; continue; }
+    if (list) { out += "</ul>"; list = false; }
+    const h = l.match(/^#{1,4}\s+(.*)/);
+    if (h) out += `<h3>${h[1]}</h3>`; else if (l.trim()) out += `<p>${l}</p>`;
+  }
+  return out + (list ? "</ul>" : "");
+}
+async function explain() {
+  const m = document.createElement("div"); m.className = "modal";
+  m.innerHTML = `<div class="dlg" style="width:min(680px,100%)"><header><h2>${ic("sparkles")} ${esc(T("VIRA explains this document"))}</h2><button class="btn ghost" data-x>${ic("x")}</button></header>
+    <div class="md" id="ex" data-no-i18n><span class="spin"></span></div></div>`;
+  document.body.appendChild(m);
+  m.querySelectorAll("[data-x]").forEach(b => b.onclick = () => m.remove());
+  try { const x = await call("/explain", {}); m.querySelector("#ex").innerHTML = md(x.text); }
+  catch (e) { m.querySelector("#ex").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+start();
+</script>
+</body>
+</html>

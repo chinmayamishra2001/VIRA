@@ -1,0 +1,62 @@
+# Environment variables
+.env
+
+# Python virtual environment
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# IDE and system files
+node_modules/
+.idea/
+.vscode/
+.gemini/
+Thumbs.db
+Desktop.ini
+
+# The local embedding model (python embeddings.py download)
+models/
+
+# Temp/scratch scripts
+scratch/
+test_*.py
+
+# Generated Teams app packages
+*.zip
+
+# Local state files
+active_subscriptions.json
+sharepoint_group_map.json*
+
+# Generated flipbooks
+flipbooks/
+
+# Web app: attached and saved files (kept 1 hour / 7 days)
+webchat_files/
+
+# Local backups (database wipes before demos)
+_backups/
+
+# Terraform (deployment code in terraform/; state is in S3)
+terraform/.terraform/
+terraform/*.tfstate
+terraform/*.tfstate.*
+terraform/terraform.tfvars
+terraform/*.tfplan
+terraform/crash.log
+
+# Server log (run_log.py): stays on the server
+logs/
+
+# Log files can hold sign-in tokens and chat text (VAPT A7): never committed
+*.log
+!tests/test_*.py
+!tests/**/test_*.py
+
+# End-to-end check output: screenshots, browser profiles, the fake outbox, server log
+tests/e2e/.out/

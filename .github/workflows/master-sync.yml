@@ -1,0 +1,176 @@
+# On every push or merge to master:
+#   1. merges master into every other branch, so each branch has the latest master
+#      (a branch whose merge conflicts is left untouched and listed in the notification);
+#   2. notifies the people in NOTIFY by commenting on the "Master activity log" issue
+#      (GitHub sends them a notification and, if their settings allow, an email).
+# Pushes made with GITHUB_TOKEN do not start workflows, so the branch updates below do not loop.
+name: Master sync and notify
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: master-sync
+  cancel-in-progress: false
+
+env:
+  NOTIFY: "@BQUBE-RPA"                 # space-separated GitHub users to notify
+  EXCLUDE: "master ec2-teams-snapshot" # branches never updated automatically
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    outputs:
+      report: ${{ steps.merge.outputs.report }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Merge master into every branch
+        id: merge
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898729+github-actions[bot]@users.noreply.github.com"
+          report=""
+          for ref in $(git for-each-ref --format='%(refname:lstrip=3)' refs/remotes/origin); do
+            b="$ref"
+            [ "$b" = "HEAD" ] && continue
+            if [[ " $EXCLUDE " == *" $b "* ]]; then report+="- \`$b\`: skipped (excluded)"$'\n'; continue; fi
+            if git merge-base --is-ancestor origin/master "origin/$b"; then report+="- \`$b\`: already up to date"$'\n'; continue; fi
+            git checkout -q -B "$b" "origin/$b"
+            if git merge --no-edit -m "Merge master into $b (automatic sync)" origin/master >/dev/null 2>&1; then
+              if git push -q origin "$b"; then report+="- \`$b\`: updated"$'\n'
+              else report+="- \`$b\`: **push refused** (branch protected?)"$'\n'; fi
+            else
+              git merge --abort || true
+              report+="- \`$b\`: **conflict, not updated** - merge master into it by hand"$'\n'
+            fi
+          done
+          git checkout -q --detach origin/master
+          printf '%s' "$report"
+          { echo "report<<EOF"; printf '%s' "$report"; echo "EOF"; } >> "$GITHUB_OUTPUT"
+
+  notify:
+    needs: sync
+    if: always()
+    runs-on: ubuntu-latest
+    env:
+      TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}            # dev chat
+      TEAMS_RELEASE_WEBHOOK_URL: ${{ secrets.TEAMS_RELEASE_WEBHOOK_URL }}  # release / announcements chat   # from the chat's Workflows app ("Send webhook alerts to a chat")
+    steps:
+      - name: Comment on the Master activity log issue
+        uses: actions/github-script@v7
+        env:
+          REPORT: ${{ needs.sync.outputs.report }}
+          SYNC_RESULT: ${{ needs.sync.result }}
+        with:
+          script: |
+            const title = "Master activity log";
+            const { owner, repo } = context.repo;
+            const found = await github.paginate(github.rest.issues.listForRepo, { owner, repo, state: "open", per_page: 100 });
+            let issue = found.find(i => i.title === title && !i.pull_request);
+            if (!issue) {
+              issue = (await github.rest.issues.create({ owner, repo, title,
+                body: "Every push or merge to `master` is recorded here. Subscribe to this issue to be notified." })).data;
+            }
+            const p = context.payload;
+            const commits = (p.commits || []).slice(-10)
+              .map(c => `- [\`${c.id.slice(0, 7)}\`](${c.url}) ${c.message.split("\n")[0]} — ${c.author.name}`).join("\n");
+            const run = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+            const body = [
+              `${process.env.NOTIFY} **master was updated** by \`${p.pusher ? p.pusher.name : context.actor}\``,
+              p.compare ? `[Compare changes](${p.compare})` : "",
+              commits ? `\n**Commits**\n${commits}` : "",
+              `\n**Branch sync** (${process.env.SYNC_RESULT})\n${process.env.REPORT || "_no report: see the run_"}`,
+              `\n[Workflow run](${run})`,
+            ].filter(Boolean).join("\n");
+            await github.rest.issues.createComment({ owner, repo, issue_number: issue.number, body });
+
+      - name: Post the branch update to the dev chat
+        if: env.TEAMS_WEBHOOK_URL != ''
+        uses: actions/github-script@v7
+        env:
+          REPORT: ${{ needs.sync.outputs.report }}
+          SYNC_RESULT: ${{ needs.sync.result }}
+        with:
+          script: |
+            const p = context.payload;
+            const { owner, repo } = context.repo;
+            const run = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+            const commits = (p.commits || []).slice(-5)
+              .map(c => `- ${c.message.split("\n")[0]} (${c.author.name})`).join("\n");
+            const report = (process.env.REPORT || "").replace(/`/g, "").replace(/\*\*/g, "");
+            const card = {
+              type: "AdaptiveCard", $schema: "http://adaptivecards.io/schemas/adaptive-card.json", version: "1.4",
+              body: [
+                { type: "TextBlock", size: "Medium", weight: "Bolder", wrap: true,
+                  text: `master updated in ${repo} by ${p.pusher ? p.pusher.name : context.actor}` },
+                commits ? { type: "TextBlock", wrap: true, text: commits } : null,
+                { type: "TextBlock", weight: "Bolder", spacing: "Medium", text: `Branch sync: ${process.env.SYNC_RESULT}` },
+                { type: "TextBlock", wrap: true, text: report || "No report: open the run." },
+              ].filter(Boolean),
+              actions: [
+                p.compare ? { type: "Action.OpenUrl", title: "Compare changes", url: p.compare } : null,
+                { type: "Action.OpenUrl", title: "Workflow run", url: run },
+              ].filter(Boolean),
+            };
+            const res = await fetch(process.env.TEAMS_WEBHOOK_URL, {
+              method: "POST", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ type: "message", attachments: [
+                { contentType: "application/vnd.microsoft.card.adaptive", contentUrl: null, content: card }] }),
+            });
+            if (!res.ok) core.setFailed(`Teams webhook answered ${res.status}: ${await res.text()}`);
+
+      - name: Post a release summary to the release chat
+        if: always() && env.TEAMS_RELEASE_WEBHOOK_URL != ''
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const p = context.payload;
+            const { owner, repo } = context.repo;
+            const run = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+            const notesUrl = `${context.serverUrl}/${owner}/${repo}/blob/master/RELEASE_NOTES.md`;
+            // Keep only meaningful feature commits: drop merges, the auto-generated PDF and bot commits.
+            const skip = /^Merge |\[skip ci\]|Features PDF|VIRA Web App Features/i;
+            const isBot = (n) => /github-actions/i.test(n || "");
+            const seen = new Set();
+            const whatsNew = (p.commits || [])
+              .filter(c => !skip.test(c.message.split("\n")[0]) && !isBot(c.author && c.author.name))
+              .map(c => c.message.split("\n")[0].trim())
+              .filter(s => s && !seen.has(s) && seen.add(s))
+              .slice(0, 10)
+              .map(s => `\u2022 ${s}`)
+              .join("\n");
+            const by = p.pusher ? p.pusher.name : context.actor;
+            const body = [
+              { type: "TextBlock", size: "Large", weight: "Bolder", wrap: true, text: "\uD83D\uDE80 VIRA \u2014 what's new on master" },
+              { type: "TextBlock", isSubtle: true, spacing: "None", wrap: true, text: `Updated by ${by}` },
+            ];
+            body.push(whatsNew
+              ? { type: "TextBlock", wrap: true, spacing: "Medium", text: whatsNew }
+              : { type: "TextBlock", wrap: true, isSubtle: true, spacing: "Medium", text: "Housekeeping only \u2014 no feature changes in this update." });
+            const card = {
+              type: "AdaptiveCard", $schema: "http://adaptivecards.io/schemas/adaptive-card.json", version: "1.4",
+              body,
+              actions: [
+                { type: "Action.OpenUrl", title: "Release notes", url: notesUrl },
+                p.compare ? { type: "Action.OpenUrl", title: "Compare changes", url: p.compare } : null,
+                { type: "Action.OpenUrl", title: "Workflow run", url: run },
+              ].filter(Boolean),
+            };
+            const payload = JSON.stringify({ type: "message", attachments: [
+              { contentType: "application/vnd.microsoft.card.adaptive", contentUrl: null, content: card }] });
+            const targets = [
+              ["release chat", process.env.TEAMS_RELEASE_WEBHOOK_URL],
+            ].filter(([, url]) => url);
+            for (const [name, url] of targets) {
+              const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: payload });
+              if (!res.ok) core.setFailed(`Teams ${name} webhook answered ${res.status}: ${await res.text()}`);
+            }

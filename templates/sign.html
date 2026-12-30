@@ -1,0 +1,1894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VIRA Sign · VIRA</title>
+<script src="/static/js/vira-ui.js?v=5"></script>
+<link rel="icon" href="/static/pwa/favicon-32.png?v=2" sizes="32x32">
+<style>
+  :root { --bg:#f5f6fb; --surface:#ffffff; --surface2:#f1f1f8; --ink:#14122a; --muted:#625f7d; --faint:#9a98b3; --line:#e8e7f3;
+          --accent:#5b5bd6; --ok:#0f9d58; --okbg:#ecfdf5; --no:#dc2626; --nobg:#fef2f2; --warn:#d97706; --warnbg:#fffbeb;
+          --shadow:0 1px 2px rgba(20,18,42,.04), 0 12px 32px -16px rgba(20,18,42,.22); color-scheme: light; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg:#0b0a16; --surface:#15142a; --surface2:#1e1c36; --ink:#efeefb; --muted:#a6a3c8; --faint:#6f6c92; --line:#2a2846;
+    --accent:#8a8ffb; --ok:#34d399; --okbg:#0d2a20; --no:#f87171; --nobg:#2a1214; --warn:#fbbf24; --warnbg:#2a210b;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 14px 34px -16px rgba(0,0,0,.75); color-scheme: dark; } }
+  :root[data-theme="dark"] { --bg:#0b0a16; --surface:#15142a; --surface2:#1e1c36; --ink:#efeefb; --muted:#a6a3c8; --faint:#6f6c92; --line:#2a2846;
+    --accent:#8a8ffb; --ok:#34d399; --okbg:#0d2a20; --no:#f87171; --nobg:#2a1214; --warn:#fbbf24; --warnbg:#2a210b;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 14px 34px -16px rgba(0,0,0,.75); color-scheme: dark; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14.5px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; }
+  .i { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .i.sm { width: 14px; height: 14px; }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 24px 24px 60px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  h1 { display: flex; align-items: center; gap: 10px; font-size: 24px; letter-spacing: -.02em; margin: 0; }
+  .lede { color: var(--muted); margin: 2px 0 0; font-size: 13.5px; }
+  .hero { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .hero .htext { flex: 1; min-width: 220px; }
+  .hero .hacts { display: flex; gap: 8px; flex-wrap: wrap; }
+  .logo { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; color: #fff;
+          background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #db2777)); box-shadow: 0 8px 20px -10px var(--accent); }
+  .logo .i { width: 24px; height: 24px; }
+  /* overview tiles */
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; display: grid; gap: 2px; text-align: left;
+          font: inherit; color: inherit; box-shadow: var(--shadow); position: relative; overflow: hidden; }
+  button.stat { cursor: pointer; } button.stat:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+  .stat .k { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12.5px; font-weight: 600; }
+  .stat .k .i { color: var(--tc, var(--accent)); }
+  .stat .v { font-size: 28px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .stat .v small { font-size: 14px; font-weight: 600; color: var(--muted); margin-left: 3px; }
+  .stat .d { color: var(--muted); font-size: 12px; }
+  .stat::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--tc, var(--accent)); opacity: .85; }
+  /* search + filter chips */
+  .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; position: sticky; top: 0; z-index: 5; padding: 8px 0; background: var(--bg); }
+  .search { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 220px; max-width: 360px; background: var(--surface); border: 1px solid var(--line);
+            border-radius: 12px; padding: 0 12px; color: var(--muted); }
+  .search:focus-within { border-color: var(--accent); outline: 2px solid color-mix(in srgb, var(--accent) 30%, transparent); }
+  .search input { border: 0; outline: 0; background: none; padding: 9px 0; width: 100%; font: inherit; color: var(--ink); }
+  .search input:focus { outline: 0; }
+  .toolbar .tabs { border: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 3px; gap: 2px; }
+  .toolbar .tab { border: 0; border-radius: 9px; padding: 6px 11px; margin: 0; font-size: 13px; }
+  .toolbar .tab:hover { color: var(--ink); }
+  .toolbar .tab.on { background: var(--accent); color: #fff; }
+  .toolbar .tab.on .n { background: rgba(255,255,255,.22); color: #fff; }
+  /* request cards */
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+  .cards > .empty { grid-column: 1 / -1; background: var(--surface); border: 1px dashed var(--line); border-radius: 16px; }
+  .cards .row { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; display: grid; gap: 10px; align-content: start;
+                cursor: pointer; color: inherit; text-decoration: none; box-shadow: var(--shadow); transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease; }
+  .cards .row:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); box-shadow: 0 2px 4px rgba(20,18,42,.05), 0 18px 36px -18px rgba(20,18,42,.35); }
+  .cards .row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .ctop { display: flex; align-items: center; gap: 10px; }
+  .fic { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; flex: none;
+         background: color-mix(in srgb, var(--tc, var(--accent)) 13%, var(--surface)); color: var(--tc, var(--accent)); }
+  .ctop .ttl { flex: 1; min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.35; }
+  .ring { width: 42px; height: 42px; flex: none; position: relative; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+  .ring circle { fill: none; stroke-width: 4; }
+  .ring .bg { stroke: var(--surface2); } .ring .fg { stroke: var(--ok); stroke-linecap: round; transition: stroke-dashoffset .6s ease; }
+  .cmid { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .avs { display: flex; padding-left: 6px; }
+  .av { width: 28px; height: 28px; border-radius: 50%; margin-left: -6px; display: grid; place-items: center; color: #fff; font-size: 11px; font-weight: 700;
+        border: 2px solid var(--surface); position: relative; flex: none; }
+  .av.more { background: var(--surface2); color: var(--muted); }
+  .av.done::after { content: "✓"; position: absolute; right: -4px; bottom: -4px; width: 13px; height: 13px; border-radius: 50%; background: var(--ok); color: #fff;
+                    font-size: 8px; display: grid; place-items: center; border: 2px solid var(--surface); }
+  .av.no { opacity: .55; }
+  .cfoot { display: flex; gap: 6px 12px; flex-wrap: wrap; align-items: center; color: var(--muted); font-size: 12.5px; border-top: 1px solid var(--line); padding-top: 9px; }
+  .cfoot .i { width: 13px; height: 13px; }
+  .cfoot span { display: inline-flex; align-items: center; gap: 5px; }
+  .cfoot .late { color: var(--warn); font-weight: 600; }
+  .cards .row .go { margin-left: auto; }
+  .more { position: relative; }
+  .menu { position: absolute; right: 0; top: calc(100% + 4px); z-index: 50; min-width: 230px; background: var(--surface); border: 1px solid var(--line);
+          border-radius: 12px; box-shadow: var(--shadow); padding: 4px; display: grid; }
+  .menu button { display: flex; align-items: center; gap: 9px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 13.5px; text-align: left;
+                 padding: 8px 10px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+  .menu button:hover, .menu button:focus-visible { background: var(--surface2); outline: none; }
+  .menu button.danger { color: var(--no); }
+  .chg { display: grid; gap: 10px; padding: 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface2); }
+  .chg.rm { background: var(--nobg); border-color: color-mix(in srgb, var(--no) 30%, var(--line)); }
+  .chg b { display: flex; align-items: center; gap: 8px; }
+  .chg .who2 { position: relative; }
+  .chg .sugg { top: 40px; left: 0; right: 0; }
+  .chg .chk { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); }
+  .sublink { color: var(--accent); font-weight: 600; cursor: pointer; } .sublink:hover { text-decoration: underline; }
+  /* report */
+  .rfilters { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; box-shadow: var(--shadow); }
+  .rfilters label.f { min-width: 170px; }
+  .rfilters .dates { display: flex; gap: 6px; } .rfilters .dates input { width: 150px; }
+  .rfilters .rwho { position: relative; min-width: 240px; }
+  .rfilters .rwho .sugg { top: 62px; left: 0; right: 0; }
+  .rgrid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; box-shadow: var(--shadow); display: grid; gap: 10px; align-content: start; min-width: 0; }
+  .panel h2 { font-size: 15px; margin: 0; display: flex; align-items: center; gap: 8px; } .panel h2 small { color: var(--muted); font-weight: 400; font-size: 12.5px; margin-left: auto; }
+  .span12 { grid-column: span 12; } .span8 { grid-column: span 8; } .span6 { grid-column: span 6; } .span4 { grid-column: span 4; }
+  .rstats { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .legend { display: flex; gap: 14px; font-size: 12.5px; color: var(--muted); } .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .chart { position: relative; }
+  .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .chart .gl { stroke: var(--line); stroke-width: 1; } .chart .ax { fill: var(--muted); font-size: 11px; }
+  .chart .hit { fill: transparent; cursor: default; } .chart .hit:hover, .chart .hit.on { fill: color-mix(in srgb, var(--ink) 5%, transparent); }
+  .tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg); padding: 7px 10px; border-radius: 9px; font-size: 12px; white-space: nowrap; z-index: 3;
+         box-shadow: var(--shadow); transform: translate(-50%, calc(-100% - 8px)); }
+  .tip b { display: block; margin-bottom: 2px; }
+  .tip i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; margin-right: 5px; }
+  .hbars { display: grid; gap: 9px; }
+  .hb { display: grid; grid-template-columns: minmax(90px, 34%) 1fr auto; gap: 10px; align-items: center; font-size: 13px; }
+  .hb .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hb .track { height: 10px; border-radius: 0 4px 4px 0; background: transparent; }
+  .hb .track i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--s1); }
+  .hb .val { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 64px; text-align: right; }
+  .hb small { color: var(--muted); font-weight: 400; }
+  table.t { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.t th { text-align: left; color: var(--muted); font-weight: 600; font-size: 12px; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  table.t td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.t tr:last-child td { border-bottom: 0; }
+  table.t td.n, table.t th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  table.t tbody tr[data-id] { cursor: pointer; } table.t tbody tr[data-id]:hover td { background: var(--surface2); }
+  .linkbtn { border: 0; background: none; color: var(--accent); font: inherit; font-size: 12.5px; cursor: pointer; padding: 0; }
+  :root { --s1: #257de0; --s2: #f47230; }
+  :root[data-theme="dark"] { --s1: #338ced; --s2: #e76624; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --s1: #338ced; --s2: #e76624; } }
+  @media (max-width: 860px) { .stats, .rstats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .span8, .span6, .span4 { grid-column: span 12; } .search { max-width: none; } }
+  @media print { .noprint, .toast { display: none !important; } body { background: #fff; } .wrap { padding: 0; max-width: none; } .panel, .stat { box-shadow: none; break-inside: avoid; } }
+  .btn { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+         padding: 8px 14px; border-radius: 10px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; white-space: nowrap; }
+  .btn:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.danger { color: var(--no); }
+  .btn.ghost { background: transparent; border-color: transparent; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .tabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+  .tab { border: 0; background: none; color: var(--muted); font: inherit; font-weight: 600; padding: 9px 12px; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tab.on { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab .n { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 99px; background: var(--surface2); color: var(--muted); font-size: 12px; margin-left: 4px; }
+  .tab.on .n { background: color-mix(in srgb, var(--accent) 15%, var(--surface)); color: var(--accent); }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+  .list .row { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 13px 16px; border-top: 1px solid var(--line); cursor: pointer; }
+  .list .row:first-child { border-top: 0; }
+  .list .row:hover { background: color-mix(in srgb, var(--accent) 4%, var(--surface)); }
+  .ttl { font-weight: 600; overflow-wrap: anywhere; }
+  .sub { color: var(--muted); font-size: 12.5px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 99px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .pill.sent, .pill.completing, .pill.viewed { background: color-mix(in srgb, var(--accent) 13%, var(--surface)); color: var(--accent); }
+  .pill.completed, .pill.signed { background: var(--okbg); color: var(--ok); }
+  .pill.declined, .pill.voided { background: var(--nobg); color: var(--no); }
+  .pill.expired, .pill.draft, .pill.created { background: var(--surface2); color: var(--muted); }
+  .pill.waiting { background: var(--warnbg); color: var(--warn); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
+  .empty { padding: 40px 20px; text-align: center; color: var(--muted); }
+  .empty .i { width: 34px; height: 34px; color: var(--faint); }
+  .bar { height: 4px; border-radius: 4px; background: var(--surface2); width: 90px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--ok); }
+  .note { color: var(--muted); font-size: 13px; display: flex; gap: 8px; align-items: flex-start; }
+  .note a { color: var(--accent); }
+  .spin { width: 16px; height: 16px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: s .8s linear infinite; display: inline-block; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  .err { color: var(--no); font-weight: 600; }
+  input[type=text], input[type=email], input[type=number], input[type=password], textarea, select {
+    font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; width: 100%; }
+  input:focus, textarea:focus, select:focus { outline: 2px solid color-mix(in srgb, var(--accent) 40%, transparent); outline-offset: 0; border-color: var(--accent); }
+  label.f { display: grid; gap: 4px; font-size: 13px; color: var(--muted); font-weight: 600; }
+  /* drawer */
+  .shade { position: fixed; inset: 0; background: rgba(10,8,30,.35); z-index: 40; }
+  .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(520px, 100%); background: var(--surface); z-index: 41; box-shadow: -20px 0 40px -20px rgba(0,0,0,.4);
+            display: flex; flex-direction: column; }
+  .drawer header { padding: 18px 20px; border-bottom: 1px solid var(--line); display: flex; gap: 10px; align-items: flex-start; }
+  .drawer header h2 { margin: 0; font-size: 17px; flex: 1; overflow-wrap: anywhere; }
+  .drawer .body { padding: 16px 20px; overflow: auto; flex: 1; display: grid; gap: 16px; align-content: start; }
+  .drawer .acts { padding: 12px 20px; border-top: 1px solid var(--line); display: flex; gap: 8px; flex-wrap: wrap; background: var(--surface2); }
+  .who { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); }
+  .who:first-child { border-top: 0; }
+  .who small { display: block; color: var(--muted); font-size: 12px; }
+  .hist { display: grid; gap: 6px; font-size: 13px; }
+  .hist div { display: grid; grid-template-columns: 128px 1fr; gap: 8px; }
+  .hist time { color: var(--muted); font-size: 12px; }
+  h3 { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0; }
+  /* wizard */
+  .wiz { position: fixed; inset: 0; background: var(--bg); z-index: 30; display: flex; flex-direction: column; }
+  .wiz > header { display: flex; align-items: center; gap: 14px; padding: 10px 16px; background: var(--surface); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .steps { display: flex; gap: 6px; flex: 1; justify-content: center; flex-wrap: wrap; }
+  .step { display: flex; align-items: center; gap: 6px; color: var(--faint); font-weight: 600; font-size: 13px; }
+  .step b { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--surface2); color: var(--muted); font-size: 12px; }
+  .step.on { color: var(--ink); } .step.on b { background: var(--accent); color: #fff; }
+  .step.done b { background: var(--okbg); color: var(--ok); }
+  .step + .step::before { content: ""; width: 22px; height: 1px; background: var(--line); margin-right: 6px; }
+  .wiz > main { flex: 1; overflow: auto; }
+  .retbar { display: flex; gap: 10px; align-items: flex-start; padding: 10px 16px; background: var(--warnbg); border-bottom: 1px solid color-mix(in srgb, var(--warn) 35%, transparent); font-size: 13.5px; }
+  .retbar .i { color: var(--warn); flex: none; margin-top: 2px; }
+  .form { padding: 6px 16px; display: grid; }
+  .form .q { display: grid; grid-template-columns: minmax(140px, 220px) 1fr; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+  .form .q:first-child { border-top: 0; }
+  .form .q > label:first-child { font-weight: 600; overflow-wrap: anywhere; }
+  .form .q > label:first-child i { color: var(--bad, #dc2626); font-style: normal; margin-left: 3px; }
+  .form .q small { display: block; color: var(--muted); font-weight: 400; font-size: 11.5px; }
+  .form .q.miss input, .form .q.miss select { border-color: var(--bad, #dc2626); box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad, #dc2626) 15%, transparent); }
+  @media (max-width: 640px) { .form .q { grid-template-columns: 1fr; gap: 6px; } }
+  .tplnew { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1.5px dashed var(--line); border-radius: 14px; background: var(--surface); }
+  .tplnew p { margin: 0; flex: 1; color: var(--muted); font-size: 13px; }
+  .roles span.form { background: color-mix(in srgb, #0f766e 12%, var(--surface)); color: #0f766e; }
+  .answers .ans { display: flex; gap: 12px; justify-content: space-between; padding: 5px 0; font-size: 13.5px; }
+  .answers .ans + .ans { border-top: 1px solid var(--line); }
+  .answers .ans span { color: var(--muted); }
+  .answers .ans b { text-align: right; overflow-wrap: anywhere; }
+  .signer.me { border-top: 1px dashed var(--line); border-radius: 0 0 10px 10px; margin-top: 4px; }
+  .signer.me.on { border-color: var(--line); border-radius: 10px; }
+  .tplbar { background: color-mix(in srgb, var(--accent) 9%, var(--surface)); border-bottom-color: color-mix(in srgb, var(--accent) 25%, transparent); align-items: center; }
+  .tplbar .i { color: var(--accent); margin-top: 0; }
+  .retbar q { display: block; margin-top: 2px; white-space: pre-wrap; quotes: "\201C" "\201D"; max-height: 4.5em; overflow: auto; }
+  .retbox { padding: 12px 14px; border-radius: 12px; background: var(--warnbg); border-left: 3px solid var(--warn); display: grid; gap: 8px; font-size: 13.5px; }
+  .retbox q { white-space: pre-wrap; quotes: "\201C" "\201D"; }
+  .retbox .acts2 { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill.returned { background: var(--warnbg); color: var(--warn); }
+  .wiz > footer { display: flex; gap: 10px; align-items: center; padding: 10px 16px; background: var(--surface); border-top: 1px solid var(--line); }
+  .wiz > footer .msg { flex: 1; color: var(--muted); font-size: 13px; }
+  .pane { max-width: 760px; margin: 0 auto; padding: 22px 18px; display: grid; gap: 16px; }
+  .drop { border: 2px dashed var(--line); border-radius: 18px; background: var(--surface); padding: 44px 20px; text-align: center; cursor: pointer; box-shadow: var(--shadow); }
+  .drop:hover, .drop.over { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--surface)); }
+  .drop .i { width: 34px; height: 34px; color: var(--accent); }
+  .drop b { display: block; font-size: 16px; margin: 8px 0 2px; }
+  .drop.slim { padding: 18px 20px; display: grid; grid-template-columns: auto 1fr; column-gap: 12px; text-align: left; align-items: center; }
+  .drop.slim .i { grid-row: span 2; width: 26px; height: 26px; } .drop.slim b { margin: 0; font-size: 14.5px; }
+  .docs { padding: 6px; display: grid; gap: 2px; }
+  .doc { display: grid; grid-template-columns: 22px 22px 34px 1fr auto 34px; gap: 10px; align-items: center; padding: 8px 8px; border-radius: 12px; background: var(--surface); position: relative; }
+  .doc:hover { background: var(--surface2); }
+  .doc .n { color: var(--muted); font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+  .doc .fic { width: 34px; height: 34px; border-radius: 10px; }
+  .doc .dn { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .doc .pg2 { color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+  .doc .grip { width: 22px; height: 34px; display: grid; place-items: center; color: var(--faint); cursor: grab; border-radius: 8px; touch-action: none; }
+  .doc .grip:hover, .doc .grip:focus-visible { color: var(--accent); background: var(--surface2); outline: none; }
+  .doc.dragging { z-index: 6; box-shadow: 0 10px 28px -10px rgba(20,18,42,.45); cursor: grabbing; }
+  .doc.moved { animation: moved .5s ease; }
+  .dtot { color: var(--muted); font-size: 12.5px; padding: 8px 10px 4px; border-top: 1px solid var(--line); margin-top: 4px; }
+  small.for { color: var(--accent); font-weight: 600; display: flex; align-items: center; gap: 4px; }
+  .docsep { width: min(100%, 820px); display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12.5px; font-weight: 700; margin-top: 6px; }
+  .docsep::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .docsep b { color: var(--ink); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 60%; }
+  .aibar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); margin-top: -6px; }
+  .aibar .i { color: #a855f7; }
+  .aibar .btn { padding: 4px 10px; font-size: 12.5px; }
+  textarea.ai { border-color: color-mix(in srgb, #a855f7 45%, var(--line)); background: color-mix(in srgb, #a855f7 4%, var(--surface)); }
+  .drop small { color: var(--muted); }
+  .pw { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 12px; border-radius: 12px; background: var(--surface2); }
+  .pw input { flex: 1; min-width: 160px; }
+  .person { display: grid; grid-template-columns: 22px 34px 1fr 1fr 150px 34px; gap: 8px; align-items: center; position: relative; border-radius: 12px; }
+  .person .grip { width: 22px; height: 34px; display: grid; place-items: center; color: var(--faint); cursor: grab; border-radius: 8px; touch-action: none; }
+  .person .grip:hover, .person .grip:focus-visible { color: var(--accent); background: var(--surface2); outline: none; }
+  .person.dragging { z-index: 6; background: var(--surface); box-shadow: 0 10px 28px -10px rgba(20,18,42,.45); cursor: grabbing; }
+  .person.dragging .grip { cursor: grabbing; color: var(--accent); }
+  .person.moved { animation: moved .5s ease; }
+  @keyframes moved { from { background: color-mix(in srgb, var(--accent) 12%, transparent); } to { background: transparent; } }
+  .person .ord { width: 34px; text-align: center; padding: 8px 4px; }
+  .person .swatch { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: #fff; font-weight: 700; }
+  .seq .person { grid-template-columns: 22px 34px 50px 1fr 1fr 150px 34px; }
+  .tplp .person { grid-template-columns: 22px 34px minmax(0,.9fr) 1fr 1fr 150px 34px; }
+  .tplp.seq .person { grid-template-columns: 22px 34px 50px minmax(0,.9fr) 1fr 1fr 150px 34px; }
+  .person .lb { font-weight: 600; }
+  .sugg { position: absolute; z-index: 5; top: 40px; left: 42px; right: 190px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); overflow: hidden; }
+  .sugg button { display: block; width: 100%; text-align: left; border: 0; background: none; color: inherit; font: inherit; padding: 8px 12px; cursor: pointer; }
+  .sugg button:hover, .sugg button.on { background: var(--surface2); }
+  .sugg small { color: var(--muted); display: block; font-size: 12px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .switch { display: flex; gap: 10px; align-items: center; font-weight: 600; cursor: pointer; }
+  .switch input { width: 18px; height: 18px; accent-color: var(--accent); }
+  /* editor: three panels */
+  .ed { display: grid; grid-template-columns: 230px 1fr 110px; height: 100%; min-height: 0; }
+  .ed aside { background: var(--surface); overflow: auto; padding: 14px; display: grid; gap: 14px; align-content: start; }
+  .ed aside.l { border-right: 1px solid var(--line); overflow-x: hidden; grid-template-columns: minmax(0, 1fr); }
+  .ed aside.l > * { min-width: 0; }
+  .ed aside.r { border-left: 1px solid var(--line); padding: 10px; gap: 10px; }
+  .signer { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 10px; cursor: pointer; border: 1px solid transparent; font-weight: 600; }
+  .signer small { display: block; font-weight: 400; color: var(--muted); font-size: 11.5px; }
+  .signer.on { border-color: var(--line); background: var(--surface2); }
+  .signer .cnt { margin-left: auto; font-size: 12px; color: var(--muted); }
+  .tool { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 10px; border: 1px dashed var(--line); background: var(--surface); cursor: grab; font-weight: 600; user-select: none; width: 100%; color: inherit; font: inherit; font-weight: 600; text-align: left; }
+  .fld .sealsvg { width: 100%; height: 100%; display: block; opacity: .9; pointer-events: none; }
+  .fld:has(.sealsvg) { background: color-mix(in srgb, #b8172a 5%, transparent); border-radius: 50%; }
+  .tool:hover { border-style: solid; border-color: var(--tc, var(--accent)); }
+  .tool .ic { width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; background: color-mix(in srgb, var(--tc, var(--accent)) 16%, var(--surface)); color: var(--tc, var(--accent)); font-size: 12px; }
+  .tools { display: grid; gap: 6px; }
+  .place { display: grid; gap: 6px; padding: 10px; border-radius: 12px; border: 1px solid var(--line); font-size: 13px; }
+  .place.flash { animation: placeflash 1.2s ease 2; }
+  @keyframes placeflash { 50% { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); } }
+  .place label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .place label small { color: var(--muted); }
+  .place input[type=text] { width: 100%; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: inherit; font: inherit; }
+  .place .hint { margin: 0 0 0 24px; color: var(--muted); font-size: 12px; }
+  .place .btns { display: grid; gap: 6px; margin-top: 4px; }
+  .place .btn { justify-content: center; padding: 7px 10px; font-size: 13px; }
+  .place .err { color: #dc2626; font-size: 12px; margin: 0; }
+  .sel { padding: 10px; border-radius: 12px; background: var(--surface2); display: grid; gap: 8px; font-size: 13px; }
+  .canvas { overflow: auto; padding: 22px; display: grid; gap: 18px; justify-items: center; align-content: start; background: var(--bg); }
+  .pg { position: relative; width: min(100%, 820px); background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,.18); border-radius: 2px; user-select: none; }
+  .pg img { display: block; width: 100%; height: 100%; pointer-events: none; }
+  .pg.over { outline: 3px solid color-mix(in srgb, var(--accent) 50%, transparent); }
+  .pg .no { position: absolute; left: -2px; top: -20px; font-size: 11.5px; color: var(--faint); }
+  .fld { position: absolute; border: 1.5px solid var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); border-radius: 4px; cursor: move;
+         display: flex; align-items: center; gap: 4px; padding: 0 5px; font-size: 11px; font-weight: 700; color: var(--c); overflow: hidden; white-space: nowrap; touch-action: none; }
+  .fld.on { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--c); z-index: 3; }
+  .fld .rz { position: absolute; right: -1px; bottom: -1px; width: 13px; height: 13px; background: var(--c); cursor: nwse-resize; border-radius: 4px 0 3px 0; }
+  .fld .rz::after { content: ""; position: absolute; right: 3px; bottom: 3px; width: 5px; height: 5px; border-right: 1.5px solid #fff; border-bottom: 1.5px solid #fff; }
+  .fld .rz-e { position: absolute; top: 14px; right: 0; bottom: 12px; width: 7px; cursor: ew-resize; }
+  .fld .rz-s { position: absolute; left: 0; bottom: 0; right: 12px; height: 7px; cursor: ns-resize; }
+  .fld.on .rz-e::after { content: ""; position: absolute; right: 2px; top: 50%; height: 12px; max-height: 100%; transform: translateY(-50%); width: 3px; border-radius: 2px; background: var(--c); }
+  .fld.on .rz-s::after { content: ""; position: absolute; bottom: 2px; left: 50%; width: 12px; margin-left: -6px; height: 3px; border-radius: 2px; background: var(--c); }
+  .fld > span { overflow: hidden; text-overflow: ellipsis; }
+  .szs { display: flex; gap: 4px; }
+  #szall { white-space: normal; text-align: center; justify-content: center; }
+  .szs button { flex: 1; min-width: 0; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 8px; padding: 5px 0; font: inherit; font-size: 12.5px; cursor: pointer; }
+  .szs button.on { border-color: var(--accent); color: var(--accent); font-weight: 700; background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+  .plsz { margin-top: 2px; display: flex !important; align-items: center; gap: 8px; min-width: 0; }
+  .plsz select { flex: 1; min-width: 0; width: auto !important; padding: 4px 6px; }
+  .szr { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .szr label { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--muted); }
+  .szr input { width: 56px; min-width: 0; padding: 4px 6px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: var(--surface); color: var(--ink); }
+  .fld .x { position: absolute; right: 2px; top: 1px; display: none; border: 0; background: none; color: var(--c); cursor: pointer; font-size: 14px; line-height: 1; padding: 0 2px; }
+  .fld.on .x { display: block; }
+  .thumb { border: 2px solid transparent; border-radius: 6px; cursor: pointer; position: relative; background: #fff; }
+  .thumb.on { border-color: var(--accent); }
+  .thumb img { display: block; width: 100%; border-radius: 4px; }
+  .thumb span { position: absolute; right: 4px; bottom: 3px; font-size: 11px; background: var(--surface); color: var(--muted); padding: 0 5px; border-radius: 6px; }
+  .thumb i { position: absolute; left: 4px; top: 4px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  .review { display: grid; gap: 10px; }
+  .review .who { grid-template-columns: auto 1fr auto; }
+  .warnbox { padding: 10px 12px; border-radius: 12px; background: var(--warnbg); color: var(--warn); font-weight: 600; font-size: 13px; display: flex; gap: 8px; }
+  .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; z-index: 60; font-weight: 600; box-shadow: var(--shadow); }
+  /* templates */
+  .cards .tpl { cursor: default; }
+  .tpl .tthumb { width: 54px; height: 70px; flex: none; border-radius: 6px; border: 1px solid var(--line); background: #fff; object-fit: cover; object-position: top; }
+  .tpl .tname { font-weight: 700; overflow-wrap: anywhere; }
+  .tpl .tdesc { color: var(--muted); font-size: 12.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .roles { display: flex; flex-wrap: wrap; gap: 5px; }
+  .roles span { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: var(--surface2); font-size: 12px; }
+  .roles span.cc { color: var(--muted); }
+  .tacts { display: flex; gap: 6px; align-items: center; }
+  .tacts .sp { flex: 1; }
+  .tdlg { width: min(560px, 100%); max-height: 100%; overflow: auto; background: var(--surface); border-radius: 18px; box-shadow: var(--shadow); padding: 18px 20px; display: grid; gap: 12px; }
+  .tdlg header { display: flex; align-items: center; gap: 10px; } .tdlg header h2 { margin: 0; font-size: 17px; flex: 1; }
+  .tdlg input[type=text], .tdlg textarea { width: 100%; box-sizing: border-box; }
+  .troles { display: grid; gap: 6px; }
+  .trole { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 10px; background: var(--surface2); }
+  .trole small { color: var(--muted); display: block; font-size: 12px; overflow-wrap: anywhere; }
+  .trole label { font-size: 12.5px; display: flex; gap: 6px; align-items: center; grid-column: 1 / -1; }
+  .person[data-rl]::before { content: attr(data-rl); position: absolute; top: -9px; left: 72px; z-index: 1; font-size: 10.5px; font-weight: 700; line-height: 16px;
+                             padding: 0 7px; border-radius: 6px; background: var(--accent); color: #fff; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .person[data-rl] { margin-top: 6px; }
+  .seq .person[data-rl]::before { left: 130px; }
+  /* send by email: compose (left) and live preview (right) */
+  .modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgba(10,8,30,.45); }
+  .compose { width: min(1040px, 100%); max-height: 100%; background: var(--surface); border-radius: 18px; box-shadow: var(--shadow); display: grid;
+             grid-template-rows: auto 1fr auto; overflow: hidden; }
+  .compose > header { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .compose > header h2 { margin: 0; font-size: 17px; flex: 1; overflow-wrap: anywhere; }
+  .compose .cols { display: grid; grid-template-columns: 1.1fr 1fr; min-height: 0; overflow: auto; }
+  .compose .form { padding: 16px 18px; display: grid; gap: 12px; align-content: start; }
+  .compose .pv { padding: 16px 18px; background: var(--surface2); border-left: 1px solid var(--line); display: grid; gap: 8px; grid-template-rows: auto auto 1fr auto; min-height: 460px; }
+  .compose .pv iframe { width: 100%; height: 100%; min-height: 360px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+  .compose .pv .subj { font-weight: 700; overflow-wrap: anywhere; }
+  .compose > footer { display: flex; gap: 10px; align-items: center; padding: 12px 18px; border-top: 1px solid var(--line); background: var(--surface2); }
+  .compose > footer .att { flex: 1; color: var(--muted); font-size: 13px; display: flex; gap: 6px; align-items: center; overflow-wrap: anywhere; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; border: 1px solid var(--line); border-radius: 10px; padding: 6px; position: relative; background: var(--surface); }
+  .chips input { border: 0; flex: 1; min-width: 180px; padding: 4px; outline: none !important; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 4px 3px 9px; border-radius: 99px; background: var(--surface2); font-size: 13px; font-weight: 600; }
+  .chip em { font-style: normal; color: var(--muted); font-weight: 400; font-size: 11.5px; }
+  .chip button { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 15px; line-height: 1; padding: 0 4px; }
+  .chips .sugg { top: 100%; left: 0; right: 0; margin-top: 4px; }
+  .ins { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 12.5px; color: var(--muted); }
+  .ins button { border: 1px solid var(--line); background: var(--surface); color: var(--accent); border-radius: 8px; padding: 2px 8px; font: inherit; font-size: 12px; cursor: pointer; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .seg button { border: 0; background: var(--surface); color: var(--muted); padding: 5px 12px; font: inherit; font-weight: 600; cursor: pointer; }
+  .seg button.on { background: var(--accent); color: #fff; }
+  @media (max-width: 900px) { .compose .cols { grid-template-columns: 1fr; } .compose .pv { border-left: 0; border-top: 1px solid var(--line); min-height: 380px; } }
+  @media (max-width: 900px) { .ed { grid-template-columns: 1fr; grid-template-rows: auto 1fr; } .ed aside.r { display: none; } .ed aside.l { border-right: 0; border-bottom: 1px solid var(--line); max-height: 40vh; }
+                              .person, .seq .person, .tplp .person, .tplp.seq .person { grid-template-columns: 22px 1fr 1fr; } .person .swatch, .person .ord { display: none; } .person .rl { grid-column: 2; } .person > button { grid-column: 3; justify-self: start; } .grid2 { grid-template-columns: 1fr; } }
+  /* box text keeps its size relative to the page, so a phone shows what a desktop shows */
+  .pg { container-type: inline-size; }
+  .fld { font-size: clamp(7px, 1.35cqw, 11px); }
+  /* phones */
+  @media (max-width: 640px) {
+    .tabs, .toolbar .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; max-width: 100%; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab, .toolbar .tab { flex: none; white-space: nowrap; }
+    .wiz > header { gap: 6px; padding: 8px 10px; flex-wrap: nowrap; }
+    .wiz > header #close { font-size: 0; gap: 0; padding: 8px; }
+    .wiz > header #saved { font-size: 11px; }
+    .steps { flex-wrap: nowrap; gap: 4px; min-width: 0; }
+    .step:not(.on) { font-size: 0; gap: 0; }
+    .step:not(.on) b { font-size: 12px; }
+    .step + .step::before { width: 10px; margin-right: 4px; }
+    .person, .seq .person, .tplp .person, .tplp.seq .person { grid-template-columns: 22px minmax(0, 1fr) auto; row-gap: 6px; padding: 10px 0; border-top: 1px solid var(--line); border-radius: 0; }
+    .person:first-child { border-top: 0; }
+    .person .lb, .person .nm, .person .em { grid-column: 2 / -1; }
+    .person .grip { grid-row: 1 / span 3; align-self: start; }
+    .person .rl { grid-column: 2; } .person > button { grid-column: 3; }
+    .person[data-rl]::before, .seq .person[data-rl]::before { left: 30px; }
+    .sugg { left: 30px; right: 0; }
+    .ed aside.l { max-height: 45vh; padding: 10px 12px; gap: 10px; }
+    .ed aside.l .note { display: none; }
+    #signers { display: flex !important; overflow-x: auto; gap: 6px !important; scrollbar-width: none; }
+    .signer { flex: none; border-color: var(--line); padding: 5px 9px; }
+    .tools { display: flex; overflow-x: auto; gap: 6px; scrollbar-width: none; padding-bottom: 2px; }
+    .tool { width: auto; flex: none; padding: 6px 10px; cursor: pointer; }
+    .canvas { padding: 14px 10px; }
+    .tplnew { flex-wrap: wrap; } .tplnew p { flex: 1 1 calc(100% - 60px); } .tplnew .btn { margin-left: auto; }
+    .hist div { grid-template-columns: 1fr; gap: 0; }
+  }
+</style>
+</head>
+<body>
+__ICONS__
+
+<main class="wrap" id="home">
+  <header class="hero">
+    <span class="logo"><svg class="i"><use href="#i-signature"/></svg></span>
+    <div class="htext"><h1>VIRA Sign</h1>
+      <p class="lede">Send documents for signature, sign the ones waiting for you, and keep a sealed copy of everything signed.</p></div>
+    <div class="hacts">
+      <button class="btn" id="rep" type="button"><svg class="i sm"><use href="#i-chart-column"/></svg>Report</button>
+      <button class="btn" id="fromtpl" type="button"><svg class="i sm"><use href="#i-copy"/></svg>From a template</button>
+      <button class="btn primary" id="new" type="button"><svg class="i sm"><use href="#i-plus"/></svg>New document</button>
+    </div>
+  </header>
+  <section class="stats" id="stats" aria-label="Overview"></section>
+  <div class="toolbar">
+    <label class="search"><svg class="i sm"><use href="#i-search"/></svg><input type="search" id="q" placeholder="Search documents or people" autocomplete="off"></label>
+    <nav class="tabs" id="tabs"></nav>
+  </div>
+  <section class="cards" id="list"><div class="empty"><span class="spin"></span></div></section>
+  <p class="note"><svg class="i sm"><use href="#i-shield-check"/></svg><span>Signed documents end with a certificate of completion and are sealed, so any later change shows in Adobe Reader.
+    IT can <a href="/api/web/sign/certificate">download the seal certificate</a> and mark it trusted, so Adobe also shows who sealed it.</span></p>
+</main>
+
+<main class="wrap report" id="report" hidden>
+  <header class="hero">
+    <button class="btn ghost noprint" id="rback" type="button"><svg class="i sm"><use href="#i-arrow-left"/></svg>Back</button>
+    <div class="htext"><h1>Signing report</h1><p class="lede" id="rsub"></p></div>
+    <div class="hacts noprint"><button class="btn" id="rprint" type="button"><svg class="i sm"><use href="#i-printer"/></svg>Print or save as PDF</button></div>
+  </header>
+  <div class="rfilters noprint">
+    <label class="f">Period<select id="rrange">
+      <option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="year">This year</option>
+      <option value="365">Last 12 months</option><option value="custom">Custom dates</option></select></label>
+    <label class="f" id="rcustom" hidden>From – to<span class="dates"><input type="date" id="rfrom"><input type="date" id="rto"></span></label>
+    <label class="f" id="rscopebox" hidden>Requests sent by<select id="rscope">
+      <option value="mine">Me</option><option value="all">Everyone</option><option value="department">A department</option><option value="person">A person</option></select></label>
+    <label class="f rwho" id="rwhobox" hidden><span id="rwholabel">Department</span><input type="text" id="rwho" autocomplete="off" placeholder="Start typing a name">
+      <div class="sugg" id="rsugg" hidden></div></label>
+    <button class="btn primary" id="rgo" type="button"><svg class="i sm"><use href="#i-chart-column"/></svg>Generate</button>
+  </div>
+  <div id="rbody"><div class="empty"><span class="spin"></span></div></div>
+</main>
+
+<div class="shade" id="shade" hidden></div>
+<aside class="drawer" id="drawer" hidden></aside>
+
+<section class="wiz" id="wiz" hidden>
+  <header>
+    <button class="btn ghost" type="button" id="close"><svg class="i sm"><use href="#i-x"/></svg>Close</button>
+    <div class="steps" id="steps"></div>
+    <span class="sub" id="saved"></span>
+  </header>
+  <div class="retbar" id="retbar" hidden></div>
+  <div class="retbar tplbar" id="tplbar" hidden></div>
+  <main id="stage"></main>
+  <footer><button class="btn" type="button" id="back">Back</button><span class="msg" id="fmsg"></span><button class="btn primary" type="button" id="next">Next</button></footer>
+</section>
+
+<script>
+const $ = id => document.getElementById(id);
+const T = s => (window.ViraUI && ViraUI.t ? ViraUI.t(s) : s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const when = iso => iso ? new Date(iso).toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+const day = iso => iso ? new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "";
+const ic = (name, cls = "sm") => `<svg class="i ${cls}"><use href="#i-${name}"/></svg>`;
+const COLORS = ["#5b5bd6", "#0f9d58", "#d97706", "#db2777", "#0891b2", "#7c3aed", "#65a30d", "#dc2626"];
+const STATUS = { draft: "Draft", returned: "Returned for changes", sent: "Waiting for signatures", completing: "Finishing", completed: "Completed", declined: "Declined", voided: "Cancelled", expired: "Expired" };
+const RSTATUS = { created: "Waiting for their turn", sent: "Sent", viewed: "Opened", signed: "Signed", declined: "Declined" };
+const ACTION = { created: "Created", sent: "Sent", sent_to: "Sent to", opened: "Opened", identity_confirmed: "Identity confirmed", code_sent: "Code emailed",
+  code_blocked: "Too many wrong codes", signed: "Signed", declined: "Declined", reminded: "Reminder sent", cancelled: "Cancelled", completed: "Completed",
+  expired: "Expired", email_failed: "Email not sent", completion_failed: "Couldn't finish", downloaded: "Downloaded", asked_vira: "Asked VIRA to explain", shared: "Emailed", share_failed: "Email not sent", told_next: "Told they're next in line", told_copy: "Told a copy will follow", doc_added: "Document added", doc_removed: "Document removed", message_drafted: "Message written by VIRA", reassigned: "Signer replaced", removed: "Removed from the request", delegated: "Asked someone else to sign", returned: "Sent back for changes", resent: "Corrected and sent again", template_saved: "Saved as template", from_template: "Started from a template", form_filled: "Form filled in" };
+const FIELDS = { signature: ["Signature", "✍", 150, 40], initials: ["Initials", "In", 56, 34], date: ["Date signed", "📅", 100, 18],
+                 name: ["Name", "Aa", 140, 18], text: ["Text", "T", 140, 18], checkbox: ["Checkbox", "☑", 14, 14], list: ["Dropdown", "▾", 120, 18],
+                 seal: ["Company seal", "◎", 96, 96] };
+const SQUARE = t => t === "checkbox" || t === "seal";
+let SEALS = null;                // the companies whose seal this person may place (Memo companies they're allowed for)
+// a company seal, as on the signed PDF: the name around the top, OFFICIAL SEAL underneath, the date in the middle
+let SEALN = 0;
+function sealSvg(name, when) {
+  const id = "sl" + (++SEALN), t = String(name || "").replace(/\s+/g, " ").trim().toUpperCase().slice(0, 60);
+  const fs = Math.min(8, 0.82 * Math.PI * 37 / Math.max(1, t.length * 0.66));
+  return `<svg class="sealsvg" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="${id}t" d="M 13,50 a 37,37 0 1,1 74,0"/><path id="${id}b" d="M 7.4,50 a 42.6,42.6 0 0,0 85.2,0"/></defs>
+    <g fill="none" stroke="#b8172a"><circle cx="50" cy="50" r="46" stroke-width="2.4"/><circle cx="50" cy="50" r="35.5" stroke-width=".9"/></g>
+    <g fill="#b8172a" font-family="Helvetica, Arial, sans-serif" font-weight="700" text-anchor="middle">
+      <text font-size="${fs.toFixed(2)}"><textPath href="#${id}t" startOffset="50%">${esc(t)}</textPath></text>
+      <text font-size="6"><textPath href="#${id}b" startOffset="50%">* OFFICIAL SEAL *</textPath></text>
+      <text x="50" y="${when ? 51 : 54}" font-size="11">SEAL</text>${when ? `<text x="50" y="61" font-size="6.2" font-weight="400">${esc(when)}</text>` : ""}</g></svg>`;
+}
+
+// boxes the sender fills in before sending ("me"): what they can be, and what each is called there
+const ME = "me", ME_COLOR = "#0f766e", ME_TYPES = ["text", "date", "checkbox", "list"];
+const ME_LABEL = { text: "Text", date: "Date", checkbox: "Checkbox", list: "Dropdown" };
+const fieldName = f => T(f.recipient === ME ? ME_LABEL[f.type] : FIELDS[f.type][0]);
+const api = async (url, opt = {}) => {
+  const res = await fetch(url, { credentials: "same-origin", ...opt, headers: opt.body && !(opt.body instanceof FormData) ? { "Content-Type": "application/json" } : {} });
+  if (res.status === 401) { (window.top || window).location.href = "/auth/login?next=" + encodeURIComponent("/app?open=sign"); throw new Error(T("Please sign in again.")); }
+  const x = await res.json().catch(() => ({}));
+  if (!res.ok) { const e = new Error(x.error || res.statusText); e.data = x; throw e; }
+  return x;
+};
+const toast = msg => { const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 3200); };
+
+// ---------------------------------------------------------------- the list
+let DATA = { mine: [], waiting: [], signedByMe: [] }, TAB = "waiting", TPL = [];
+const TABS = [["waiting", "Waiting for me"], ["signed", "Signed by me"], ["sent", "In progress"], ["completed", "Completed"], ["draft", "Drafts"], ["declined", "Declined or cancelled"], ["expired", "Expired"], ["templates", "Templates"]];
+const inTab = (e, tab) => tab === "sent" ? ["sent", "completing", "returned"].includes(e.status) : tab === "declined" ? ["declined", "voided"].includes(e.status) : e.status === tab;
+async function load() {
+  try { [DATA, TPL] = await Promise.all([api("/api/web/sign"), api("/api/web/sign/templates").catch(() => [])]); }
+  catch (e) { $("list").innerHTML = `<div class="empty err">${esc(e.message)}</div>`; return; }
+  if (TAB === "waiting" && !DATA.waiting.length && DATA.mine.length) TAB = DATA.mine.some(e => inTab(e, "sent")) ? "sent" : TAB;
+  draw();
+}
+const RTF = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
+function ago(iso) {                                   // "3 days ago", "yesterday", "in 2 days"
+  if (!iso) return "";
+  const s = (new Date(iso) - Date.now()) / 1000, a = Math.abs(s);
+  if (a < 3600) return RTF.format(Math.round(s / 60), "minute");
+  if (a < 86400) return RTF.format(Math.round(s / 3600), "hour");
+  if (a < 86400 * 45) return RTF.format(Math.round(s / 86400), "day");
+  return day(iso);
+}
+function dur(hours) {                                 // 5 h, 1.4 days
+  if (hours == null) return "–";
+  if (hours < 1) return `${Math.max(1, Math.round(hours * 60))} ${T("min")}`;
+  if (hours < 36) return `${Math.round(hours * 10) / 10} ${T("h")}`;
+  return `${Math.round(hours / 24 * 10) / 10} ${T("days")}`;
+}
+const initials = n => String(n || "?").replace(/@.*/, "").split(/[\s._-]+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("") || "?";
+function avatars(people) {
+  const list = people.filter(p => p.role === "signer"), show = list.slice(0, 4);
+  return `<span class="avs" data-no-i18n>${show.map(p => `<span class="av${p.status === "signed" ? " done" : p.status === "declined" ? " no" : ""}" style="background:${esc(p.color || "#5b5bd6")}"
+      title="${esc(p.name)} · ${esc(T(RSTATUS[p.status] || p.status))}">${esc(initials(p.name))}</span>`).join("")}
+    ${list.length > 4 ? `<span class="av more" title="${esc(list.slice(4).map(p => p.name).join(", "))}">+${list.length - 4}</span>` : ""}</span>`;
+}
+function ring(done, total) {
+  const r = 17, c = 2 * Math.PI * r, f = total ? done / total : 0;
+  return `<span class="ring" title="${done} ${esc(T("of"))} ${total} ${esc(T("signed"))}"><svg viewBox="0 0 42 42"><circle class="bg" cx="21" cy="21" r="${r}"/>
+    <circle class="fg" cx="21" cy="21" r="${r}" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - f)}"/></svg>${done}/${total}</span>`;
+}
+const TONE = { sent: "var(--accent)", completing: "var(--accent)", completed: "var(--ok)", declined: "var(--no)", voided: "var(--no)", expired: "var(--faint)", draft: "var(--faint)" };
+function drawStats() {
+  const now = Date.now(), month = 30 * 86400000;
+  const done = DATA.mine.filter(e => e.status === "completed" && e.completedAt && now - new Date(e.completedAt) < month);
+  const times = DATA.mine.filter(e => e.status === "completed" && e.sentAt && e.completedAt && now - new Date(e.completedAt) < 3 * month)
+                         .map(e => (new Date(e.completedAt) - new Date(e.sentAt)) / 3600000);
+  const open = DATA.mine.filter(e => inTab(e, "sent")), late = open.filter(e => e.sentAt && now - new Date(e.sentAt) > 7 * 86400000).length;
+  const tile = (tab, icon, tone, label, value, detail) => `<${tab ? `button type="button" data-go="${tab}"` : "div"} class="stat" style="--tc:${tone}">
+      <span class="k">${ic(icon)}${esc(T(label))}</span><span class="v">${value}</span><span class="d">${detail}</span></${tab ? "button" : "div"}>`;
+  $("stats").innerHTML =
+    tile("waiting", "signature", "var(--warn)", "Waiting for me", DATA.waiting.length, esc(T(DATA.waiting.length ? "Ready for your signature" : "You're all caught up"))
+         + (DATA.signedByMe.length ? ` · <span class="sublink" data-go2="signed">${DATA.signedByMe.length} ${esc(T("signed by me"))} →</span>` : "")) +
+    tile("sent", "clock", "var(--accent)", "In progress", open.length, late ? `<span style="color:var(--warn);font-weight:600">${late} ${esc(T("waiting over a week"))}</span>` : esc(T("Out for signature"))) +
+    tile("completed", "circle-check", "var(--ok)", "Completed", done.length, esc(T("In the last 30 days"))) +
+    tile("", "hourglass", "#db2777", "Average time to finish", times.length ? esc(dur(times.reduce((a, b) => a + b, 0) / times.length)) : "–",
+         esc(T(times.length ? "From sending to the last signature" : "Shows once something is completed")));
+  $("stats").querySelectorAll("[data-go]").forEach(b => b.onclick = ev => {
+    TAB = ev.target.closest("[data-go2]")?.dataset.go2 || b.dataset.go; draw(); $("tabs").scrollIntoView({ block: "nearest", behavior: "smooth" }); });
+}
+function draw() {
+  drawStats();
+  const q = ($("q").value || "").trim().toLowerCase();
+  const match = (...xs) => !q || xs.some(x => String(x || "").toLowerCase().includes(q));
+  $("tabs").innerHTML = TABS.map(([k, label]) => {
+    const n = k === "waiting" ? DATA.waiting.length : k === "signed" ? DATA.signedByMe.length : k === "templates" ? TPL.length : DATA.mine.filter(e => inTab(e, k)).length;
+    return `<button class="tab${k === TAB ? " on" : ""}" type="button" data-tab="${k}">${esc(T(label))}${n ? `<span class="n">${n}</span>` : ""}</button>`;
+  }).join("");
+  $("tabs").querySelectorAll(".tab").forEach(b => b.onclick = () => { TAB = b.dataset.tab; draw(); });
+  if (TAB === "templates") { drawTemplates(match, q); return; }
+  if (TAB === "signed") {
+    const rows = DATA.signedByMe.filter(x => match(x.title, x.from));
+    $("list").innerHTML = rows.length ? rows.map(x => {
+      const done = x.status === "completed", stopped = ["declined", "voided", "expired", "returned"].includes(x.status);
+      return `<a class="row" href="${esc(x.download || x.preview || x.link)}" ${x.download ? "" : 'target="_blank" rel="noopener"'}${x.preview ? ` title="${esc(T("Preview with the signatures so far"))}"` : ""}>
+        <div class="ctop"><span class="fic" style="--tc:${done ? "var(--ok)" : stopped ? "var(--faint)" : "var(--accent)"}">${ic(done ? "circle-check" : "file-text", "")}</span>
+          <span class="ttl" data-no-i18n>${esc(x.title)}</span>${x.signers ? ring(x.signed, x.signers) : ""}</div>
+        <div class="cmid"><span class="sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0">${esc(T("From"))}&nbsp;<b data-no-i18n>${esc(x.from)}</b></span>
+          ${done ? `<span class="btn primary go">${ic("download")}${esc(T("Download"))}</span>`
+                 : `<span style="display:flex;gap:6px;align-items:center">${x.preview ? `<span class="btn sm go">${ic("eye")}${esc(T("Preview"))}</span>` : ""}<span class="pill ${stopped ? x.status : "sent"}">${esc(T(stopped ? STATUS[x.status] : "Waiting for others"))}</span></span>`}</div>
+        <div class="cfoot"><span>${ic("signature")}${esc(T("You signed"))} ${esc(ago(x.signedAt))}</span>
+          ${done ? `<span>${ic("circle-check")}${esc(T("Everyone signed"))} ${esc(ago(x.completedAt))}</span>` : ""}</div></a>`;
+    }).join("")
+      : `<div class="empty">${ic("signature", "")}<p>${esc(T(q ? "Nothing matches your search." : "Documents you sign show up here."))}</p></div>`;
+    return;
+  }
+  if (TAB === "waiting") {
+    const rows = DATA.waiting.filter(w => match(w.title, w.from));
+    const soon = w => w.expiresAt && new Date(w.expiresAt) - Date.now() < 3 * 86400000;
+    $("list").innerHTML = rows.length ? rows.map(w => `<a class="row" href="${esc(w.link)}" target="_blank" rel="noopener">
+        <div class="ctop"><span class="fic" style="--tc:var(--warn)">${ic("signature", "")}</span><span class="ttl" data-no-i18n>${esc(w.title)}</span></div>
+        <div class="cmid"><span class="sub">${esc(T("From"))}&nbsp;<b data-no-i18n>${esc(w.from)}</b></span><span class="btn primary go">${ic("signature")}${esc(T("Sign"))}</span></div>
+        <div class="cfoot"><span>${ic("send")}${esc(T("Sent"))} ${esc(ago(w.sentAt))}</span>
+          ${w.expiresAt ? `<span class="${soon(w) ? "late" : ""}">${ic("clock")}${esc(T("Sign by"))} ${esc(day(w.expiresAt))}</span>` : ""}</div></a>`).join("")
+      : `<div class="empty">${ic("circle-check", "")}<p>${esc(T(q ? "Nothing matches your search." : "Nothing is waiting for your signature."))}</p></div>`;
+    return;
+  }
+  const rows = DATA.mine.filter(e => inTab(e, TAB) && match(e.title, e.fileName, ...(e.people || []).map(p => p.name)));
+  $("list").innerHTML = rows.length ? rows.map(e => {
+    const late = e.status === "sent" && e.sentAt && Date.now() - new Date(e.sentAt) > 7 * 86400000;
+    const when2 = e.status === "completed" ? `${ic("circle-check")}${esc(T("Finished"))} ${esc(ago(e.completedAt))}`
+                : e.status === "draft" ? `${ic("file-text")}${esc(T("Started"))} ${esc(ago(e.createdAt))}` : `${ic("send")}${esc(T("Sent"))} ${esc(ago(e.sentAt))}`;
+    return `<div class="row" data-id="${e.id}" tabindex="0" role="button">
+      <div class="ctop"><span class="fic" style="--tc:${TONE[e.status] || "var(--accent)"}">${ic("file-text", "")}</span>
+        <span class="ttl" data-no-i18n>${esc(e.title)}</span>${e.signers && e.status !== "draft" ? ring(e.signed, e.signers) : ""}</div>
+      <div class="cmid"><span class="pill ${e.status}">${esc(T(STATUS[e.status] || e.status))}</span>${avatars(e.people || [])}</div>
+      <div class="cfoot"><span>${when2}</span>${late ? `<span class="late">${ic("clock")}${esc(T("Waiting over a week"))}</span>`
+        : e.status === "sent" && e.expiresAt ? `<span>${ic("clock")}${esc(T("Expires"))} ${esc(day(e.expiresAt))}</span>` : ""}</div></div>`;
+  }).join("")
+    : `<div class="empty">${ic("file-text", "")}<p>${esc(T(q ? "Nothing matches your search." : TAB === "draft" ? "No drafts." : "Nothing here yet."))}</p>
+       ${!q && (TAB === "sent" || TAB === "draft") ? `<button class="btn primary" type="button" onclick="startNew()">${ic("plus")}${esc(T("Send a document for signature"))}</button>` : ""}</div>`;
+  $("list").querySelectorAll(".row[data-id]").forEach(r => {
+    r.onclick = () => openDetail(r.dataset.id);
+    r.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openDetail(r.dataset.id); } };
+  });
+}
+$("q").addEventListener("input", () => draw());
+
+// ---------------------------------------------------------------- report
+const REP = { who: null };
+const isoDay = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+function openReport() {
+  $("home").hidden = true; $("report").hidden = false; closeDrawer();
+  $("rscopebox").hidden = !DATA.admin;
+  if (!$("rto").value) { const t = new Date(); $("rto").value = isoDay(t); $("rfrom").value = isoDay(new Date(t.getTime() - 29 * 86400000)); }
+  history.replaceState(null, "", "/sign?view=report");
+  runReport();
+}
+function closeReport() { $("report").hidden = true; $("home").hidden = false; history.replaceState(null, "", "/sign"); }
+$("rep").onclick = openReport;
+$("rback").onclick = closeReport;
+$("rprint").onclick = () => window.print();
+$("rrange").onchange = () => { $("rcustom").hidden = $("rrange").value !== "custom"; if ($("rrange").value !== "custom") runReport(); };
+$("rscope").onchange = () => {
+  const s = $("rscope").value; REP.who = null; $("rwho").value = "";
+  $("rwhobox").hidden = !["department", "person"].includes(s);
+  $("rwholabel").textContent = T(s === "person" ? "Person" : "Department");
+  if ($("rwhobox").hidden) runReport(); else $("rwho").focus();
+};
+let rwhoTimer = null;
+$("rwho").addEventListener("input", () => {
+  REP.who = null; clearTimeout(rwhoTimer);
+  const q = $("rwho").value.trim(), box = $("rsugg");
+  if (q.length < 2) { box.hidden = true; return; }
+  rwhoTimer = setTimeout(async () => {
+    const type = $("rscope").value === "person" ? "user" : "department";
+    const found = await api(`/api/web/sign/people?type=${type}&q=${encodeURIComponent(q)}`).catch(() => []);
+    box.innerHTML = found.length ? found.map((p, i) => `<button type="button" data-i="${i}" data-no-i18n>${esc(p.name)}<small>${esc(p.email || p.detail || "")}</small></button>`).join("")
+                                 : `<button type="button" disabled>${esc(T("No matches"))}</button>`;
+    box.hidden = false;
+    box.querySelectorAll("[data-i]").forEach(b => b.onclick = () => {
+      const p = found[+b.dataset.i]; REP.who = { key: type === "user" ? p.email : p.key, name: p.name };
+      $("rwho").value = p.name; box.hidden = true; runReport();
+    });
+  }, 250);
+});
+$("rgo").onclick = () => runReport();
+function reportUrl() {
+  const p = new URLSearchParams(), r = $("rrange").value, t = new Date();
+  if (r === "custom") { p.set("from", $("rfrom").value); p.set("to", $("rto").value); }
+  else if (r === "year") { p.set("from", `${t.getFullYear()}-01-01`); p.set("to", isoDay(t)); }
+  else { p.set("from", isoDay(new Date(t.getTime() - (+r - 1) * 86400000))); p.set("to", isoDay(t)); }
+  const s = DATA.admin ? $("rscope").value : "mine";
+  p.set("scope", s);
+  if (["department", "person"].includes(s)) {
+    if (!REP.who) throw new Error(T(s === "person" ? "Choose a person first." : "Choose a department first."));
+    p.set("key", REP.who.key); p.set("name", REP.who.name);
+  }
+  return "/api/web/sign/report?" + p;
+}
+async function runReport() {
+  const body = $("rbody");
+  let url;
+  try { url = reportUrl(); } catch (e) { body.innerHTML = `<div class="panel"><p class="err" style="margin:0">${esc(e.message)}</p></div>`; return; }
+  body.innerHTML = `<div class="empty"><span class="spin"></span></div>`;
+  $("rgo").disabled = true;
+  try { drawReport(await api(url)); }
+  catch (e) { body.innerHTML = `<div class="panel"><p class="err" style="margin:0">${esc(e.message)}</p></div>`; }
+  finally { $("rgo").disabled = false; }
+}
+function drawReport(R) {
+  const t = R.totals, who = R.scope === "mine" ? T("Requests you sent") : R.scope === "all" ? T("Requests sent by everyone") : `${T("Requests sent by")} ${R.label}`;
+  $("rsub").innerHTML = `${esc(who)} · ${esc(day(R.from + "T12:00:00"))} – ${esc(day(R.to + "T12:00:00"))} · <span style="color:var(--faint)">${esc(T("Generated"))} ${esc(when(R.generatedAt))}</span>`;
+  const tile = (icon, tone, label, v, d) => `<div class="stat" style="--tc:${tone}"><span class="k">${ic(icon)}${esc(T(label))}</span><span class="v">${v}</span><span class="d">${d}</span></div>`;
+  if (!t.sent) {
+    $("rbody").innerHTML = `<div class="panel"><div class="empty">${ic("chart-column", "")}<p>${esc(T("No requests were sent in this period."))}</p></div></div>`;
+    return;
+  }
+  const statusRows = [["completed", "Completed", t.completed], ["in_progress", "In progress", t.in_progress], ["declined", "Declined", t.declined],
+                      ["cancelled", "Cancelled", t.cancelled], ["expired", "Expired", t.expired]];
+  const maxS = Math.max(...statusRows.map(r => r[2]), 1);
+  const slowMax = Math.max(...R.slowest.map(p => p.avgHours), 1);
+  $("rbody").innerHTML = `<div class="rgrid">
+    <div class="span12 stats rstats">
+      ${tile("send", "var(--accent)", "Sent", t.sent, `${t.signers} ${esc(T(t.signers === 1 ? "signer" : "signers"))}`)}
+      ${tile("circle-check", "var(--ok)", "Completed", t.completed, t.completionRate == null ? esc(T("None finished yet")) : `${t.completionRate}% ${esc(T("of finished requests"))}`)}
+      ${tile("hourglass", "#db2777", "Time to finish", esc(dur(t.avgHoursToComplete)), t.medianHoursToComplete == null ? esc(T("Average")) : `${esc(T("Average · typical"))} ${esc(dur(t.medianHoursToComplete))}`)}
+      ${tile("signature", "var(--s1)", "Time to sign", esc(dur(t.avgHoursToSign)), `${esc(T("Average per person"))} · ${t.signatures} ${esc(T("signatures"))}`)}
+      ${tile("clock", "var(--warn)", "Waiting a long time", t.stuck, `${esc(T("Open for more than"))} ${t.stuckDays} ${esc(T("days"))}`)}
+    </div>
+    <section class="panel span8"><h2>${ic("chart-column")}${esc(T(R.trend.by === "month" ? "Sent and completed by month" : "Sent and completed by week"))}</h2>
+      <div class="legend"><span><i style="background:var(--s1)"></i>${esc(T("Sent"))}</span><span><i style="background:var(--s2)"></i>${esc(T("Completed"))}</span>
+        <button class="linkbtn noprint" type="button" id="rtbl" style="margin-left:auto">${esc(T("Show as table"))}</button></div>
+      <div class="chart" id="rchart"></div><div id="rtable" hidden></div></section>
+    <section class="panel span4"><h2>${ic("file-text")}${esc(T("Where requests stand"))}</h2>
+      <div class="hbars">${statusRows.map(([k, label, n]) => `<div class="hb"><span class="nm">${esc(T(label))}</span>
+        <span class="track"><i style="width:${n ? Math.max(1.5, n / maxS * 100) : 0}%"></i></span><span class="val">${n}</span></div>`).join("")}</div></section>
+    <section class="panel span6"><h2>${ic("clock")}${esc(T("Slowest to sign"))}<small>${esc(T("average time from email to signature"))}</small></h2>
+      ${R.slowest.length ? `<div class="hbars">${R.slowest.map(p => `<div class="hb"><span class="nm" data-no-i18n title="${esc(p.email)}">${esc(p.name)}</span>
+        <span class="track"><i style="width:${p.avgHours / slowMax * 100}%"></i></span>
+        <span class="val">${esc(dur(p.avgHours))}${p.open ? ` <small>· ${p.open} ${esc(T("open"))}</small>` : ""}</span></div>`).join("")}</div>`
+        : `<p class="note" style="margin:0">${esc(T("Nobody has signed yet in this period."))}</p>`}</section>
+    <section class="panel span6"><h2>${ic("hourglass")}${esc(T("Still waiting"))}<small>${R.waiting.length} ${esc(T("open"))}</small></h2>
+      ${R.waiting.length ? `<table class="t"><thead><tr><th>${esc(T("Document"))}</th><th>${esc(T("Waiting on"))}</th><th class="n">${esc(T("Days"))}</th></tr></thead><tbody>
+        ${R.waiting.slice(0, 12).map(w => `<tr${R.scope === "mine" ? ` data-id="${w.id}"` : ""}><td data-no-i18n>${esc(w.title)}${R.scope !== "mine" ? `<br><small style="color:var(--muted)">${esc(w.sender)}</small>` : ""}</td>
+          <td data-no-i18n>${esc(w.waitingOn.join(", ") || "–")}</td><td class="n"${w.days > t.stuckDays ? ' style="color:var(--warn);font-weight:700"' : ""}>${w.days}</td></tr>`).join("")}</tbody></table>`
+        : `<p class="note" style="margin:0">${ic("circle-check")}${esc(T("Nothing is waiting. Everything sent in this period is finished."))}</p>`}</section>
+    ${R.senders.length ? `<section class="panel span12"><h2>${ic("users")}${esc(T("By sender"))}</h2><table class="t"><thead><tr><th>${esc(T("Sender"))}</th>
+      <th class="n">${esc(T("Sent"))}</th><th class="n">${esc(T("Completed"))}</th><th class="n">${esc(T("Average time to finish"))}</th></tr></thead><tbody>
+      ${R.senders.map(s => `<tr><td data-no-i18n>${esc(s.name)}</td><td class="n">${s.sent}</td><td class="n">${s.completed}</td><td class="n">${esc(dur(s.avgHours))}</td></tr>`).join("")}</tbody></table></section>` : ""}
+  </div>`;
+  trendChart($("rchart"), R.trend);
+  $("rtable").innerHTML = `<table class="t"><thead><tr><th>${esc(T(R.trend.by === "month" ? "Month" : "Week of"))}</th><th class="n">${esc(T("Sent"))}</th><th class="n">${esc(T("Completed"))}</th></tr></thead>
+    <tbody>${R.trend.rows.map(r => `<tr><td>${esc(periodLabel(r.start, R.trend.by))}</td><td class="n">${r.sent}</td><td class="n">${r.completed}</td></tr>`).join("")}</tbody></table>`;
+  $("rtbl").onclick = () => { const show = $("rtable").hidden; $("rtable").hidden = !show; $("rchart").hidden = show; $("rtbl").textContent = T(show ? "Show as chart" : "Show as table"); };
+  $("rbody").querySelectorAll("tr[data-id]").forEach(tr => tr.onclick = () => openDetail(tr.dataset.id));
+}
+const periodLabel = (iso, by) => new Date(iso + "T12:00:00").toLocaleDateString(undefined, by === "month" ? { month: "short", year: "2-digit" } : { day: "numeric", month: "short" });
+function trendChart(box, trend) {
+  // grouped bars, one y axis from zero; thin bars with rounded tops, 2px gap between the pair; hover shows the numbers
+  const rows = trend.rows, W0 = 640, H0 = 230, L = 30, Rm = 8, Tm = 10, B = 26;
+  const max = Math.max(1, ...rows.map(r => Math.max(r.sent, r.completed)));
+  const step = max <= 5 ? 1 : max <= 10 ? 2 : Math.ceil(max / 5 / 5) * 5, top = Math.ceil(max / step) * step;
+  const pw = (W0 - L - Rm) / rows.length, bw = Math.max(3, Math.min(18, (pw - 10) / 2)), y = v => Tm + (H0 - Tm - B) * (1 - v / top);
+  const bar = (x, v, color) => {
+    if (!v) return "";
+    const y0 = H0 - B, y1 = y(v), r = Math.min(4, bw / 2, y0 - y1);
+    return `<path d="M${x},${y0} V${y1 + r} Q${x},${y1} ${x + r},${y1} H${x + bw - r} Q${x + bw},${y1} ${x + bw},${y1 + r} V${y0} Z" fill="${color}"/>`;
+  };
+  const every = Math.ceil(rows.length / 10);
+  let svg = "";
+  for (let v = 0; v <= top; v += step) svg += `<line class="gl" x1="${L}" x2="${W0 - Rm}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+  rows.forEach((r, i) => {
+    const cx = L + pw * i + pw / 2;
+    svg += bar(cx - bw - 1, r.sent, "var(--s1)") + bar(cx + 1, r.completed, "var(--s2)");
+    if (i % every === 0) svg += `<text class="ax" x="${cx}" y="${H0 - 8}" text-anchor="middle">${esc(periodLabel(r.start, trend.by))}</text>`;
+    svg += `<rect class="hit" data-i="${i}" x="${L + pw * i}" y="${Tm}" width="${pw}" height="${H0 - Tm - B}" rx="6"/>`;
+  });
+  box.innerHTML = `<svg viewBox="0 0 ${W0} ${H0}" role="img" aria-label="${esc(T("Sent and completed requests over time"))}">${svg}</svg><div class="tip" hidden></div>`;
+  const tip = box.querySelector(".tip");
+  box.querySelectorAll(".hit").forEach(h => {
+    const show = () => {
+      const r = rows[+h.dataset.i], bb = h.getBoundingClientRect(), cb = box.getBoundingClientRect();
+      tip.innerHTML = `<b>${esc(T(trend.by === "month" ? "" : "Week of"))} ${esc(periodLabel(r.start, trend.by))}</b><i style="background:var(--s1)"></i>${esc(T("Sent"))} ${r.sent}<br><i style="background:var(--s2)"></i>${esc(T("Completed"))} ${r.completed}`;
+      tip.style.left = `${bb.left - cb.left + bb.width / 2}px`; tip.style.top = `${bb.top - cb.top + 8}px`; tip.hidden = false;
+    };
+    h.addEventListener("mouseenter", show); h.addEventListener("mouseleave", () => tip.hidden = true);
+  });
+}
+
+// ---------------------------------------------------------------- one document (drawer)
+function closeDrawer() { $("drawer").hidden = $("shade").hidden = true; }
+$("shade").onclick = closeDrawer;
+async function openDetail(id) {
+  const d = await api(`/api/web/sign/${id}`).catch(e => { toast(e.message); });
+  if (!d) return;
+  if (d.status === "draft") { openWizard(d); return; }
+  const dr = $("drawer");
+  const people = d.recipients.map(r => `<div class="who"><span class="dot" style="background:${r.color}"></span>
+      <div><b data-no-i18n>${esc(r.name)}</b><small data-no-i18n>${esc(r.email)}</small>
+      <small>${esc(T(r.role === "cc" ? "Gets a copy" : (d.sequential ? `Signer ${r.order}` : "Signer")))}${r.internal ? " · " + esc(T("colleague")) : ""}</small>
+      ${r.onBehalfOf ? `<small class="for">${ic("users")} ${esc(T("Signing for"))} <span data-no-i18n title="${esc(r.onBehalfOf.email || "")}">${esc(r.onBehalfOf.name)}</span> · ${esc(T("they're in copy"))}</small>` : ""}
+      ${r.declineReason ? `<small class="err" data-no-i18n>“${esc(r.declineReason)}”</small>` : ""}
+      ${r.remindedAt && r.status !== "signed" ? `<small>${esc(T("Last reminded"))} ${esc(when(r.remindedAt))}</small>` : ""}</div>
+      <div style="display:grid;gap:4px;justify-items:end">${r.role === "cc" ? "" : `<span class="pill ${r.status}" title="${esc(when(r.signedAt || r.viewedAt || r.sentAt))}">${esc(T(RSTATUS[r.status] || r.status))}</span>`}
+      <div style="display:flex;gap:4px">${d.status === "sent" && r.role === "signer" && ["sent", "viewed"].includes(r.status) ? `<button class="btn ghost" type="button" data-remind="${r.id}" style="padding:3px 8px;font-size:12.5px">${ic("bell")}${esc(T("Remind"))}</button>` : ""}
+      ${d.status === "sent" && !["signed", "declined"].includes(r.status) ? `<span class="more"><button class="btn ghost" type="button" data-more="${r.id}" aria-haspopup="menu" title="${esc(T("Replace or remove"))}" style="padding:3px 7px">${ic("ellipsis")}</button></span>` : ""}</div></div></div>`).join("");
+  const hist = d.events.slice().reverse().map(e => `<div><time>${esc(when(e.at))}</time><span>${esc(T(ACTION[e.action] || e.action))}${e.detail ? ` · <span data-no-i18n>${esc(e.detail)}</span>` : ""}</span></div>`).join("");
+  dr.innerHTML = `<header><div style="flex:1"><h2 data-no-i18n>${esc(d.title)}</h2><div class="sub"><span class="pill ${d.status}">${esc(T(STATUS[d.status]))}</span>
+        <span>${esc(T("Sent"))} ${esc(day(d.sentAt))}</span>${d.status === "sent" && d.expiresAt ? `<span>${esc(T("Expires"))} ${esc(day(d.expiresAt))}</span>` : ""}
+        ${DATA.admin ? `<span title="${esc(T("Only administrators see this"))}" style="font-family:ui-monospace,Consolas,monospace;font-size:11.5px">${esc(T("Envelope"))} ${esc(d.id)}</span>` : ""}</div></div>
+      <button class="btn ghost" type="button" id="dx">${ic("x")}</button></header>
+    <div class="body">${d.status === "returned" && d.returned ? `<div class="retbox">
+        <div>${ic("message-square")} <b data-no-i18n>${esc(d.returned.name)}</b> ${esc(T("sent it back for changes"))} · <span class="sub">${esc(when(d.returned.at))}</span></div>
+        <q data-no-i18n>${esc(d.returned.comment)}</q>
+        <div style="color:var(--muted)">${esc(T("Signing is paused. Make the corrections and send it again: it goes to"))} <span data-no-i18n>${esc(d.returned.name.split(" ")[0])}</span> ${esc(T("first, then everyone signs the corrected version."))}</div>
+        <div class="acts2"><button class="btn primary" type="button" id="fix">${ic("square-pen")}${esc(T("Make changes and resend"))}</button></div></div>` : ""}
+      <div id="rbox"></div>${d.voidReason ? `<div class="warnbox" data-no-i18n>${esc(d.voidReason)}</div>` : ""}
+      <div><h3>${esc(T("People"))}</h3>${people}</div>
+      ${d.message ? `<div><h3>${esc(T("Message"))}</h3><p data-no-i18n style="margin:6px 0 0">${esc(d.message)}</p></div>` : ""}
+      <div><h3>${esc(T("History"))}</h3><div class="hist" style="margin-top:8px">${hist}</div></div></div>
+    <div class="acts">
+      <button class="btn" type="button" id="dtpl">${ic("copy")}${esc(T("Save as template"))}</button>
+      <button class="btn${d.status === "completed" ? " primary" : ""}" type="button" id="share">${ic("send")}${esc(T("Send by email"))}</button>
+      ${d.status === "sent" && d.recipients.some(r => r.role === "signer" && r.status === "signed") ? `<a class="btn" id="dpreview" target="_blank" rel="noopener" href="/api/web/sign/${d.id}/preview">${ic("eye")}${esc(T("Preview with signatures so far"))}</a>` : ""}
+      <a class="btn" href="/api/web/sign/${d.id}/download">${ic("download")}${esc(T(d.status === "completed" ? "Download signed copy" : "Download original"))}</a>
+      ${d.status === "sent" && d.recipients.some(r => r.role === "signer" && ["sent", "viewed"].includes(r.status)) ? `<button class="btn" type="button" id="remind">${ic("bell")}${esc(T("Remind everyone who hasn't signed"))}</button>` : ""}
+      ${["sent", "returned"].includes(d.status) ? `
+      <button class="btn danger" type="button" id="void">${ic("x")}${esc(T("Cancel request"))}</button>` : ""}</div>`;
+  dr.hidden = $("shade").hidden = false;
+  $("dx").onclick = closeDrawer;
+  $("share").onclick = () => compose(d);
+  if ($("fix")) $("fix").onclick = () => openWizard(d);
+  $("dtpl").onclick = () => saveTemplate(d);
+  const remindBox = who => {                       // who: one recipient, or null for everyone who hasn't signed
+    const names = who ? [who.name] : d.recipients.filter(r => r.role === "signer" && ["sent", "viewed"].includes(r.status)).map(r => r.name);
+    $("rbox").innerHTML = `<div class="sel" style="background:var(--warnbg)"><b>${ic("bell")} ${esc(T("Send a reminder to"))} <span data-no-i18n>${esc(names.join(", "))}</span></b>
+      <textarea id="rnote" rows="3" maxlength="1000" placeholder="${esc(T("Add a note (optional), e.g. We need this signed by Friday."))}" data-no-i18n></textarea>
+      <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" type="button" id="rcancel">${esc(T("Cancel"))}</button>
+      <button class="btn primary" type="button" id="rsend">${ic("send")}${esc(T("Send reminder"))}</button></div><span class="err" id="rerr"></span></div>`;
+    $("rbox").scrollIntoView({ block: "nearest" }); $("rnote").focus();
+    $("rcancel").onclick = () => $("rbox").innerHTML = "";
+    $("rsend").onclick = async () => {
+      $("rsend").disabled = true;
+      try {
+        const x = await api(`/api/web/sign/${d.id}/remind`, { method: "POST", body: JSON.stringify({ recipient: who ? who.id : null, message: $("rnote").value }) });
+        toast(`${T("Reminder sent to")} ${x.names.join(", ")}${x.skipped.length ? ` · ${T("not again yet:")} ${x.skipped.join(", ")}` : ""}`);
+        openDetail(d.id);
+      } catch (e) { $("rerr").textContent = e.message; $("rsend").disabled = false; }
+    };
+  };
+  if ($("remind")) $("remind").onclick = () => remindBox(null);
+  dr.querySelectorAll("[data-remind]").forEach(b => b.onclick = () => remindBox(d.recipients.find(r => r.id === +b.dataset.remind)));
+  dr.querySelectorAll("[data-more]").forEach(b => b.onclick = ev => {
+    ev.stopPropagation();
+    document.querySelectorAll(".menu").forEach(m => m.remove());
+    const who = d.recipients.find(r => r.id === +b.dataset.more);
+    const menu = document.createElement("div"); menu.className = "menu"; menu.setAttribute("role", "menu");
+    menu.innerHTML = `<button type="button" role="menuitem" data-act="replace">${ic("repeat")}${esc(T("Replace with someone else"))}</button>
+      <button type="button" role="menuitem" data-act="remove" class="danger">${ic("user-x")}${esc(T("Remove from this request"))}</button>`;
+    b.parentElement.appendChild(menu); menu.querySelector("button").focus();
+    menu.querySelectorAll("[data-act]").forEach(x => x.onclick = () => { menu.remove(); changeBox(d, who, x.dataset.act); });
+    setTimeout(() => document.addEventListener("click", function off() { menu.remove(); document.removeEventListener("click", off); }), 0);
+    menu.addEventListener("keydown", e => { if (e.key === "Escape") { menu.remove(); b.focus(); } });
+  });
+  if ($("void")) $("void").onclick = async () => {
+    const reason = prompt(T("Why are you cancelling it? The signers will see this."), "");
+    if (reason === null) return;
+    try { await api(`/api/web/sign/${d.id}/void`, { method: "POST", body: JSON.stringify({ reason }) }); toast(T("Cancelled")); closeDrawer(); load(); } catch (e) { toast(e.message); }
+  };
+}
+
+// replace someone who can't sign (on leave, left, wrong person) or take them off the request
+function changeBox(d, who, act) {
+  const box = $("rbox"), rm = act === "remove", first = (who.name || who.email).split(" ")[0];
+  box.innerHTML = `<div class="chg${rm ? " rm" : ""}" id="chg"><b>${ic(rm ? "user-x" : "repeat")}${esc(T(rm ? "Remove" : "Replace"))} <span data-no-i18n>${esc(who.name || who.email)}</span></b>
+    ${rm ? `<p class="note" style="margin:0">${esc(T(who.role === "cc" ? "They won't get the signed copy." : "Their signature boxes are taken off the document. If everyone else has signed, the document is finished straight away."))}</p>`
+         : `<div class="who2"><label class="f">${esc(T("New person"))}<input type="text" id="cwho" placeholder="${esc(T("Search staff by name, or type an email"))}" autocomplete="off" data-no-i18n></label>
+              <div class="sugg" id="csugg" hidden></div></div>
+            <p class="note" style="margin:0">${esc(T(who.role === "cc" ? "They'll get the signed copy instead." : "Their signature boxes move to the new person, who gets their own link. The old link stops working."))}</p>`}
+    <label class="f">${esc(T("Reason (optional)"))}<input type="text" id="creason" maxlength="300" placeholder="${esc(T("e.g. On leave until 10 January"))}" data-no-i18n></label>
+    <label class="chk"><input type="checkbox" id="cnotify" checked>${esc(T("Tell"))} <span data-no-i18n>${esc(first)}</span> ${esc(T("they don't need to sign any more"))}</label>
+    <span class="err" id="cerr"></span>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" type="button" id="ccancel">${esc(T("Cancel"))}</button>
+      <button class="btn primary" type="button" id="cgo"${rm ? ' style="background:var(--no);border-color:var(--no)"' : ""}>${ic(rm ? "user-x" : "send")}${esc(T(rm ? "Remove" : "Replace and send"))}</button></div></div>`;
+  box.scrollIntoView({ block: "nearest" });
+  let pick = null, timer = null;
+  const inp = $("cwho");
+  if (inp) {
+    inp.focus();
+    inp.addEventListener("input", () => {
+      pick = null; clearTimeout(timer);
+      const q = inp.value.trim(), sg = $("csugg");
+      if (q.length < 2) { sg.hidden = true; return; }
+      timer = setTimeout(async () => {
+        const found = await api(`/api/web/sign/people?type=user&q=${encodeURIComponent(q)}`).catch(() => []);
+        if (!found.length) { sg.hidden = true; return; }
+        sg.innerHTML = found.map((p, i) => `<button type="button" data-i="${i}" data-no-i18n>${esc(p.name)}<small>${esc([p.email, p.title, p.department].filter(Boolean).join(" · "))}</small></button>`).join("");
+        sg.hidden = false;
+        sg.querySelectorAll("[data-i]").forEach(b => b.onclick = () => { pick = found[+b.dataset.i]; inp.value = `${pick.name} <${pick.email}>`; sg.hidden = true; $("creason").focus(); });
+      }, 250);
+    });
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("cgo").click(); } });
+  } else $("creason").focus();
+  $("ccancel").onclick = () => box.innerHTML = "";
+  $("cgo").onclick = async () => {
+    const err = $("cerr"); err.textContent = "";
+    const body = { action: act, reason: $("creason").value, notify: $("cnotify").checked };
+    if (!rm) {
+      const typed = inp.value.trim(), m = typed.match(/<([^>]+)>$/);
+      body.email = pick ? pick.email : (m ? m[1] : typed);
+      body.name = pick ? pick.name : (m ? typed.replace(/<[^>]+>$/, "").trim() : "");
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(body.email)) { err.textContent = T("Pick a colleague from the list or type an email address."); inp.focus(); return; }
+    }
+    $("cgo").disabled = true;
+    try {
+      const x = await api(`/api/web/sign/${d.id}/recipient/${who.id}`, { method: "POST", body: JSON.stringify(body) });
+      toast(rm ? `${x.removed} ${T("removed")}` : `${x.replaced} ${T("replaced by")} ${x.by}`);
+      await openDetail(d.id); load();
+    } catch (e) { err.textContent = e.message; $("cgo").disabled = false; }
+  };
+}
+
+// ---------------------------------------------------------------- send by email (compose + live preview)
+const KIND = { user: "", group: "group", department: "department", email: "" };
+function compose(d) {
+  const signed = d.status === "completed";
+  const S = { targets: [], style: "card", visible: false,
+              subject: signed ? "Signed: {document}" : "{document}",
+              message: signed ? "Hi {first name},\n\nPlease find attached the signed copy of {document}. It ends with a certificate of completion showing who signed and when.\n\nKind regards,\n{sender}"
+                              : "Hi {first name},\n\nPlease find attached {document}.\n\nKind regards,\n{sender}" };
+  const m = document.createElement("div");
+  m.className = "modal";
+  m.innerHTML = `<div class="compose" role="dialog" aria-modal="true">
+    <header>${ic("send", "")}<h2>${esc(T("Send by email"))}: <span data-no-i18n>${esc(d.title)}</span></h2><button class="btn ghost" type="button" data-x>${ic("x")}</button></header>
+    <div class="cols"><div class="form">
+      <label class="f">${esc(T("To"))}<div class="chips" id="chips"><input type="text" id="cq" placeholder="${esc(T("Search people, groups, departments or type an email"))}" autocomplete="off"></div></label>
+      <div class="sub" id="reach"></div>
+      <label class="f">${esc(T("Subject"))}<input type="text" id="csub" maxlength="200" data-no-i18n></label>
+      <label class="f">${esc(T("Message"))}<textarea id="cmsg" rows="9" maxlength="8000" data-no-i18n></textarea></label>
+      <div class="ins">${esc(T("Insert:"))} ${["first name", "name", "document", "sender"].map(k => `<button type="button" data-ins="{${k}}">{${esc(T(k))}}</button>`).join("")}</div>
+      <p class="note" style="margin:0">${ic("user")}<span>${esc(T("With {first name} or {name} in it, everyone gets their own email. Otherwise one email goes to everyone."))}</span></p>
+      <label class="switch"><input type="checkbox" id="cvis">${esc(T("Recipients can see each other"))}</label>
+    </div>
+    <div class="pv"><div style="display:flex;align-items:center;gap:10px"><h3 style="flex:1">${esc(T("Preview"))}</h3>
+        <span class="seg" id="cstyle"><button type="button" data-s="card" class="on">${esc(T("Card"))}</button><button type="button" data-s="plain">${esc(T("Plain"))}</button></span></div>
+      <div class="subj" id="psub" data-no-i18n></div><iframe id="pframe" sandbox title="${esc(T("Email preview"))}"></iframe>
+      <div class="sub" id="pfor"></div></div></div>
+    <footer><span class="att">${ic("paperclip")}<span id="patt" data-no-i18n></span></span><span class="err" id="cerr"></span>
+      <button class="btn" type="button" data-x>${esc(T("Cancel"))}</button><button class="btn primary" type="button" id="csend">${ic("send")}${esc(T("Send"))}</button></footer></div>`;
+  document.body.appendChild(m);
+  const q = id => m.querySelector("#" + id);
+  q("csub").value = S.subject; q("cmsg").value = S.message;
+  m.querySelectorAll("[data-x]").forEach(b => b.onclick = () => m.remove());
+  m.addEventListener("keydown", e => { if (e.key === "Escape") m.remove(); });
+  let lastFocus = q("cmsg");
+  [q("csub"), q("cmsg")].forEach(el => el.addEventListener("focus", () => lastFocus = el));
+  m.querySelectorAll("[data-ins]").forEach(b => b.onmousedown = e => {
+    e.preventDefault(); const el = lastFocus, t = b.dataset.ins, a = el.selectionStart ?? el.value.length;
+    el.value = el.value.slice(0, a) + t + el.value.slice(el.selectionEnd ?? a); el.focus(); el.selectionStart = el.selectionEnd = a + t.length; refresh(); });
+  q("cstyle").querySelectorAll("button").forEach(b => b.onclick = () => { S.style = b.dataset.s; q("cstyle").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); refresh(); });
+  q("cvis").onchange = e => S.visible = e.target.checked;
+  q("csub").oninput = q("cmsg").oninput = () => refresh();
+  // recipients: chips with search
+  const chips = q("chips"), input = q("cq");
+  const drawChips = () => {
+    chips.querySelectorAll(".chip").forEach(c => c.remove());
+    S.targets.forEach((t, i) => { const c = document.createElement("span"); c.className = "chip"; c.setAttribute("data-no-i18n", "");
+      c.innerHTML = `${esc(t.name)}${KIND[t.type] ? ` <em>${esc(T(KIND[t.type]))}</em>` : ""}<button type="button" title="${esc(T("Remove"))}">×</button>`;
+      c.querySelector("button").onclick = () => { S.targets.splice(i, 1); drawChips(); refresh(true); }; chips.insertBefore(c, input); });
+  };
+  const add = t => { if (!S.targets.some(x => x.type === t.type && x.key.toLowerCase() === t.key.toLowerCase())) S.targets.push(t); input.value = ""; closeBox(); drawChips(); refresh(true); input.focus(); };
+  let box = null, items = [], idx = -1, timer = null;
+  const closeBox = () => { box?.remove(); box = null; idx = -1; };
+  const addTyped = () => { const v = input.value.trim().replace(/[,;]$/, ""); if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { add({ type: "email", key: v, name: v }); return true; } return false; };
+  input.addEventListener("input", () => {
+    clearTimeout(timer); const v = input.value.trim();
+    if (/[,;\s]$/.test(input.value) && addTyped()) return;
+    if (v.length < 2 || v.includes("@")) { closeBox(); return; }
+    timer = setTimeout(async () => {
+      items = await api("/api/web/sign/people?type=any&q=" + encodeURIComponent(v)).catch(() => []);
+      closeBox(); if (!items.length || input !== document.activeElement) return;
+      box = document.createElement("div"); box.className = "sugg";
+      box.innerHTML = items.map((p, i) => `<button type="button" data-i="${i}" data-no-i18n>${esc(p.name)} ${KIND[p.type] ? `<em style="color:var(--accent);font-style:normal;font-size:12px">${esc(T(KIND[p.type]))}</em>` : ""}<small>${esc(p.detail || "")}</small></button>`).join("");
+      box.querySelectorAll("button").forEach(b => b.onmousedown = ev => { ev.preventDefault(); const p = items[+b.dataset.i]; add({ type: p.type, key: p.key, name: p.name, email: p.email }); });
+      chips.appendChild(box);
+    }, 250);
+  });
+  input.addEventListener("keydown", ev => {
+    if (ev.key === "Backspace" && !input.value && S.targets.length) { S.targets.pop(); drawChips(); refresh(true); return; }
+    if (box && (ev.key === "ArrowDown" || ev.key === "ArrowUp")) { ev.preventDefault(); idx = (idx + (ev.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+      box.querySelectorAll("button").forEach((b, i) => b.classList.toggle("on", i === idx)); return; }
+    if (ev.key === "Enter") { ev.preventDefault(); if (box && idx >= 0) { const p = items[idx]; add({ type: p.type, key: p.key, name: p.name, email: p.email }); } else addTyped(); }
+  });
+  input.addEventListener("blur", () => setTimeout(() => { closeBox(); addTyped(); }, 150));
+  chips.onclick = e => { if (e.target === chips) input.focus(); };
+  // live preview (rendered by VIRA, exactly as sent)
+  let pt = null, seq = 0;
+  async function refresh(count) {
+    clearTimeout(pt);
+    pt = setTimeout(async () => {
+      const my = ++seq;
+      const body = { targets: S.targets, subject: q("csub").value, message: q("cmsg").value, style: S.style, count: !!count && S.targets.some(t => t.type !== "email") };
+      const x = await api(`/api/web/sign/${d.id}/share/preview`, { method: "POST", body: JSON.stringify(body) }).catch(e => ({ error: e.message }));
+      if (my !== seq) return;
+      if (x.html !== undefined) { q("pframe").srcdoc = x.html; q("psub").textContent = x.subject; q("patt").textContent = x.file + (x.signed ? "" : " · " + T("not signed yet")); }
+      if (count || !S.targets.length) {
+        const typed = S.targets.filter(t => t.type === "email").length, dir = S.targets.some(t => t.type !== "email");
+        const n = dir ? x.reach : typed;
+        q("reach").innerHTML = x.error ? `<span class="err">${esc(x.error)}</span>` : n ? `${ic("users")} ${esc(T("Reaches"))} ${n} ${esc(T(n === 1 ? "person" : "people"))}` : "";
+      }
+      const first = S.targets[0];
+      q("pfor").textContent = first ? T("Shown as the first recipient will see it.") : T("Add recipients to see their name filled in.");
+    }, count ? 150 : 400);
+  }
+  refresh(true);
+  q("csend").onclick = async () => {
+    q("cerr").textContent = "";
+    if (!S.targets.length) { q("cerr").textContent = T("Add at least one recipient."); input.focus(); return; }
+    q("csend").disabled = true;
+    try {
+      const x = await api(`/api/web/sign/${d.id}/share`, { method: "POST", body: JSON.stringify({ targets: S.targets, subject: q("csub").value, message: q("cmsg").value, style: S.style, visible: S.visible }) });
+      m.remove(); toast(`${T("Sending to")} ${x.people} ${T(x.people === 1 ? "person" : "people")}`); setTimeout(() => openDetail(d.id), 2500);
+    } catch (e) { q("cerr").textContent = e.message; }
+    finally { q("csend").disabled = false; }
+  };
+  input.focus();
+}
+
+// ---------------------------------------------------------------- the wizard
+let W = null;            // { env, step, people, fields, sel, active, saving }
+const hasForm = () => W.fields.some(f => f.recipient === ME);
+const steps = () => W.tpl ? ["Document", "Roles", "Fields", "Save"] : ["Document", "People", "Fields", ...(hasForm() ? ["Fill in"] : []), "Review"];
+const STEP = () => steps()[W.step];
+// ---------------------------------------------------------------- templates
+function drawTemplates(match, q) {
+  const rows = TPL.filter(t => match(t.name, t.description, t.title, t.owner, ...t.roles.map(r => r.label), ...(t.form || []).map(f => f.label)));
+  const head = `<div class="tplnew"><span class="fic" style="--tc:var(--accent)">${ic("copy", "")}</span><p>${esc(T("Make a template straight from a document: add the roles and their boxes, and a form you fill in each time (names, amounts, dates)."))}</p>
+    <button class="btn primary" type="button" id="tplnew">${ic("plus")}${esc(T("New template"))}</button></div>`;
+  $("list").innerHTML = head + (rows.length ? rows.map(t => `<div class="row tpl" data-tid="${esc(t.id)}">
+      <div class="ctop" style="align-items:flex-start"><img class="tthumb" loading="lazy" alt="" src="/api/web/sign/templates/${esc(t.id)}/thumb">
+        <div style="min-width:0;display:grid;gap:3px"><span class="tname" data-no-i18n>${esc(t.name)}</span>
+          ${t.description ? `<span class="tdesc" data-no-i18n>${esc(t.description)}</span>` : ""}
+          <span class="sub" style="font-size:12px">${t.pages} ${esc(T(t.pages === 1 ? "page" : "pages"))}${t.documents.length > 1 ? ` · ${t.documents.length} ${esc(T("documents"))}` : ""}${t.sequential ? ` · ${esc(T("in order"))}` : ""}</span></div></div>
+      <div class="roles">${t.roles.map(r => `<span class="${r.role}" title="${esc(T(r.role === "cc" ? "Gets a copy" : "Signs"))}">${ic(r.role === "cc" ? "mail" : "signature")}<span data-no-i18n>${esc(r.label)}${r.fixed ? ` · ${esc(r.fixed)}` : ""}</span></span>`).join("")}
+        ${(t.form || []).length ? `<span class="form" title="${esc(T("You fill in"))}: ${esc(t.form.map(f => f.label).join(", "))}">${ic("square-pen")}${t.form.length} ${esc(T("to fill in"))}</span>` : ""}</div>
+      <div class="cfoot"><span>${ic(t.shared ? "users" : "lock")}${esc(T(t.shared ? (t.mine ? "Shared with everyone" : "Shared by") : "Only you"))}${!t.mine ? ` <b data-no-i18n>${esc(t.owner)}</b>` : ""}</span>
+        <span>${t.usedCount ? `${esc(T("Used"))} ${t.usedCount}×` : esc(T("Not used yet"))}</span></div>
+      <div class="tacts"><button class="btn primary sm" type="button" data-use>${ic("plus")}${esc(T("Use"))}</button><span class="sp"></span>
+        ${t.mine ? `<button class="btn sm" type="button" data-layout title="${esc(T("Change its documents, roles, boxes and form"))}">${esc(T("Edit"))}</button>
+        <button class="btn ghost sm" type="button" data-edit title="${esc(T("Rename or share"))}">${ic("square-pen")}</button>
+        <button class="btn ghost sm danger" type="button" data-del title="${esc(T("Delete template"))}">${ic("trash-2")}</button>` : ""}</div></div>`).join("")
+    : `<div class="empty">${ic("copy", "")}<p>${esc(T(q ? "Nothing matches your search." : "No templates yet. Make one with New template, or save any request as a template (from its Review step or its side panel), then start new ones from it with the boxes already in place."))}</p></div>`);
+  $("tplnew").onclick = () => openWizard(null, undefined, {});
+  $("list").querySelectorAll(".tpl").forEach(card => {
+    const t = TPL.find(x => x.id === card.dataset.tid);
+    card.querySelector("[data-use]").onclick = () => useTemplate(t);
+    if (card.querySelector("[data-edit]")) card.querySelector("[data-edit]").onclick = () => editTemplate(t);
+    if (card.querySelector("[data-layout]")) card.querySelector("[data-layout]").onclick = async () => {
+      try { const r = await api(`/api/web/sign/templates/${t.id}/edit`, { method: "POST", body: "{}" });
+            openWizard(await api(`/api/web/sign/${r.id}`), 2, { id: t.id, name: t.name }); } catch (e) { toast(e.message); }
+    };
+    if (card.querySelector("[data-del]")) card.querySelector("[data-del]").onclick = async () => {
+      if (!confirm(`${T("Delete the template")} "${t.name}"? ${T("Requests already made from it aren't affected.")}`)) return;
+      try { await api(`/api/web/sign/templates/${t.id}`, { method: "DELETE" }); toast(T("Template deleted")); load(); } catch (e) { toast(e.message); }
+    };
+  });
+}
+async function useTemplate(t) {
+  try {
+    const r = await api(`/api/web/sign/templates/${t.id}/use`, { method: "POST", body: "{}" });
+    const d = await api(`/api/web/sign/${r.id}`);
+    openWizard(d, 1);                              // straight to People: say who plays each role
+    toast(`${T("Started from")} ${t.name}`);
+  } catch (e) { toast(e.message); }
+}
+function tplDialog(title, inner, okLabel, onOk) {
+  const m = document.createElement("div"); m.className = "modal";
+  m.innerHTML = `<div class="tdlg" role="dialog" aria-modal="true"><header>${ic("copy", "")}<h2>${esc(T(title))}</h2><button class="btn ghost" type="button" data-x>${ic("x")}</button></header>
+    ${inner}<span class="err" id="terr"></span>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" type="button" data-x>${esc(T("Cancel"))}</button><button class="btn primary" type="button" id="tok">${esc(T(okLabel))}</button></div></div>`;
+  document.body.appendChild(m);
+  m.querySelectorAll("[data-x]").forEach(b => b.onclick = () => m.remove());
+  m.addEventListener("keydown", e => { if (e.key === "Escape") m.remove(); });
+  m.querySelector("input")?.focus();
+  m.querySelector("#tok").onclick = async () => {
+    const b = m.querySelector("#tok"); b.disabled = true; m.querySelector("#terr").textContent = "";
+    try { await onOk(m); m.remove(); } catch (e) { m.querySelector("#terr").textContent = e.message; b.disabled = false; }
+  };
+  return m;
+}
+async function saveTemplate(d) {                  // d: the request (its id, title and people)
+  const people = d.recipients || [];
+  if (!people.length) { toast(T("Add the people who sign first.")); return; }
+  const def = (r, i) => r.roleLabel || (r.role === "cc" ? `${T("Copy")} ${i + 1}` : `${T("Signer")} ${i + 1}`);
+  tplDialog("Save as template", `
+    <label class="f">${esc(T("Template name"))}<input type="text" id="tname" maxlength="200" value="${esc(d.title)}" data-no-i18n></label>
+    <label class="f">${esc(T("Description (optional)"))}<textarea id="tdesc" rows="2" maxlength="500" placeholder="${esc(T("e.g. Use for new starters; HR signs last"))}" data-no-i18n></textarea></label>
+    <div class="f"><b>${esc(T("Roles"))}</b><span class="sub" style="font-size:12.5px">${esc(T("Name each person's role. When someone uses the template they choose who plays it, unless you tick 'Always' to keep that person."))}</span>
+      <div class="troles">${people.map((r, i) => `<div class="trole" data-rid="${r.id}"><div><input type="text" class="tlab" maxlength="100" value="${esc(def(r, i))}" aria-label="${esc(T("Role"))}" data-no-i18n>
+        <small>${esc(T(r.role === "cc" ? "Gets a copy" : "Signs"))}</small></div><div><small data-no-i18n>${esc(r.name || "")}</small><small data-no-i18n>${esc(r.email || "")}</small></div>
+        ${r.email ? `<label><input type="checkbox" class="tkeep"><span>${esc(T("Always"))} <b data-no-i18n>${esc(r.name || r.email)}</b></span></label>` : ""}</div>`).join("")}</div></div>
+    <label class="switch"><input type="checkbox" id="tshare">${esc(T("Share with everyone who uses VIRA Sign"))}</label>`, "Save template", async m => {
+    const roles = [...m.querySelectorAll(".trole")].map(x => ({ id: +x.dataset.rid, label: x.querySelector(".tlab").value, keep: !!x.querySelector(".tkeep")?.checked }));
+    const r = await api(`/api/web/sign/${d.id}/template`, { method: "POST", body: JSON.stringify({
+      name: m.querySelector("#tname").value, description: m.querySelector("#tdesc").value, shared: m.querySelector("#tshare").checked, roles }) });
+    toast(`${T("Saved as template")}: ${r.name}`);
+    TPL = await api("/api/web/sign/templates").catch(() => TPL);
+  });
+}
+function editTemplate(t) {
+  tplDialog("Template details", `
+    <label class="f">${esc(T("Template name"))}<input type="text" id="tname" maxlength="200" value="${esc(t.name)}" data-no-i18n></label>
+    <label class="f">${esc(T("Description (optional)"))}<textarea id="tdesc" rows="2" maxlength="500" data-no-i18n>${esc(t.description)}</textarea></label>
+    <label class="switch"><input type="checkbox" id="tshare"${t.shared ? " checked" : ""}>${esc(T("Share with everyone who uses VIRA Sign"))}</label>
+    <p class="note" style="margin:0">${ic("lightbulb")}<span>${esc(T("To change its documents, roles, boxes or form, use Edit on the template."))}</span></p>`, "Save", async m => {
+    await api(`/api/web/sign/templates/${t.id}`, { method: "PATCH", body: JSON.stringify({ name: m.querySelector("#tname").value, description: m.querySelector("#tdesc").value, shared: m.querySelector("#tshare").checked }) });
+    toast(T("Template updated")); load();
+  });
+}
+$("fromtpl").onclick = () => { TAB = "templates"; draw(); $("tabs").scrollIntoView({ block: "nearest", behavior: "smooth" }); };
+function startNew() { openWizard(null); }
+$("new").onclick = startNew;
+const peopleOf = env => env.recipients.map(r => ({ key: "r" + r.id, name: r.name, email: r.email, role: r.role, order: r.order, roleLabel: r.roleLabel || "" }));
+const fieldsOf = env => env.fields.map(f => ({ ...f, recipient: f.recipient === 0 ? ME : "r" + f.recipient }));
+// a person's name in the editor; in the template editor, their role
+const nameOf = p => !p ? "" : W.tpl ? (p.roleLabel || p.name || p.email) : (p.name || p.email || p.roleLabel || "");
+function openWizard(env, step, tpl) {
+  closeDrawer();
+  if (SEALS === null) { SEALS = []; api("/api/web/sign/seals").then(x => { SEALS = x.seals || []; if (W && $("tools")) drawTools(); }).catch(() => {}); }
+  W = { env, step: env ? 1 : 0, people: [], fields: [], sel: null, active: null, dirty: false,
+        tpl: tpl || (env && env.status === "template" ? { id: env.template?.id, name: env.template?.name } : null) };
+  if (env) {
+    W.people = peopleOf(env);
+    W.fields = fieldsOf(env);
+    if (W.people.length && W.fields.length) W.step = 2;
+    if (step !== undefined) W.step = step;
+  }
+  $("wiz").hidden = false;
+  const tb = $("tplbar");
+  tb.hidden = !W.tpl;
+  tb.innerHTML = W.tpl ? `${ic("copy")}<div>${W.tpl.name ? `${esc(T("Changing the template"))} <b data-no-i18n>${esc(W.tpl.name)}</b>. ${esc(T("Requests already made from it aren't affected."))}`
+    : esc(T("New template. Add the documents, name the roles (Employee, Manager…) and place their boxes. Nothing is sent."))}</div>` : "";
+  const rb = $("retbar"), ret = env && env.status === "returned" && env.returned;
+  rb.hidden = !ret;
+  rb.innerHTML = ret ? `${ic("message-square")}<div><b data-no-i18n>${esc(ret.name)}</b> ${esc(T("asked for these changes"))}:<q data-no-i18n>${esc(ret.comment)}</q></div>` : "";
+  render();
+}
+$("close").onclick = async () => {
+  if (W && W.tpl && W.env) {                         // a template being made or changed: keep it only by saving it
+    if (!confirm(T(W.tpl.id ? "Close without saving your changes to the template?" : "Close without saving this template?"))) return;
+    await api(`/api/web/sign/${W.env.id}`, { method: "DELETE" }).catch(() => {});
+  } else if (W && W.env) await save().catch(() => {});
+  $("wiz").hidden = true; $("tplbar").hidden = true; W = null; load();
+};
+function stepsBar() {
+  $("steps").innerHTML = steps().map((s, i) => `<span class="step${i === W.step ? " on" : i < W.step ? " done" : ""}"><b>${i < W.step ? "✓" : i + 1}</b>${esc(T(s))}</span>`).join("");
+  $("back").style.visibility = W.step > 1 || (W.step === 1 && W.env) ? "visible" : "hidden";
+  $("next").hidden = W.step === 0 && !(W.env && W.env.documents && W.env.documents.length);
+  const ret = W.env && W.env.status === "returned" && W.env.returned;
+  $("next").innerHTML = STEP() === "Review" ? `${ic("send")}${esc(T(ret ? "Send corrected version" : "Send"))}`
+    : STEP() === "Save" ? `${ic("copy")}${esc(T(W.tpl.id ? "Save changes" : "Save template"))}` : esc(T("Next"));
+  $("fmsg").textContent = "";
+}
+function render() {
+  stepsBar();
+  ({ Document: stepUpload, People: stepPeople, Roles: stepPeople, Fields: stepFields, "Fill in": stepForm, Review: stepReview, Save: stepSaveTpl })[STEP()]();
+}
+$("back").onclick = async () => { await save().catch(() => {}); W.step--; render(); };
+$("next").onclick = async () => {
+  const msg = $("fmsg");
+  msg.className = "msg"; msg.textContent = "";
+  try {
+    const at = STEP();
+    if (at === "People" || at === "Roles") {
+      readPeople();
+      const signers = W.people.filter(p => p.role === "signer");
+      if (!signers.length) throw new Error(T(W.tpl ? "Add at least one role that signs." : "Add at least one signer."));
+      const seen = new Set();
+      for (const p of W.people) {
+        if (W.tpl) {                              // roles: a name each; a person only if it's always the same one
+          if (!p.roleLabel) throw new Error(T("Name every role, e.g. Employee or Manager."));
+          if (seen.has(p.roleLabel.toLowerCase())) throw new Error(`${T("Two roles are called")} ${p.roleLabel}`);
+          seen.add(p.roleLabel.toLowerCase());
+          if (p.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.email)) throw new Error(`${T("Check the email address for")} ${p.roleLabel}`);
+        } else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.email)) throw new Error(p.email || p.name ? T("Check the email address of") + " " + (p.name || p.email) : `${T("Choose who is")} ${p.roleLabel || T("this person")}`);
+      }
+    }
+    if (at === "Fields") {
+      const missing = W.people.filter(p => p.role === "signer" && !W.fields.some(f => f.recipient === p.key && ["signature", "initials"].includes(f.type)));
+      if (missing.length) {                     // jump to the first person without one and point at "Place signatures"
+        W.active = missing[0].key; drawSigners(); drawTools(); drawPlace();
+        const box = $("place"); box.classList.remove("flash"); void box.offsetWidth; box.classList.add("flash"); box.scrollIntoView({ block: "nearest" });
+        throw new Error(`${missing.map(nameOf).join(", ")} ${T(missing.length === 1 ? "has nowhere to sign yet. Use Place signatures on the left." : "have nowhere to sign yet. Use Place signatures on the left.")}`);
+      }
+      const unnamed = W.fields.find(f => f.recipient === ME && !(f.label || "").trim());
+      if (unnamed) { W.sel = unnamed.id; W.active = ME; drawSigners(); drawTools(); drawFields(); $("slab")?.focus();
+        throw new Error(T("Give each box you fill in a name, e.g. Salary. It's the question you answer before sending.")); }
+      const bare = W.fields.find(f => f.recipient === ME && f.type === "list" && (f.options || []).length < 2);
+      if (bare) { W.sel = bare.id; W.active = ME; drawSigners(); drawTools(); drawFields(); $("sopt")?.focus();
+        throw new Error(T("Give each dropdown at least two choices.")); }
+    }
+    if (at === "Fill in") {
+      readForm();
+      const empty = W.fields.filter(f => f.recipient === ME && f.required && !f.value);
+      if (empty.length) { drawForm(empty[0].id); throw new Error(`${T("Fill in")} ${empty.map(f => f.label).join(", ")}`); }
+    }
+    $("next").disabled = true;
+    await save();
+    if (at === "Save") {
+      const r = await api(`/api/web/sign/${W.env.id}/template`, { method: "POST", body: JSON.stringify({
+        name: $("tname").value, description: $("tdesc").value, shared: $("tshare").checked,
+        roles: W.people.map(p => ({ id: +p.key.slice(1), label: p.roleLabel, keep: !!p.email })) }) });
+      $("wiz").hidden = true; $("tplbar").hidden = true; W = null; TAB = "templates";
+      toast(`${T(r.updated ? "Template updated" : "Template saved")}: ${r.name}`); load(); return;
+    }
+    if (at === "Review") {
+      const ret = W.env.status === "returned" && W.env.returned;
+      await api(`/api/web/sign/${W.env.id}/send`, { method: "POST", body: "{}" });
+      const lead = ret && W.people.find(p => p.role === "signer" && p.email.toLowerCase() === (ret.email || "").toLowerCase());
+      $("wiz").hidden = true; $("retbar").hidden = true; W = null; TAB = "sent";
+      toast(lead ? `${T("Sent back to")} ${lead.name || lead.email} ${T("first")}` : T("Sent for signature")); load(); return;
+    }
+    W.step++; render();
+  } catch (e) {
+    msg.className = "msg err"; msg.textContent = e.message;
+    if (e.data?.form && STEP() === "Review") { W.step = steps().indexOf("Fill in"); render(); $("fmsg").className = "msg err"; $("fmsg").textContent = e.message; }
+  }
+  finally { $("next").disabled = false; }
+};
+async function save() {
+  if (!W || !W.env) return;
+  if (STEP() === "People" || STEP() === "Roles") readPeople();
+  if (STEP() === "Fill in") readForm();
+  $("saved").textContent = T("Saving…");
+  const body = { title: W.env.title, message: W.env.message, emailSubject: W.env.emailSubject || "", sequential: W.env.sequential, expireDays: W.env.expireDays, remindDays: W.env.remindDays,
+                 recipients: W.people.map(p => ({ key: p.key, name: p.name, email: p.email, role: p.role, order: W.env.sequential ? p.order : 1, roleLabel: p.roleLabel || "" })),
+                 fields: W.fields.map(f => ({ recipient: f.recipient, type: f.type, page: f.page, x: f.x, y: f.y, w: f.w, h: f.h, required: f.required, label: f.label,
+                                              ...(f.type === "list" || f.type === "seal" ? { options: f.options || [] } : {}), ...(f.recipient === ME ? { value: f.value || "" } : {}) })) };
+  try { await api(`/api/web/sign/${W.env.id}`, { method: "PUT", body: JSON.stringify(body) }); $("saved").textContent = T("Saved"); }
+  catch (e) { $("saved").textContent = ""; throw e; }
+}
+let saveTimer = null;
+const saveSoon = () => { clearTimeout(saveTimer); saveTimer = setTimeout(() => save().catch(e => toast(e.message)), 900); };
+
+// step 1: the document
+function stepUpload() {
+  const docs = W.env ? W.env.documents || [] : [], pages = docs.reduce((a, d) => a + d.pages, 0);
+  $("stage").innerHTML = `<div class="pane"><h2 style="margin:0">${esc(T(W.tpl ? "Which documents does this template use?" : "Which documents need signing?"))}</h2>
+    <label class="drop${docs.length ? " slim" : ""}" id="drop" tabindex="0">${ic("upload", "")}<b>${esc(T(docs.length ? "Add more documents" : "Drop files here or browse"))}</b>
+      <small>${esc(T("PDF, Word, Excel or PowerPoint, up to 25 MB each. Pick several at once if you like: they're signed together, in the order below."))}</small>
+      <input type="file" id="pick" hidden multiple accept=".pdf,.doc,.docx,.docm,.rtf,.odt,.xls,.xlsx,.ppt,.pptx"></label>
+    <div id="up" style="display:grid;gap:8px"></div>
+    ${docs.length ? `<div class="card docs" id="docs">${docs.map((d, i) => `<div class="doc" data-key="${d.key}">
+        ${docs.length > 1 ? `<span class="grip" tabindex="0" role="button" aria-label="${esc(T("Move"))} ${esc(d.name)}" title="${esc(T("Drag to reorder, or Alt + arrow keys"))}">${ic("grip-vertical")}</span>` : "<span></span>"}
+        <span class="n">${i + 1}</span><span class="fic" style="--tc:var(--accent)">${ic("file-text", "")}</span>
+        <span class="dn" data-no-i18n title="${esc(d.name)}">${esc(d.name)}</span><span class="pg2">${d.pages} ${esc(T(d.pages === 1 ? "page" : "pages"))}</span>
+        <button class="btn ghost" type="button" data-rm="${d.key}" title="${esc(T("Remove"))}" ${docs.length === 1 ? "hidden" : ""}>${ic("x")}</button></div>`).join("")}
+      <div class="dtot">${docs.length} ${esc(T(docs.length === 1 ? "document" : "documents"))} · ${pages} ${esc(T(pages === 1 ? "page" : "pages"))}
+        ${docs.length > 1 ? ` · ${esc(T("signed as one request"))}` : ""}</div></div>` : ""}</div>`;
+  const drop = $("drop");
+  $("pick").onchange = e => { if (e.target.files.length) addFiles([...e.target.files]); };
+  ["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+  drop.addEventListener("drop", e => e.dataTransfer.files.length && addFiles([...e.dataTransfer.files]));
+  if (!docs.length) return;
+  $("docs").querySelectorAll("[data-rm]").forEach(b => b.onclick = () => removeDoc(b.dataset.rm));
+  $("docs").querySelectorAll(".doc .grip").forEach(g => {
+    const row = g.closest(".doc");
+    g.addEventListener("pointerdown", e => dragDoc(e, row));
+    g.addEventListener("keydown", e => {
+      if (!e.altKey || !["ArrowUp", "ArrowDown"].includes(e.key)) return;
+      e.preventDefault();
+      const keys = docs.map(d => d.key), i = keys.indexOf(row.dataset.key), j = i + (e.key === "ArrowUp" ? -1 : 1);
+      if (j < 0 || j >= keys.length) return;
+      [keys[i], keys[j]] = [keys[j], keys[i]];
+      reorderDocs(keys, row.dataset.key);
+    });
+  });
+}
+async function reloadEnv() {                       // after documents change on the server: boxes may have moved pages
+  const env = await api(`/api/web/sign/${W.env.id}`);
+  W.env = env;
+  W.people = peopleOf(env);
+  W.fields = fieldsOf(env);
+}
+async function addFiles(files) {
+  const up = $("up");
+  if (W.env) await save().catch(() => {});
+  for (const file of files) {
+    const line = document.createElement("div"); line.className = "note"; up.appendChild(line);
+    let password = null;
+    for (;;) {
+      line.innerHTML = `<span class="spin"></span><span data-no-i18n>${esc(file.name)}</span>`;
+      const body = new FormData(); body.append("file", file); if (password) body.append("password", password);
+      try {
+        const x = await api(W.env ? `/api/web/sign/${W.env.id}/docs` : `/api/web/sign/upload${W.tpl ? "?template=1" : ""}`, { method: "POST", body });
+        if (x.password_required) {
+          password = await askPassword(line, file, x);
+          if (password === null) { line.innerHTML = `${ic("x")}<span data-no-i18n>${esc(file.name)}</span>&nbsp;${esc(T("skipped"))}`; break; }
+          continue;
+        }
+        if (!W.env) W.env = { id: x.id };
+        line.remove();
+        break;
+      } catch (e) { line.className = "note err"; line.innerHTML = `${ic("x")}<span data-no-i18n>${esc(e.message)}</span>`; break; }
+    }
+  }
+  if (W.env) { await reloadEnv(); W.dirty = true; stepsBar(); stepUpload(); }
+}
+function askPassword(line, file, x) {
+  return new Promise(done => {
+    line.innerHTML = `<form class="pw" autocomplete="off" style="flex:1">${ic("lock")}<span data-no-i18n>${esc(file.name)}</span>
+      <input type="password" placeholder="${esc(T("Password"))}" required><button class="btn primary">${esc(T("Unlock"))}</button><button class="btn" type="button" data-skip>${esc(T("Skip"))}</button>
+      <span class="note${x.wrong ? " err" : ""}" style="flex-basis:100%">${esc(x.wrong ? x.message : T("This file is password-protected. The password is only used to open it; the signed copy won't have a password, so every signer can open it."))}</span></form>`;
+    const f = line.querySelector("form"), i = f.querySelector("input"); i.focus();
+    f.onsubmit = e => { e.preventDefault(); done(i.value); };
+    f.querySelector("[data-skip]").onclick = () => done(null);
+  });
+}
+async function reorderDocs(keys, focusKey) {
+  try {
+    await save().catch(() => {});
+    await api(`/api/web/sign/${W.env.id}/docs`, { method: "PUT", body: JSON.stringify({ order: keys }) });
+    await reloadEnv(); stepUpload();
+    const row = $("docs")?.querySelector(`.doc[data-key="${focusKey}"]`);
+    if (row) { row.classList.add("moved"); row.querySelector(".grip")?.focus(); }
+  } catch (e) { toast(e.message); }
+}
+async function removeDoc(key) {
+  const d = W.env.documents.find(x => x.key === key), boxes = W.fields.filter(f => f.page >= d.start && f.page < d.start + d.pages).length;
+  if (!confirm(`${T("Remove")} ${d.name}?${boxes ? ` ${T("The boxes you placed on its pages are removed too.")}` : ""}`)) return;
+  try { await save().catch(() => {}); await api(`/api/web/sign/${W.env.id}/docs/${key}`, { method: "DELETE" }); await reloadEnv(); stepUpload(); }
+  catch (e) { toast(e.message); }
+}
+function dragDoc(e, row) {                         // same feel as reordering people
+  e.preventDefault();
+  const list = $("docs"), rows = () => [...list.querySelectorAll(".doc")];
+  row.classList.add("dragging"); row.setPointerCapture(e.pointerId);
+  const move = ev => {
+    const others = rows().filter(r => r !== row);
+    const before = others.find(r => { const b = r.getBoundingClientRect(); return ev.clientY < b.top + b.height / 2; });
+    if ((before || list.querySelector(".dtot")) !== row.nextElementSibling) list.insertBefore(row, before || list.querySelector(".dtot"));
+  };
+  const end = () => {
+    row.removeEventListener("pointermove", move); row.removeEventListener("pointerup", end); row.removeEventListener("pointercancel", end);
+    row.classList.remove("dragging");
+    const keys = rows().map(r => r.dataset.key);
+    if (keys.join() !== W.env.documents.map(d => d.key).join()) reorderDocs(keys, row.dataset.key);
+  };
+  row.addEventListener("pointermove", move); row.addEventListener("pointerup", end); row.addEventListener("pointercancel", end);
+}
+
+// step 2: people
+function readPeople() {
+  if (!$("people")) return;
+  W.env.title = $("title").value.trim() || W.env.title;
+  W.env.message = $("message").value;
+  W.env.emailSubject = $("esubj").value.trim();
+  W.env.sequential = $("seq").checked;
+  W.env.expireDays = +$("exp").value || 30;
+  W.env.remindDays = +$("rem").value;
+  W.people = [...$("people").querySelectorAll(".person")].map((row, i) => ({
+    key: row.dataset.key, name: row.querySelector(".nm").value.trim(), email: row.querySelector(".em").value.trim(),
+    role: row.querySelector(".rl").value, order: +(row.querySelector(".ord")?.value || i + 1) || 1,
+    roleLabel: row.querySelector(".lb") ? row.querySelector(".lb").value.trim() : row.dataset.rl || "" }));
+}
+let keySeq = 1;
+function aiBar(state) {
+  const bar = $("aibar"); if (!bar) return;
+  if (state === "busy") { bar.innerHTML = `<span class="spin"></span>${esc(T("VIRA is reading your documents to write the message…"))}`; return; }
+  if (typeof state === "string" && state) { bar.innerHTML = `<span class="err">${esc(state)}</span><button class="btn" type="button" id="aigo">${ic("sparkles")}${esc(T("Try again"))}</button>`; }
+  else if (W.msgAi) bar.innerHTML = `${ic("sparkles")}<span>${esc(T("Written by VIRA from your documents. Check it before sending."))}</span>
+      <button class="btn" type="button" id="aigo">${ic("rotate-ccw")}${esc(T("Rewrite"))}</button>`;
+  else bar.innerHTML = `<button class="btn" type="button" id="aigo">${ic("sparkles")}${esc(T($("message").value.trim() ? "Rewrite it with VIRA" : "Write it with VIRA"))}</button>`;
+  $("aigo").onclick = () => draftMessage(true);
+}
+async function draftMessage(asked) {
+  const env = W.env, box = $("message");
+  W.msgFor = env.id;
+  if (asked && box.value.trim() && !W.msgAi && !confirm(T("Replace your message with a new one written by VIRA?"))) return;
+  const before = box.value;
+  aiBar("busy");
+  try {
+    const x = await api(`/api/web/sign/${env.id}/message-draft`, { method: "POST", body: "{}" });
+    if (W?.env?.id !== env.id || !$("message")) return;        // moved on meanwhile
+    if (!x.message) { aiBar(x.note || T("VIRA couldn't write a message for these documents.")); return; }
+    if (!asked && $("message").value !== before) { aiBar(); return; }   // they started typing: keep what they wrote
+    $("message").value = x.message; W.env.message = x.message; W.msgAi = true;
+    $("message").classList.add("ai"); aiBar(); saveSoon();
+  } catch (e) { if ($("aibar")) aiBar(e.message); }
+}
+function stepPeople() {
+  const e = W.env;
+  if (!W.people.length) W.people = [{ key: "n" + keySeq++, name: "", email: "", role: "signer", order: 1, roleLabel: "" }];
+  $("stage").innerHTML = `<div class="pane">
+    <label class="f">${esc(T("Document name"))}<input type="text" id="title" maxlength="300" value="${esc(e.title)}" data-no-i18n></label>
+    <div class="card" style="padding:16px;display:grid;gap:12px">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="flex:1">${esc(T(W.tpl ? "Roles: who signs or gets a copy?" : "Who needs to sign?"))}</h3>
+        <label class="switch"><input type="checkbox" id="seq" ${e.sequential ? "checked" : ""}>${esc(T("Sign in order"))}</label></div>
+      <div id="people" class="${e.sequential ? "seq" : ""}" style="display:grid;gap:8px"></div>
+      <div><button class="btn" type="button" id="addp">${ic("user-plus")}${esc(T(W.tpl ? "Add a role" : "Add a person"))}</button></div>
+      <p class="note" style="margin:0">${ic(W.tpl ? "lightbulb" : "shield-check")}<span>${esc(T(W.tpl
+        ? "Name each role, e.g. Employee or HR manager. Leave the person empty to choose them each time the template is used, or fill it in if it's always the same person."
+        : "Colleagues sign in with their work account. People outside the company get a one-time code by email to confirm it's them."))}</span></p>
+    </div>
+    <label class="f">${esc(T("Email subject (optional)"))}<input type="text" id="esubj" maxlength="200" value="${esc(e.emailSubject || "")}" placeholder="${esc(T("Please sign:"))} ${esc(e.title)}" data-no-i18n></label>
+    <label class="f">${esc(T("Message to the signers (optional)"))}<textarea id="message" rows="4" maxlength="2000" data-no-i18n class="${W.msgAi ? "ai" : ""}">${esc(e.message)}</textarea></label>
+    <div class="aibar" id="aibar"></div>
+    <div class="grid2">
+      <label class="f">${esc(T("Expires after"))}<select id="exp">${[7, 14, 30, 60, 90, 120].map(n => `<option value="${n}" ${n === e.expireDays ? "selected" : ""}>${n} ${esc(T("days"))}</option>`).join("")}</select></label>
+      <label class="f">${esc(T("Remind people who haven't signed"))}<select id="rem">${[[0, "Never"], [1, "Every day"], [2, "Every 2 days"], [3, "Every 3 days"], [7, "Every week"]].map(([n, l]) => `<option value="${n}" ${n === e.remindDays ? "selected" : ""}>${esc(T(l))}</option>`).join("")}</select></label>
+    </div></div>`;
+  drawPeople();
+  $("message").addEventListener("input", () => { if (W.msgAi) { W.msgAi = false; $("message").classList.remove("ai"); aiBar(); } });
+  aiBar();
+  if (!W.tpl && !e.message.trim() && W.msgFor !== e.id) draftMessage(false);   // first visit: VIRA writes it from the documents
+  $("addp").onclick = () => { readPeople(); W.people.push({ key: "n" + keySeq++, name: "", email: "", role: "signer", order: W.people.length + 1, roleLabel: "" }); drawPeople();
+    $("people").lastElementChild.querySelector(W.tpl ? ".lb" : ".nm").focus(); };
+  $("seq").onchange = () => { readPeople(); $("people").className = W.env.sequential ? "seq" : ""; drawPeople(); };
+}
+function drawPeople() {
+  const seq = W.env.sequential;
+  $("people").classList.toggle("tplp", !!W.tpl);
+  $("people").innerHTML = W.people.map((p, i) => `<div class="person" data-key="${esc(p.key)}"${p.roleLabel && !W.tpl ? ` data-rl="${esc(p.roleLabel)}" title="${esc(T("Role"))}: ${esc(p.roleLabel)}"` : ""}>
+      <span class="grip" tabindex="0" role="button" title="${esc(T("Drag to change the order (or Alt + arrow keys)"))}" aria-label="${esc(T("Move"))} ${esc(p.name || p.email || i + 1)}">${ic("grip-vertical")}</span>
+      <span class="swatch" style="background:${COLORS[i % COLORS.length]}">${i + 1}</span>
+      ${seq ? `<input class="ord" type="number" min="1" max="50" value="${p.order || i + 1}" title="${esc(T("Signing order"))}">` : ""}
+      ${W.tpl ? `<input class="lb" type="text" maxlength="100" placeholder="${esc(T("Role, e.g. Employee"))}" value="${esc(p.roleLabel || "")}" aria-label="${esc(T("Role"))}" data-no-i18n>` : ""}
+      <input class="nm" type="text" placeholder="${W.tpl ? esc(T("Anyone")) : p.roleLabel ? `${esc(p.roleLabel)}: ${esc(T("search staff by name"))}` : esc(T("Search staff by name"))}" value="${esc(p.name)}" autocomplete="off" data-no-i18n>
+      <input class="em" type="email" placeholder="${esc(T(W.tpl ? "Email (optional)" : "Email (search staff or type any)"))}" value="${esc(p.email)}" autocomplete="off" data-no-i18n>
+      <select class="rl"><option value="signer" ${p.role === "signer" ? "selected" : ""}>${esc(T("Needs to sign"))}</option><option value="cc" ${p.role === "cc" ? "selected" : ""}>${esc(T("Gets a copy"))}</option></select>
+      <button class="btn ghost" type="button" title="${esc(T("Remove"))}" ${W.people.length < 2 ? "disabled" : ""}>${ic("trash-2")}</button></div>`).join("");
+  $("people").querySelectorAll(".person").forEach(row => {
+    row.querySelector("button").onclick = () => { readPeople(); W.people = W.people.filter(p => p.key !== row.dataset.key); drawPeople(); };
+    lookup(row);
+    const grip = row.querySelector(".grip");
+    grip.addEventListener("pointerdown", e => dragPerson(e, row));
+    grip.addEventListener("keydown", e => {                       // Alt + up/down moves the person with the keyboard
+      if (!e.altKey || !["ArrowUp", "ArrowDown"].includes(e.key)) return;
+      e.preventDefault(); readPeople();
+      const i = W.people.findIndex(p => p.key === row.dataset.key), j = i + (e.key === "ArrowUp" ? -1 : 1);
+      if (j < 0 || j >= W.people.length) return;
+      [W.people[i], W.people[j]] = [W.people[j], W.people[i]];
+      reordered(row.dataset.key, true);
+    });
+  });
+}
+function reordered(key, focus) {                                  // after a move: the signing order follows the new list
+  if (W.env.sequential) W.people.forEach((p, i) => p.order = i + 1);
+  drawPeople();
+  const row = $("people").querySelector(`.person[data-key="${CSS.escape(key)}"]`);
+  row?.classList.add("moved");
+  if (focus) row?.querySelector(".grip").focus();
+  saveSoon();
+}
+function dragPerson(e, row) {                                    // drag a person up or down by the grip
+  if (e.button > 0) return;
+  e.preventDefault();
+  const list = $("people"), grip = e.currentTarget;
+  grip.setPointerCapture(e.pointerId);
+  const startY = e.clientY, top0 = row.getBoundingClientRect().top;
+  let shift = 0, moved = false;
+  row.classList.add("dragging");
+  const move = ev => {
+    if (Math.abs(ev.clientY - startY) > 3) moved = true;
+    const before = [...list.querySelectorAll(".person:not(.dragging)")]
+      .find(o => { const r = o.getBoundingClientRect(); return ev.clientY < r.top + r.height / 2; }) || null;
+    if (before !== row.nextElementSibling) list.insertBefore(row, before);
+    const natural = row.getBoundingClientRect().top - shift;      // where the row sits now, without the drag offset
+    shift = ev.clientY - startY - (natural - top0);
+    row.style.transform = `translateY(${shift}px)`;
+  };
+  const up = () => {
+    grip.removeEventListener("pointermove", move); grip.removeEventListener("pointerup", up); grip.removeEventListener("pointercancel", up);
+    row.classList.remove("dragging"); row.style.transform = "";
+    if (!moved) return;
+    readPeople();                                                 // reads the rows in their new order, with what was typed
+    reordered(row.dataset.key, false);
+  };
+  grip.addEventListener("pointermove", move); grip.addEventListener("pointerup", up); grip.addEventListener("pointercancel", up);
+}
+
+function lookup(row) {                 // the staff list: typing a name or an email in either box suggests colleagues
+  const nm = row.querySelector(".nm"), em = row.querySelector(".em");
+  let timer = null, box = null, items = [], idx = -1, seq = 0;
+  const close = () => { box?.remove(); box = null; idx = -1; };
+  const pick = p => { nm.value = p.name; em.value = p.email; close(); em.dispatchEvent(new Event("change")); };
+  const search = input => {
+    clearTimeout(timer);
+    const q = input.value.trim();
+    if (q.length < 2 || /@.+\./.test(q) && input === em && !q.endsWith("@")) { close(); return; }
+    timer = setTimeout(async () => {
+      const my = ++seq;
+      items = await api("/api/web/sign/people?q=" + encodeURIComponent(q.replace(/@$/, ""))).catch(() => []);
+      if (my !== seq) return;
+      close();
+      if (input !== document.activeElement) return;
+      box = document.createElement("div"); box.className = "sugg";
+      box.style.left = input.offsetLeft + "px"; box.style.right = "auto"; box.style.width = Math.max(input.offsetWidth, 320) + "px";
+      box.innerHTML = items.length ? items.map((p, i) => `<button type="button" data-i="${i}" data-no-i18n>${esc(p.name)}<small>${esc(p.email)}${p.title ? " · " + esc(p.title) : ""}${p.department ? " · " + esc(p.department) : ""}</small></button>`).join("")
+        : `<div style="padding:9px 12px;color:var(--muted);font-size:13px">${esc(T("No colleague found. For someone outside the company, type their full email address."))}</div>`;
+      box.querySelectorAll("button").forEach(b => b.onmousedown = ev => { ev.preventDefault(); pick(items[+b.dataset.i]); });
+      row.appendChild(box);
+    }, 250);
+  };
+  for (const input of [nm, em]) {
+    input.addEventListener("input", () => search(input));
+    input.addEventListener("keydown", ev => {
+      if (!box || !items.length) { if (ev.key === "Escape") close(); return; }
+      if (ev.key === "ArrowDown" || ev.key === "ArrowUp") { ev.preventDefault(); idx = (idx + (ev.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+        box.querySelectorAll("button").forEach((b, i) => b.classList.toggle("on", i === idx)); }
+      else if (ev.key === "Enter" || ev.key === "Tab") { if (idx >= 0 || items.length === 1) { ev.preventDefault(); pick(items[Math.max(idx, 0)]); } }
+      else if (ev.key === "Escape") close();
+    });
+    input.addEventListener("blur", () => setTimeout(close, 150));
+  }
+}
+
+// step 3: fields (three panels)
+const colorOf = key => key === ME ? ME_COLOR : COLORS[Math.max(0, W.people.findIndex(p => p.key === key)) % COLORS.length];
+function stepFields() {
+  const signers = W.people.filter(p => p.role === "signer");
+  if (W.active !== ME && !signers.some(p => p.key === W.active)) W.active = signers[0]?.key;
+  $("stage").style.overflow = "hidden";
+  $("stage").innerHTML = `<div class="ed">
+    <aside class="l"><div><h3>${esc(T(W.tpl ? "Roles" : "Signers"))}</h3><div id="signers" style="display:grid;gap:4px;margin-top:8px"></div></div>
+      <div><h3 id="for"></h3><div class="tools" id="tools" style="margin-top:8px"></div>
+        <p class="note" style="margin:8px 0 0">${esc(T("Drag a field onto the page, or click it to add it to the page you're looking at."))}</p></div>
+      <div id="placewrap"><h3>${esc(T("Place signatures"))}</h3><div class="place" id="place" style="margin-top:8px"></div></div>
+      <div id="selbox"></div></aside>
+    <div class="canvas" id="canvas">${W.env.pages.map((s, i) => `${docStart(i)}<div class="pg" data-p="${i}" style="aspect-ratio:${s[0]}/${s[1]}"><span class="no">${i + 1}</span>
+       <img loading="lazy" src="/api/web/sign/${W.env.id}/page/${i}" alt=""></div>`).join("")}</div>
+    <aside class="r" id="thumbs">${W.env.pages.map((s, i) => `<div class="thumb" data-p="${i}"><img loading="lazy" src="/api/web/sign/${W.env.id}/page/${i}" alt=""><span>${i + 1}</span></div>`).join("")}</aside></div>`;
+  drawSigners(); drawTools(); drawPlace(); drawFields();
+  const canvas = $("canvas");
+  canvas.querySelectorAll(".pg").forEach(pg => {
+    pg.addEventListener("dragover", e => { e.preventDefault(); pg.classList.add("over"); });
+    pg.addEventListener("dragleave", () => pg.classList.remove("over"));
+    pg.addEventListener("drop", e => { e.preventDefault(); pg.classList.remove("over");
+      const type = e.dataTransfer.getData("text/vira-field"); if (!type) return;
+      const r = pg.getBoundingClientRect(); addField(type, +pg.dataset.p, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); });
+    pg.addEventListener("pointerdown", e => { if (e.target === pg || e.target.tagName === "IMG") { W.sel = null; drawFields(); } });
+  });
+  $("thumbs").querySelectorAll(".thumb").forEach(t => t.onclick = () => canvas.querySelector(`.pg[data-p="${t.dataset.p}"]`).scrollIntoView({ behavior: "smooth", block: "start" }));
+  canvas.addEventListener("scroll", markThumb, { passive: true }); markThumb();
+}
+function docStart(i) {                             // "Document 2 · Schedule A.docx" above the first page of each document
+  const docs = W.env.documents || [], n = docs.findIndex(d => d.start === i);
+  return docs.length > 1 && n >= 0 ? `<div class="docsep">${esc(T("Document"))} ${n + 1} · <b data-no-i18n title="${esc(docs[n].name)}">${esc(docs[n].name)}</b></div>` : "";
+}
+function currentPage() {
+  const canvas = $("canvas"), top = canvas.getBoundingClientRect().top + 80;
+  let page = 0;
+  canvas.querySelectorAll(".pg").forEach(pg => { if (pg.getBoundingClientRect().top < top) page = +pg.dataset.p; });
+  return page;
+}
+function markThumb() { const p = currentPage(); $("thumbs")?.querySelectorAll(".thumb").forEach(t => t.classList.toggle("on", +t.dataset.p === p)); }
+function drawSigners() {
+  $("signers").innerHTML = W.people.filter(p => p.role === "signer").map(p => {
+    const n = W.fields.filter(f => f.recipient === p.key).length;
+    const sub = W.tpl ? (p.name || p.email ? `${p.name || ""} ${p.email ? "· " + p.email : ""}` : T("Chosen when it's used")) : p.email;
+    return `<div class="signer${p.key === W.active ? " on" : ""}" data-key="${esc(p.key)}"><span class="dot" style="background:${colorOf(p.key)}"></span>
+      <div data-no-i18n>${esc(nameOf(p))}<small>${esc(sub)}</small></div><span class="cnt">${n}</span></div>`;
+  }).join("") + `<div class="signer me${W.active === ME ? " on" : ""}" data-key="${ME}" title="${esc(T("Boxes you fill in before sending, like a name, salary or start date. Signers see them but can't change them."))}">
+      <span class="dot" style="background:${ME_COLOR}"></span><div>${esc(T(W.tpl ? "Sender" : "Me"))}<small>${esc(T(W.tpl ? "Fills in a form before sending" : "Fill in before sending"))}</small></div>
+      <span class="cnt">${W.fields.filter(f => f.recipient === ME).length}</span></div>`;
+  $("signers").querySelectorAll(".signer").forEach(s => s.onclick = () => { W.active = s.dataset.key; drawSigners(); drawTools(); drawPlace(); });
+  $("thumbs")?.querySelectorAll(".thumb").forEach(t => { t.querySelector("i")?.remove(); if (W.fields.some(f => f.page === +t.dataset.p)) t.insertAdjacentHTML("beforeend", "<i></i>"); });
+}
+function drawTools() {
+  const p = W.people.find(x => x.key === W.active), me = W.active === ME;
+  $("for").innerHTML = me ? esc(T(W.tpl ? "Boxes the sender fills in" : "Boxes you fill in")) : `${esc(T("Fields for"))} <span data-no-i18n>${esc(p ? nameOf(p).split(" ")[0] : "")}</span>`;
+  $("placewrap").hidden = me;
+  const c = colorOf(W.active);
+  $("tools").innerHTML = Object.entries(FIELDS).filter(([k]) => me ? ME_TYPES.includes(k) : k !== "list" && (k !== "seal" || (SEALS && SEALS.length))).map(([k, [label, sym]]) =>
+    `<button class="tool" type="button" draggable="true" data-type="${k}" style="--tc:${c}"><span class="ic">${sym}</span>${esc(T(me ? ME_LABEL[k] : label))}</button>`).join("")
+    + (me ? `<p class="note" style="margin:2px 0 0">${ic("lightbulb")}<span>${esc(T(W.tpl
+      ? "Whoever uses the template answers these before sending, and the answers are printed on the document. Signers can't change them."
+      : "You answer these before sending and the answers are printed on the document. Signers see them but can't change them."))}</span></p>` : "");
+  $("tools").querySelectorAll(".tool").forEach(t => {
+    t.addEventListener("dragstart", e => { e.dataTransfer.setData("text/vira-field", t.dataset.type); e.dataTransfer.effectAllowed = "copy"; });
+    t.onclick = () => { const pg = currentPage(); const el = $("canvas").querySelector(`.pg[data-p="${pg}"]`), r = el.getBoundingClientRect(), cv = $("canvas").getBoundingClientRect();
+      const y = Math.min(0.9, Math.max(0.05, ((cv.top + cv.height / 2) - r.top) / r.height)); addField(t.dataset.type, pg, 0.5, y); };
+  });
+}
+// "Place signatures": put a person's boxes on the first, last, every or chosen pages in one go
+const PLACES = [["first", "First page"], ["last", "Last page"], ["firstlast", "First and last page"], ["every", "Every page"], ["custom", "Custom pages"]];
+const PLACE_TYPES = ["signature", "initials", "name", "date"];
+function drawPlace() {
+  const box = $("place"); if (!box) return;
+  const p = W.people.find(x => x.key === W.active);
+  if (!p) { box.innerHTML = ""; return; }
+  W.place = W.place || { how: "last", pages: "", extras: true };
+  const pl = W.place, n = W.env.pages.length, first = (p.name || p.email).split(" ")[0];
+  box.innerHTML = `<b style="font-size:13px">${esc(T("Where does"))} <span data-no-i18n>${esc(first)}</span> ${esc(T("sign?"))}</b>
+    ${PLACES.map(([k, label]) => `<label><input type="radio" name="plhow" value="${k}"${pl.how === k ? " checked" : ""}>${esc(T(label))}</label>
+      ${k === "firstlast" && pl.how === "firstlast" && n === 1 ? `<p class="hint">${esc(T("This document has one page, so that's one signature on it."))}</p>` : ""}
+      ${k === "every" && pl.how === "every" ? `<p class="hint">${esc(T(n > 1 ? "Initials on each page, full signature on the last page." : "This document has one page, so that's a full signature on it."))}</p>` : ""}
+      ${k === "custom" && pl.how === "custom" ? `<input type="text" id="plpages" placeholder="${esc(T("e.g. 1, 3-5"))}" value="${esc(pl.pages)}" style="margin-left:24px;width:calc(100% - 24px)">
+        <p class="hint">${esc(T("Pages 1 to"))} ${n}</p>` : ""}`).join("")}
+    <label class="plsz">${esc(T("Box size"))}<select id="plsize">${SIZES.map(([k, label]) =>
+      `<option value="${k}"${(pl.size || "m") === k ? " selected" : ""}>${esc(T(label))}</option>`).join("")}</select></label>
+    <label style="margin-top:2px"><input type="checkbox" id="plextras"${pl.extras ? " checked" : ""}>${esc(T("Add name and date under the signature"))}</label>
+    <p class="err" id="plerr" hidden></p>
+    <div class="btns"><button class="btn primary sm" type="button" id="plone">${esc(T("Place for"))} <span data-no-i18n>${esc(first)}</span></button>
+      ${W.people.filter(x => x.role === "signer").length > 1 ? `<button class="btn sm" type="button" id="plall">${esc(T("Same for everyone"))}</button>` : ""}</div>`;
+  box.querySelectorAll("input[name=plhow]").forEach(r => r.onchange = () => { pl.how = r.value; drawPlace(); if (r.value === "custom") $("plpages")?.focus(); });
+  $("plpages")?.addEventListener("input", e => { pl.pages = e.target.value; });
+  $("plpages")?.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("plone").click(); } });
+  $("plextras").onchange = e => { pl.extras = e.target.checked; };
+  $("plsize").onchange = e => { pl.size = e.target.value; };
+  const go = keys => {
+    const err = $("plerr"); err.hidden = true;
+    try {
+      const pages = placePages(pl.how, pl.pages, n);
+      let count = 0;
+      for (const k of keys) count += placeFor(k, pl.how, pages, pl.extras);
+      drawFields(); drawSigners(); saveSoon();
+      $("fmsg").textContent = ""; $("place").classList.remove("flash");
+      $("canvas").querySelector(`.pg[data-p="${pages[pages.length - 1]}"]`)?.scrollIntoView({ behavior: "smooth", block: "end" });
+      toast(`${T("Placed")} ${count} ${T(count === 1 ? "box" : "boxes")}`);
+    } catch (e) { err.textContent = e.message; err.hidden = false; }
+  };
+  $("plone").onclick = () => go([p.key]);
+  if ($("plall")) $("plall").onclick = () => go(W.people.filter(x => x.role === "signer").map(x => x.key));
+}
+function placePages(how, text, n) {
+  if (how === "first") return [0];
+  if (how === "firstlast") return n > 1 ? [0, n - 1] : [0];
+  if (how === "last" || (how === "every" && n === 1)) return [n - 1];
+  if (how === "every") return [...Array(n).keys()];
+  const out = new Set();
+  for (const part of String(text || "").split(/[,;\s]+/).filter(Boolean)) {
+    const m = part.match(/^(\d+)(?:-(\d+))?$/);
+    if (!m) throw new Error(T("Write pages like 1, 3-5"));
+    const a = +m[1], b = +(m[2] || m[1]);
+    if (a < 1 || b > n || a > b) throw new Error(`${T("Pages go from 1 to")} ${n}`);
+    for (let i = a; i <= b; i++) out.add(i - 1);
+  }
+  if (!out.size) throw new Error(T("Type the pages, like 1, 3-5"));
+  return [...out].sort((x, y) => x - y);
+}
+function placeFor(key, how, pages, extras) {
+  // each signer gets their own slot (by their place in the list) so boxes for different people never overlap
+  const signers = W.people.filter(x => x.role === "signer"), idx = Math.max(0, signers.findIndex(x => x.key === key));
+  W.fields = W.fields.filter(f => !(f.recipient === key && PLACE_TYPES.includes(f.type)));
+  const last = pages[pages.length - 1], before = W.fields.length;
+  const k = (SIZES.find(x => x[0] === (W.place?.size || "m")) || [, , 1])[2];
+  const dims = type => ["signature", "initials"].includes(type) ? [FIELDS[type][2] * k, FIELDS[type][3] * k] : [FIELDS[type][2], FIELDS[type][3]];
+  const put = (type, page, xpt, ypt) => {
+    const [w0, h0] = W.env.pages[page], [wpt, hpt] = dims(type);
+    W.fields.push({ id: "f" + Date.now() + Math.random().toString(36).slice(2, 8), recipient: key, type, page, required: true, label: "",
+                    w: wpt / w0, h: hpt / h0, x: Math.min(1 - wpt / w0, Math.max(0, xpt / w0)), y: Math.min(1 - hpt / h0, Math.max(0, ypt / h0)) });
+  };
+  const clear = (page, x, y, w, h) => {                 // move a block up past anything already there (another person's boxes)
+    const [w0, h0] = W.env.pages[page];
+    for (let tries = 0; tries < 60; tries++) {
+      const hit = W.fields.find(o => o.page === page && x / w0 < o.x + o.w && o.x < (x + w) / w0 && y / h0 < o.y + o.h && o.y < (y + h) / h0);
+      if (!hit || hit.y * h0 - h - 4 < 0) break;
+      y = hit.y * h0 - h - 4;
+    }
+    return y;
+  };
+  for (const page of pages) {
+    const [w0, h0] = W.env.pages[page], m = Math.min(48, w0 * 0.07);
+    if (how === "every" && page !== last) {                  // initials, bottom right, side by side
+      const [iw0, ih] = dims("initials"), iw = iw0 + 8, per = Math.max(1, Math.floor((w0 - 2 * m) / iw));
+      const x = w0 - m - (idx % per + 1) * iw + 8;
+      put("initials", page, x, clear(page, x, h0 - m / 1.5 - ih - Math.floor(idx / per) * (ih + 8), iw0, ih));
+      continue;
+    }
+    const [sw, sh] = dims("signature"), col = Math.max(sw, FIELDS.name[2]) + 24, bh = sh + (extras ? 44 : 0);
+    const cols = Math.max(1, Math.floor((w0 - 2 * m + 24) / col));
+    const x = m + (idx % cols) * col, y = clear(page, x, Math.max(m, h0 - m - (Math.floor(idx / cols) + 1) * (bh + 18) + 18), sw, bh);
+    put("signature", page, x, y);
+    if (extras) { put("name", page, x, y + sh + 4); put("date", page, x, y + sh + 26); }
+  }
+  return W.fields.length - before;
+}
+function addField(type, page, cx, cy) {
+  if (!W.active) return;
+  const [w0, h0] = W.env.pages[page], [, , wpt, hpt] = FIELDS[type];
+  const w = wpt / w0, h = hpt / h0;
+  if (W.active === ME ? !ME_TYPES.includes(type) : type === "list") return;
+  if (type === "seal" && !(SEALS && SEALS.length)) return;
+  const f = { id: "f" + Date.now() + Math.random().toString(36).slice(2, 6), recipient: W.active, type, page, w, h,
+              x: Math.min(1 - w, Math.max(0, cx - w / 2)), y: Math.min(1 - h, Math.max(0, cy - h / 2)), required: type !== "checkbox", label: "",
+              ...(type === "list" ? { options: [] } : type === "seal" ? { options: [SEALS[0]] } : {}) };
+  W.fields.push(f); W.sel = f.id; drawFields(); drawSigners(); saveSoon();
+  if (f.recipient === ME) $("slab")?.focus();             // their boxes need a name: it's the question in the form
+}
+function drawFields() {
+  $("canvas").querySelectorAll(".fld").forEach(x => x.remove());
+  for (const f of W.fields) {
+    const pg = $("canvas").querySelector(`.pg[data-p="${f.page}"]`); if (!pg) continue;
+    const p = W.people.find(x => x.key === f.recipient);
+    const el = document.createElement("div");
+    el.className = "fld" + (W.sel === f.id ? " on" : ""); el.dataset.id = f.id;
+    el.style.cssText = `--c:${colorOf(f.recipient)};left:${f.x * 100}%;top:${f.y * 100}%;width:${f.w * 100}%;height:${f.h * 100}%`;
+    const me = f.recipient === ME;
+    el.title = `${fieldName(f)}: ${me ? T("filled in before sending") : nameOf(p)}${f.label ? ` · ${f.label}` : ""}`;
+    el.innerHTML = f.type === "checkbox" ? "" : f.type === "seal" ? sealSvg((f.options || [])[0]) : `<span>${FIELDS[f.type][1]}</span><span data-no-i18n>${esc(me && f.value ? fmtVal(f) : f.label || (f.type === "signature" || f.type === "initials" ? (W.tpl ? nameOf(p) : nameOf(p).split(" ")[0]) : fieldName(f)))}</span>`;
+    el.insertAdjacentHTML("beforeend", `<button class="x" type="button" title="${esc(T("Remove"))}">×</button><span class="rz-e"></span><span class="rz-s"></span><span class="rz" title="${esc(T("Drag to resize"))}"></span>`);
+    el.querySelector(".x").onpointerdown = e => { e.stopPropagation(); };
+    el.querySelector(".x").onclick = e => { e.stopPropagation(); removeField(f.id); };
+    el.addEventListener("pointerdown", e => dragField(e, f, el, pg, ["rz", "rz-e", "rz-s"].find(c => e.target.classList.contains(c)) || ""));
+    pg.appendChild(el);
+  }
+  drawSel();
+}
+function removeField(id) { W.fields = W.fields.filter(f => f.id !== id); if (W.sel === id) W.sel = null; drawFields(); drawSigners(); saveSoon(); }
+function dragField(e, f, el, pg, resize) {
+  e.preventDefault(); e.stopPropagation();
+  if (W.sel !== f.id) { W.sel = f.id; W.active = f.recipient; drawSigners(); drawTools(); $("canvas").querySelectorAll(".fld.on").forEach(x => x.classList.remove("on")); el.classList.add("on"); drawSel(); }
+  const r = pg.getBoundingClientRect(), sx = e.clientX, sy = e.clientY, o = { ...f };
+  el.setPointerCapture(e.pointerId);
+  const move = ev => {
+    const dx = (ev.clientX - sx) / r.width, dy = (ev.clientY - sy) / r.height;
+    if (resize) {                                            // corner: both ways; right edge: width; bottom edge: height
+      const [w0, h0] = W.env.pages[f.page];
+      if (resize !== "rz-s") f.w = Math.min(1 - f.x, Math.max(MIN_PT[0] / w0, o.w + dx));
+      if (resize !== "rz-e") f.h = Math.min(1 - f.y, Math.max(MIN_PT[1] / h0, o.h + dy));
+      if (SQUARE(f.type)) f.h = f.w * r.width / r.height;
+    }
+    else { f.x = Math.min(1 - f.w, Math.max(0, o.x + dx)); f.y = Math.min(1 - f.h, Math.max(0, o.y + dy)); }
+    el.style.left = f.x * 100 + "%"; el.style.top = f.y * 100 + "%"; el.style.width = f.w * 100 + "%"; el.style.height = f.h * 100 + "%";
+  };
+  const up = () => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", up); if (f.x !== o.x || f.y !== o.y || f.w !== o.w || f.h !== o.h) { saveSoon(); if (resize) drawSel(); } };
+  el.addEventListener("pointermove", move); el.addEventListener("pointerup", up);
+}
+// box sizes, in PDF points (1/72 inch); presets scale the usual size of that kind of box
+const MIN_PT = [12, 8];
+const SIZES = [["s", "Small", 0.7], ["m", "Normal", 1], ["l", "Large", 1.35]];
+const sizePt = f => { const [w0, h0] = W.env.pages[f.page]; return [Math.round(f.w * w0), Math.round(f.h * h0)]; };
+function setSizePt(f, wpt, hpt) {
+  const [w0, h0] = W.env.pages[f.page];
+  wpt = Math.max(MIN_PT[0], Math.min(w0, +wpt || 0)); hpt = SQUARE(f.type) ? wpt : Math.max(MIN_PT[1], Math.min(h0, +hpt || 0));
+  f.w = wpt / w0; f.h = hpt / h0; f.x = Math.max(0, Math.min(f.x, 1 - f.w)); f.y = Math.max(0, Math.min(f.y, 1 - f.h));
+  const el = $("canvas").querySelector(`.fld[data-id="${f.id}"]`);
+  if (el) { el.style.left = f.x * 100 + "%"; el.style.top = f.y * 100 + "%"; el.style.width = f.w * 100 + "%"; el.style.height = f.h * 100 + "%"; }
+}
+const presetOf = f => { const [wpt, hpt] = sizePt(f), [, , dw, dh] = FIELDS[f.type];
+  return (SIZES.find(([, , k]) => Math.abs(wpt - dw * k) <= 1 && Math.abs(hpt - dh * k) <= 1) || [""])[0]; };
+function drawSel() {
+  const f = W.fields.find(x => x.id === W.sel), box = $("selbox"); if (!box) return;
+  if (!f) { box.innerHTML = ""; return; }
+  const me = f.recipient === ME, canReq = me || ["text", "checkbox"].includes(f.type);
+  const same = W.fields.filter(x => x.type === f.type && x.id !== f.id);
+  const owners = [...(f.type === "list" ? [] : W.people.filter(p => p.role === "signer").map(p => [p.key, nameOf(p)])),
+                  ...(ME_TYPES.includes(f.type) ? [[ME, T(W.tpl ? "Sender (before sending)" : "Me (before sending)")]] : [])];
+  box.innerHTML = `<div class="sel"><b>${esc(fieldName(f))}</b>
+    <label class="f">${esc(T("Belongs to"))}<select id="sown">${owners.map(([k, n]) => `<option value="${esc(k)}" ${k === f.recipient ? "selected" : ""} data-no-i18n>${esc(n)}</option>`).join("")}</select></label>
+    ${me ? `<label class="f">${esc(T("Question"))}<input type="text" id="slab" maxlength="100" value="${esc(f.label)}" placeholder="${esc(T(f.type === "date" ? "e.g. Start date" : f.type === "checkbox" ? "e.g. Car allowance" : f.type === "list" ? "e.g. Department" : "e.g. Salary"))}" data-no-i18n></label>`
+      : f.type === "text" ? `<label class="f">${esc(T("Hint for the signer"))}<input type="text" id="slab" maxlength="100" value="${esc(f.label)}" placeholder="${esc(T("e.g. Job title"))}" data-no-i18n></label>` : ""}
+    ${f.type === "seal" ? `<label class="f">${esc(T("Whose seal"))}<select id="sseal">${[...new Set([...(SEALS || []), ...(f.options || [])])].map(n => `<option${n === (f.options || [])[0] ? " selected" : ""} data-no-i18n>${esc(n)}</option>`).join("")}</select></label>
+      <p class="hint" style="margin:0;font-size:12px">${esc(T("Stamped with the date when this person signs. You can only use the seal of a company you're allowed to issue for (Memo companies)."))}</p>` : ""}
+    ${f.type === "list" ? `<label class="f">${esc(T("Choices, one per line"))}<textarea id="sopt" rows="4" maxlength="3000" data-no-i18n placeholder="${esc(T("Finance\nHR\nOperations"))}">${esc((f.options || []).join("\n"))}</textarea></label>` : ""}
+    ${canReq ? `<label class="switch" style="font-weight:600"><input type="checkbox" id="sreq" ${f.required ? "checked" : ""}>${esc(T("Required"))}</label>` : ""}
+    <div style="display:grid;gap:6px"><span style="font-weight:600">${esc(T("Size"))}</span>
+      <div class="szs">${SIZES.map(([k, label]) => `<button type="button" data-sz="${k}" class="${presetOf(f) === k ? "on" : ""}">${esc(T(label))}</button>`).join("")}</div>
+      <div class="szr"><label>${esc(T("Width"))}<input type="number" id="szw" min="${MIN_PT[0]}" step="2" value="${sizePt(f)[0]}"></label>
+        ${SQUARE(f.type) ? "" : `<label>${esc(T("Height"))}<input type="number" id="szh" min="${MIN_PT[1]}" step="2" value="${sizePt(f)[1]}"></label>`}<span class="hint" style="font-size:12px">pt</span></div>
+      ${same.length ? `<button class="btn sm" type="button" id="szall">${esc(T("Use this size for all"))} ${same.length + 1} ${esc(T(FIELDS[f.type][0].toLowerCase() + " boxes"))}</button>` : ""}
+      <p class="hint" style="margin:0;font-size:12px">${esc(T("Or drag the box's corner or edges. Shift + arrow keys resize it, arrow keys move it."))}</p></div>
+    <button class="btn danger" type="button" id="sdel">${ic("trash-2")}${esc(T("Remove field"))}</button></div>`;
+  $("sown").onchange = e => { f.recipient = e.target.value; W.active = f.recipient; if (f.recipient !== ME) delete f.value; drawFields(); drawSigners(); drawTools(); saveSoon(); };
+  if ($("slab")) $("slab").oninput = e => { f.label = e.target.value; saveSoon(); $("fmsg").textContent = ""; const el = $("canvas").querySelector(`.fld[data-id="${f.id}"] span[data-no-i18n]`); if (el && !f.value) el.textContent = f.label || fieldName(f); };
+  if ($("sopt")) $("sopt").oninput = e => { f.options = [...new Set(e.target.value.split("\n").map(x => x.trim()).filter(Boolean))].slice(0, 30); if (f.value && !f.options.includes(f.value)) f.value = ""; saveSoon(); };
+  if ($("sreq")) $("sreq").onchange = e => { f.required = e.target.checked; saveSoon(); };
+  if ($("sseal")) $("sseal").onchange = e => { f.options = [e.target.value]; drawFields(); saveSoon(); };
+  $("sdel").onclick = () => removeField(f.id);
+  const sized = () => { saveSoon(); box.querySelectorAll("[data-sz]").forEach(b => b.classList.toggle("on", b.dataset.sz === presetOf(f))); };
+  box.querySelectorAll("[data-sz]").forEach(b => b.onclick = () => {
+    const k = SIZES.find(x => x[0] === b.dataset.sz)[2], [, , dw, dh] = FIELDS[f.type];
+    setSizePt(f, dw * k, dh * k); sized(); $("szw").value = sizePt(f)[0]; if ($("szh")) $("szh").value = sizePt(f)[1];
+  });
+  const typed = () => { setSizePt(f, $("szw").value, $("szh") ? $("szh").value : 0); sized(); };
+  $("szw").oninput = typed; if ($("szh")) $("szh").oninput = typed;
+  [$("szw"), $("szh")].forEach(i => i && (i.onchange = () => { i.value = sizePt(f)[i.id === "szw" ? 0 : 1]; }));
+  if ($("szall")) $("szall").onclick = () => {
+    const [wpt, hpt] = sizePt(f);
+    for (const x of same) setSizePt(x, wpt, hpt);
+    saveSoon(); toast(`${T("Resized")} ${same.length + 1} ${T("boxes")}`);
+  };
+}
+document.addEventListener("keydown", e => {
+  if (!W || STEP() !== "Fields" || !W.sel || ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
+  if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); removeField(W.sel); }
+  const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  const f = W.fields.find(x => x.id === W.sel);
+  if (!d || !f) return;
+  e.preventDefault();
+  const [w0, h0] = W.env.pages[f.page], step = e.altKey ? 1 : 4;          // points; Alt for fine steps
+  if (e.shiftKey) { const [wpt, hpt] = sizePt(f); setSizePt(f, wpt + d[0] * step, hpt + d[1] * step); }
+  else { f.x = Math.max(0, Math.min(1 - f.w, f.x + d[0] * step / w0)); f.y = Math.max(0, Math.min(1 - f.h, f.y + d[1] * step / h0)); setSizePt(f, ...sizePt(f)); }
+  clearTimeout(W.keyT); W.keyT = setTimeout(() => { saveSoon(); if (e.shiftKey) drawSel(); }, 300);
+});
+
+// the form: what the sender fills in before sending, printed on the document
+const fmtVal = f => f.type === "checkbox" ? (f.value === "true" ? "✓" : "") : f.type === "date" && /^\d{4}-\d{2}-\d{2}$/.test(f.value || "")
+  ? new Date(f.value + "T00:00:00").toLocaleDateString(undefined, { day: "2-digit", month: "short", year: "numeric" }) : (f.value || "");
+const formFields = () => W.fields.filter(f => f.recipient === ME).sort((a, b) => a.page - b.page || a.y - b.y || a.x - b.x);
+function stepForm() { $("stage").style.overflow = ""; drawForm(); }
+function drawForm(focusId) {
+  const list = formFields();
+  $("stage").innerHTML = `<div class="pane"><div><h2 style="margin:0">${esc(T("Fill in the form"))}</h2>
+      <p class="sub" style="margin:4px 0 0">${esc(T("Your answers are printed on the document before anyone signs. Signers see them but can't change them."))}</p></div>
+    <div class="card form" id="form">${list.map(f => `<div class="q" data-id="${esc(f.id)}">
+        <label for="q_${esc(f.id)}"><span data-no-i18n>${esc(f.label || fieldName(f))}</span>${f.required ? `<i title="${esc(T("Required"))}">*</i>` : ""}
+          <small>${esc(T("Page"))} ${f.page + 1}</small></label>
+        ${f.type === "checkbox" ? `<label class="switch"><input type="checkbox" id="q_${esc(f.id)}"${f.value === "true" ? " checked" : ""}>${esc(T("Yes"))}</label>`
+        : f.type === "list" ? `<select id="q_${esc(f.id)}"><option value="">${esc(T("Choose…"))}</option>${(f.options || []).map(o => `<option${o === f.value ? " selected" : ""} data-no-i18n>${esc(o)}</option>`).join("")}</select>`
+        : f.type === "date" ? `<input type="date" id="q_${esc(f.id)}" value="${esc(f.value || "")}">`
+        : `<input type="text" id="q_${esc(f.id)}" maxlength="500" value="${esc(f.value || "")}" data-no-i18n>`}</div>`).join("")}</div></div>`;
+  $("form").querySelectorAll("input,select").forEach(i => i.addEventListener(i.type === "text" ? "input" : "change", () => { readForm(); i.closest(".q").classList.remove("miss"); saveSoon(); }));
+  const target = focusId ? $("q_" + focusId) : $("form").querySelector("input:not([type=checkbox]),select");
+  if (focusId) target?.closest(".q").classList.add("miss");
+  target?.focus();
+}
+function readForm() {
+  for (const f of formFields()) {
+    const i = $("q_" + f.id); if (!i) continue;
+    f.value = i.type === "checkbox" ? (i.checked ? "true" : "") : i.value.trim();
+  }
+}
+
+// templates: the last step of the template editor
+function stepSaveTpl() {
+  $("stage").style.overflow = "";
+  const e = W.env, t = TPL.find(x => x.id === W.tpl.id), signers = W.people.filter(p => p.role === "signer"), cc = W.people.filter(p => p.role === "cc");
+  const form = formFields();
+  $("stage").innerHTML = `<div class="pane"><h2 style="margin:0">${esc(T(W.tpl.id ? "Save your changes" : "Save the template"))}</h2>
+    <div class="card" style="padding:16px;display:grid;gap:12px">
+      <label class="f">${esc(T("Template name"))}<input type="text" id="tname" maxlength="200" value="${esc(t ? t.name : e.title)}" data-no-i18n></label>
+      <label class="f">${esc(T("Description (optional)"))}<textarea id="tdesc" rows="2" maxlength="500" placeholder="${esc(T("e.g. Use for new starters; HR signs last"))}" data-no-i18n>${esc(t ? t.description : "")}</textarea></label>
+      <label class="switch"><input type="checkbox" id="tshare"${t && t.shared ? " checked" : ""}>${esc(T("Share with everyone who uses VIRA Sign"))}</label></div>
+    <div class="card review" style="padding:16px"><div class="sub" style="margin-bottom:6px">${ic("file-text")}<b data-no-i18n style="color:var(--ink)">${esc(e.title)}</b>
+      <span>· ${e.pages.length} ${esc(T(e.pages.length === 1 ? "page" : "pages"))}</span></div>
+      ${signers.map(p => `<div class="who"><span class="dot" style="background:${colorOf(p.key)}"></span><div><b data-no-i18n>${esc(p.roleLabel)}</b>
+        <small data-no-i18n>${esc(p.name || p.email ? [p.name, p.email].filter(Boolean).join(" · ") : T("Chosen each time it's used"))}</small></div>
+        <span class="sub">${W.fields.filter(f => f.recipient === p.key).length} ${esc(T("fields"))}</span></div>`).join("")}
+      ${cc.map(p => `<div class="who"><span class="dot" style="background:var(--faint)"></span><div><b data-no-i18n>${esc(p.roleLabel)}</b>
+        <small data-no-i18n>${esc(p.name || p.email ? [p.name, p.email].filter(Boolean).join(" · ") : T("Chosen each time it's used"))}</small></div><span class="sub">${esc(T("Gets a copy"))}</span></div>`).join("")}
+      ${form.length ? `<div class="who"><span class="dot" style="background:${ME_COLOR}"></span><div><b>${esc(T("Form for the sender"))}</b>
+        <small data-no-i18n>${esc(form.map(f => f.label || fieldName(f)).join(", "))}</small></div><span class="sub">${form.length} ${esc(T(form.length === 1 ? "question" : "questions"))}</span></div>` : ""}
+    </div>
+    <p class="note">${ic("lightbulb")}<span>${esc(T(W.tpl.id ? "Requests already started from this template keep the old version. New ones use your changes."
+      : "Find it under Templates. Choose Use to start a request from it, with everything already in place."))}</span></p></div>`;
+  $("tname").focus();
+}
+
+// step 4: review
+function stepReview() {
+  $("stage").style.overflow = "";
+  const e = W.env, signers = W.people.filter(p => p.role === "signer"), cc = W.people.filter(p => p.role === "cc");
+  const resendLead = e.status === "returned" && e.returned && signers.find(p => p.email.toLowerCase() === (e.returned.email || "").toLowerCase());
+  const count = (k, t) => W.fields.filter(f => f.recipient === k && (!t || f.type === t)).length;
+  $("stage").innerHTML = `<div class="pane"><h2 style="margin:0">${esc(T("Ready to send?"))}</h2>
+    <div class="card" style="padding:16px" class="review"><div class="sub" style="margin-bottom:6px">${ic("file-text")}<b data-no-i18n style="color:var(--ink)">${esc(e.title)}</b>
+      <span>· ${e.pages.length} ${esc(T(e.pages.length === 1 ? "page" : "pages"))}</span></div>
+      ${signers.map((p, i) => `<div class="who"><span class="dot" style="background:${colorOf(p.key)}"></span><div><b data-no-i18n>${esc(p.name || p.email)}</b><small data-no-i18n>${esc(p.email)}</small></div>
+        <span class="sub">${e.sequential ? `${esc(T("Signs"))} ${p.order}. · ` : ""}${count(p.key)} ${esc(T("fields"))}</span></div>`).join("")}
+      ${cc.map(p => `<div class="who"><span class="dot" style="background:var(--faint)"></span><div><b data-no-i18n>${esc(p.name || p.email)}</b><small data-no-i18n>${esc(p.email)}</small></div><span class="sub">${esc(T("Gets a copy"))}</span></div>`).join("")}
+    </div>
+    ${hasForm() ? `<div class="card answers" style="padding:14px 16px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><b style="flex:1">${esc(T("Your answers on the document"))}</b>
+        <button class="btn sm" type="button" id="editform">${ic("square-pen")}${esc(T("Change"))}</button></div>
+      ${formFields().map(f => `<div class="ans"><span data-no-i18n>${esc(f.label || fieldName(f))}</span><b data-no-i18n>${esc(fmtVal(f) || "—")}</b></div>`).join("")}</div>` : ""}
+    <div class="card" style="padding:16px;display:grid;gap:6px;font-size:13.5px">
+      <div>${ic("clock")} ${esc(T(e.sequential ? "Signed one after another, in the order shown." : "Everyone can sign at the same time."))}</div>
+      <div>${ic("calendar")} ${esc(T("Expires after"))} ${e.expireDays} ${esc(T("days"))}${e.remindDays ? ` · ${esc(T("reminders every"))} ${e.remindDays} ${esc(T(e.remindDays === 1 ? "day" : "days"))}` : ""}</div>
+      ${e.message ? `<div>${ic("message-square")} <span data-no-i18n>${esc(e.message)}</span></div>` : ""}
+    </div>
+    <p class="note">${ic("shield-check")}<span>${resendLead ? `<span data-no-i18n>${esc(resendLead.name || resendLead.email)}</span> ${esc(T(
+        "gets the corrected version first, because they asked for the changes. Then everyone signs it again (nothing signed before the correction carries over), and the others get a note that it's on its way."))}`
+      : esc(T(e.sequential
+      ? "Everyone gets an email now: signer 1 gets their link, the others a heads-up with their place in the order (their link follows when it's their turn), and people who get a copy a note that it will follow."
+      : "Everyone gets an email now: each signer gets their own link, and people who get a copy a note that it will follow."))}
+      ${esc(T("When everyone has signed, VIRA seals the document, adds a certificate of completion, and emails the signed copy to everyone. You'll also find it in My documents."))}</span></p>
+    <div><button class="btn" type="button" id="savetpl">${ic("copy")}${esc(T("Save as template"))}</button>
+      <span class="sub" style="font-size:12.5px;margin-left:6px">${esc(T("Reuse these documents, boxes and settings next time."))}</span></div></div>`;
+  if ($("editform")) $("editform").onclick = () => { W.step = steps().indexOf("Fill in"); render(); };
+  $("savetpl").onclick = async () => {               // saving re-creates the people, so read them back for their ids
+    try { await save(); saveTemplate(await api(`/api/web/sign/${W.env.id}`)); } catch (e) { toast(e.message); } };
+}
+
+(async () => {                                   // links from emails: /sign?tab=completed, /sign?view=report, /sign?doc=<id>; /sign?edit=<id> opens a draft
+  const p = new URLSearchParams(location.search);
+  await load();
+  if (TABS.some(([k]) => k === p.get("tab"))) { TAB = p.get("tab"); draw(); }
+  if (p.get("view") === "report") openReport();
+  else if (/^[0-9a-f]{32}$/.test(p.get("doc") || "")) openDetail(p.get("doc"));
+  else if (/^[0-9a-f]{32}$/.test(p.get("edit") || "")) {     // a draft another feature started (e.g. a memo): say who signs
+    try { const d = await api(`/api/web/sign/${p.get("edit")}`); if (d.status === "draft") openWizard(d, 1); else openDetail(d.id); }
+    catch (e) { toast(e.message); }
+  }
+})();
+</script>
+</body>
+</html>

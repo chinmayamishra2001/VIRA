@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Access Request · VIRA</title>
+<script src="/static/js/vira-ui.js"></script>
+<link rel="icon" href="/static/pwa/favicon-32.png?v=2" sizes="32x32">
+<style>
+  :root { --bg:#f4f5fb; --surface:#ffffff; --surface2:#f3f3fa; --ink:#14122a; --muted:#625f7d; --faint:#9a98b3; --line:#e8e7f3;
+          --accent:#5b5bd6; --accent2:#7c3aed; --ok:#0f9d58; --okbg:#ecfdf5; --no:#dc2626; --nobg:#fef2f2; --wait:#b45309; --waitbg:#fffbeb;
+          --info:#0369a1; --infobg:#f0f9ff;
+          --shadow:0 1px 2px rgba(20,18,42,.04), 0 12px 32px -16px rgba(20,18,42,.22); --lift:0 2px 4px rgba(20,18,42,.05), 0 18px 36px -18px rgba(79,70,229,.45);
+          color-scheme: light; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg:#0b0a16; --surface:#15142a; --surface2:#1e1c36; --ink:#efeefb; --muted:#a6a3c8; --faint:#6f6c92; --line:#2a2846;
+    --accent:#8a8ffb; --accent2:#a78bfa; --ok:#34d399; --okbg:#0d2a20; --no:#f87171; --nobg:#2c1215; --wait:#fbbf24; --waitbg:#2b2110;
+    --info:#7dd3fc; --infobg:#0c2333;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 14px 34px -16px rgba(0,0,0,.75); --lift:0 2px 4px rgba(0,0,0,.3), 0 18px 36px -18px rgba(0,0,0,.8); color-scheme: dark; } }
+  :root[data-theme="dark"] { --bg:#0b0a16; --surface:#15142a; --surface2:#1e1c36; --ink:#efeefb; --muted:#a6a3c8; --faint:#6f6c92; --line:#2a2846;
+    --accent:#8a8ffb; --accent2:#a78bfa; --ok:#34d399; --okbg:#0d2a20; --no:#f87171; --nobg:#2c1215; --wait:#fbbf24; --waitbg:#2b2110;
+    --info:#7dd3fc; --infobg:#0c2333;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 14px 34px -16px rgba(0,0,0,.75); --lift:0 2px 4px rgba(0,0,0,.3), 0 18px 36px -18px rgba(0,0,0,.8); color-scheme: dark; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14.5px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; }
+  .i { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .i.sm { width: 14px; height: 14px; } .i.lg { width: 22px; height: 22px; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 20px 20px 60px; }
+  button { font: inherit; }
+
+  /* ---------------------------------------------------------------- banner */
+  .hero { position: relative; overflow: hidden; border-radius: 24px; padding: 24px 28px; color: #fff; display: flex; gap: 22px; align-items: center; margin-bottom: 18px;
+          background: radial-gradient(120% 140% at 100% 0%, #a78bfa 0%, transparent 55%), radial-gradient(90% 120% at 0% 100%, #22d3ee55 0%, transparent 60%),
+                      linear-gradient(135deg, #4f46e5, #7c3aed); box-shadow: 0 24px 50px -24px #4f46e5aa; }
+  .hero::after { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.14) 1px, transparent 1px); background-size: 18px 18px;
+                 mask-image: linear-gradient(90deg, transparent, #000 60%); pointer-events: none; }
+  .hero .badge { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.25); flex: none; z-index: 1; }
+  .hero .t { flex: 1; min-width: 0; z-index: 1; }
+  .hero h1 { margin: 0; font-size: 26px; letter-spacing: -.02em; }
+  .hero p { margin: 3px 0 0; opacity: .88; font-size: 14px; max-width: 560px; }
+  .hero img { width: 112px; height: 112px; object-fit: contain; margin: -18px -6px -30px 0; z-index: 1; filter: drop-shadow(0 12px 18px rgba(0,0,0,.25)); }
+  .seg { display: inline-flex; padding: 4px; border-radius: 14px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22); gap: 2px; margin-top: 14px; }
+  .seg button { border: 0; background: transparent; color: rgba(255,255,255,.85); padding: 7px 14px; border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; font-weight: 600; }
+  .seg button:hover { color: #fff; background: rgba(255,255,255,.1); }
+  .seg button.on { background: #fff; color: #4338ca; box-shadow: 0 6px 16px -8px rgba(0,0,0,.4); }
+
+  /* ---------------------------------------------------------------- buttons */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface);
+         color: var(--ink); cursor: pointer; font-weight: 600; text-decoration: none; white-space: nowrap; transition: transform .15s, border-color .15s, color .15s, filter .15s; }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.primary, .btn.ok { border: 0; color: #fff; box-shadow: 0 8px 18px -10px var(--accent); }
+  .btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); }
+  .btn.ok { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 8px 18px -10px #059669; }
+  .btn.primary:hover, .btn.ok:hover { filter: brightness(1.07); color: #fff; transform: translateY(-1px); }
+  .btn.ghost { border-color: transparent; background: transparent; color: var(--muted); }
+  .btn.ghost:hover { color: var(--accent); background: var(--surface2); }
+  .btn:disabled { opacity: .55; cursor: default; transform: none; }
+
+  /* ---------------------------------------------------------------- new request */
+  .steps { display: flex; align-items: center; gap: 10px; margin: 0 auto 16px; max-width: 1180px; }
+  .step { display: flex; align-items: center; gap: 9px; color: var(--faint); font-weight: 600; font-size: 13.5px; white-space: nowrap; }
+  .step .n { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; border: 2px solid var(--line); background: var(--surface); color: var(--faint); }
+  .step.on { color: var(--ink); } .step.on .n { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent); }
+  .step.done { color: var(--muted); } .step.done .n { border-color: transparent; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; }
+  .steps .rule { flex: 1; height: 2px; border-radius: 2px; background: var(--line); min-width: 16px; }
+  .steps .rule.fill { background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 18px; align-items: start; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); padding: 24px; }
+  .card h2 { margin: 0 0 4px; font-size: 18px; display: flex; align-items: center; gap: 9px; letter-spacing: -.01em; }
+  .card .lead { margin: 0 0 18px; color: var(--muted); font-size: 13.5px; }
+  .label { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--faint); margin: 22px 0 10px; display: flex; align-items: center; gap: 8px; }
+  .label::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .types { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+  .type { position: relative; text-align: left; padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer;
+          display: flex; gap: 12px; align-items: flex-start; transition: transform .15s, box-shadow .15s, border-color .15s; }
+  .type .ic { width: 38px; height: 38px; border-radius: 12px; flex: none; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, var(--c), color-mix(in srgb, var(--c) 62%, #000)); }
+  .type b { display: block; font-size: 14px; line-height: 1.3; padding-right: 18px; } .type small { display: block; color: var(--muted); font-size: 12px; line-height: 1.4; margin-top: 3px; }
+  .type .tag { display: inline-block; margin-top: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--info); background: var(--infobg); padding: 2px 7px; border-radius: 99px; }
+  .type:hover { transform: translateY(-2px); box-shadow: var(--lift); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+  .type .tick { position: absolute; top: 10px; right: 10px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--line); background: var(--surface); }
+  .type.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--surface)); box-shadow: 0 0 0 1px var(--accent) inset, var(--lift); }
+  .type.on .tick { border-color: transparent; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; }
+  .type .tick .i { width: 12px; height: 12px; stroke-width: 3; opacity: 0; } .type.on .tick .i { opacity: 1; }
+  .field { margin-top: 14px; }
+  .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .field .opt { color: var(--faint); font-weight: 400; }
+  .inbox { position: relative; } .inbox > .i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--faint); pointer-events: none; }
+  .inbox input { padding-left: 38px !important; }
+  .field input, .field textarea, select, input[type=date], input[type=search] { width: 100%; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface2);
+    color: var(--ink); font: inherit; font-size: 14px; transition: border-color .15s, box-shadow .15s, background .15s; }
+  .field input:focus, select:focus, input[type=search]:focus, input[type=date]:focus { outline: none; border-color: var(--accent); background: var(--surface); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent); }
+  .field .bad { border-color: var(--no); box-shadow: 0 0 0 3px color-mix(in srgb, var(--no) 18%, transparent); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  /* staff suggestions under "Who is it for?" */
+  .picker { position: relative; }
+  .people { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 15; background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+            box-shadow: 0 18px 40px -16px rgba(20,18,42,.35); padding: 6px; max-height: 340px; overflow: auto; animation: rise .15s ease-out; }
+  .people button { width: 100%; display: flex; gap: 10px; align-items: center; text-align: left; border: 0; background: transparent; color: var(--ink); padding: 8px 10px; border-radius: 10px; cursor: pointer; }
+  .people button:hover, .people button.on { background: color-mix(in srgb, var(--accent) 9%, transparent); }
+  .people button b { display: block; font-size: 13.5px; font-weight: 600; } .people button small { display: block; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+  .people button mark { background: none; color: var(--accent); font-weight: 700; }
+  .people .msg { padding: 10px 12px; color: var(--muted); font-size: 13px; display: flex; gap: 8px; align-items: center; }
+  .spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--accent); animation: spin .7s linear infinite; flex: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .chosen { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line));
+            background: color-mix(in srgb, var(--accent) 6%, var(--surface)); }
+  .chosen .av { width: 38px; height: 38px; font-size: 13px; }
+  .chosen div { flex: 1; min-width: 0; } .chosen b { display: block; font-size: 14px; } .chosen small { display: block; color: var(--muted); font-size: 12.5px; overflow-wrap: anywhere; }
+  .chosen .btn { padding: 6px 10px; font-size: 12.5px; }
+  .quick { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+  .quick span { font-size: 12.5px; color: var(--muted); margin-right: 2px; }
+  .chip { border: 1px solid var(--line); background: var(--surface); color: var(--muted); padding: 5px 11px; border-radius: 99px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .hint { font-size: 12.5px; color: var(--muted); margin-top: 10px; display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: var(--surface2); }
+  .hint .i { margin-top: 2px; color: var(--faint); }
+  .err { margin-top: 14px; padding: 11px 13px; border-radius: 12px; background: var(--nobg); color: var(--no); font-weight: 600; font-size: 13.5px; display: flex; gap: 8px; align-items: flex-start; }
+  .actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 22px; flex-wrap: wrap; }
+  /* the summary beside the form */
+  .side { position: sticky; top: 16px; }
+  .side h3 { margin: 0 0 12px; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+  .sum { display: grid; gap: 10px; }
+  .sum div { display: flex; gap: 10px; align-items: flex-start; }
+  .sum .ic { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: var(--surface2); color: var(--accent); flex: none; }
+  .sum small { display: block; color: var(--faint); font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; font-weight: 700; }
+  .sum b { font-weight: 600; font-size: 13.5px; } .sum b.none { color: var(--faint); font-weight: 400; }
+  .next { margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--line); }
+  .next ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; position: relative; }
+  .next ol::before { content: ""; position: absolute; left: 11px; top: 8px; bottom: 8px; width: 2px; background: var(--line); }
+  .next li { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: var(--muted); position: relative; }
+  .next li .n { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); border: 2px solid color-mix(in srgb, var(--accent) 45%, var(--line)); color: var(--accent); font-size: 11.5px; font-weight: 700; flex: none; }
+  .next li b { color: var(--ink); display: block; font-weight: 600; }
+  /* review */
+  .facts { display: grid; gap: 0; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; margin: 6px 0 12px; }
+  .facts .row { display: grid; grid-template-columns: 170px 1fr; gap: 12px; padding: 11px 16px; font-size: 14px; border-bottom: 1px solid var(--line); }
+  .facts .row:last-child { border-bottom: 0; } .facts .row:nth-child(odd) { background: color-mix(in srgb, var(--surface2) 55%, transparent); }
+  .facts .row span:first-child { color: var(--muted); display: flex; gap: 8px; align-items: center; } .facts .row span:last-child { font-weight: 600; overflow-wrap: anywhere; }
+  .note { font-size: 13px; color: var(--info); padding: 10px 12px; border-radius: 12px; background: var(--infobg); margin-top: 8px; display: flex; gap: 8px; align-items: flex-start; }
+  .done { text-align: center; padding: 34px 24px; max-width: 640px; margin: 0 auto; }
+  .done img { width: 132px; height: 132px; object-fit: contain; filter: drop-shadow(0 12px 18px rgba(79,70,229,.25)); }
+  .done h2 { justify-content: center; font-size: 22px; } .done .lead { max-width: 420px; margin: 4px auto 0; }
+  .ticketno { display: inline-flex; gap: 8px; align-items: center; margin-top: 14px; padding: 8px 14px; border-radius: 99px; background: var(--okbg); color: var(--ok); font-weight: 700; }
+
+  /* ---------------------------------------------------------------- history */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+  .stat { text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: 18px; padding: 14px 16px; cursor: pointer; box-shadow: var(--shadow);
+          display: flex; align-items: center; gap: 12px; color: var(--ink); transition: transform .15s, box-shadow .15s, border-color .15s; }
+  .stat:hover { transform: translateY(-2px); box-shadow: var(--lift); }
+  .stat .ic { width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, var(--c), color-mix(in srgb, var(--c) 62%, #000)); flex: none; }
+  .stat b { display: block; font-size: 22px; line-height: 1.1; letter-spacing: -.02em; } .stat small { color: var(--muted); font-size: 12.5px; font-weight: 600; }
+  .stat.on { border-color: var(--c); box-shadow: 0 0 0 1px var(--c) inset, var(--lift); }
+  .filters { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+  .filters select, .filters input[type=date] { width: auto; padding: 8px 10px; font-size: 13px; border-radius: 11px; }
+  .filters select { max-width: 190px; }
+  .range { display: flex; align-items: center; gap: 6px; }
+  .search { position: relative; flex: 1 1 240px; min-width: 200px; order: -1; }
+  .search .i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--faint); }
+  .search input { padding: 9px 12px 9px 36px; font-size: 13.5px; border-radius: 11px; }
+  .filters .btn { padding: 8px 12px; font-size: 13px; }
+  .meta { display: flex; align-items: center; gap: 10px; margin: 14px 4px 10px; color: var(--muted); font-size: 13px; flex-wrap: wrap; }
+  .meta b { color: var(--ink); }
+  .tablebox { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 700; padding: 12px 16px; background: var(--surface2);
+       border-bottom: 1px solid var(--line); white-space: nowrap; cursor: pointer; user-select: none; }
+  th:hover { color: var(--accent); }
+  th .arrow { opacity: .5; font-size: 10px; margin-left: 4px; }
+  td { padding: 14px 16px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  tr:last-child td { border-bottom: 0; }
+  tbody tr { transition: background .12s; } tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, transparent); }
+  td small { display: block; color: var(--muted); font-size: 12px; margin-top: 1px; }
+  .when { white-space: nowrap; }
+  .acc { display: flex; gap: 10px; align-items: center; }
+  .acc .ic { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, var(--c), color-mix(in srgb, var(--c) 62%, #000)); flex: none; }
+  .acc .ic .i { width: 15px; height: 15px; }
+  .person { display: flex; gap: 10px; align-items: center; min-width: 0; }
+  .av { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 11.5px; font-weight: 750; color: #fff; flex: none; background: linear-gradient(135deg, #6366f1, #8b5cf6); }
+  .av.you { background: linear-gradient(135deg, #10b981, #0891b2); }
+  .person > div { min-width: 0; overflow-wrap: anywhere; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
+  .pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .pill.Approved, .pill.active { background: var(--okbg); color: var(--ok); }
+  .pill.Rejected, .pill.Cancelled { background: var(--nobg); color: var(--no); }
+  .pill.Waiting, .pill.soon { background: var(--waitbg); color: var(--wait); }
+  .pill.Waiting::before { animation: pulse 1.6s infinite; }
+  .pill.plain, .pill.ended, .pill.Not { background: var(--surface2); color: var(--muted); }
+  td small .pill { margin-top: 5px; font-size: 11px; padding: 2px 8px; }
+  @keyframes pulse { 50% { opacity: .3; } }
+  a.tk { color: var(--accent); font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 9%, transparent); }
+  a.tk:hover { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+  .skel td div { height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--surface2), var(--line), var(--surface2)); background-size: 200% 100%; animation: sh 1.2s infinite; }
+  @keyframes sh { to { background-position: -200% 0; } }
+  .empty { padding: 46px 20px; text-align: center; color: var(--muted); }
+  .empty img { width: 110px; height: 110px; object-fit: contain; }
+  .empty b { display: block; color: var(--ink); font-size: 16px; margin: 6px 0 2px; }
+
+  /* ---------------------------------------------------------------- one request */
+  .modal { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px; background: rgba(12,10,30,.5); backdrop-filter: blur(4px); animation: fade .15s; }
+  .modal .sheet { width: min(580px, 100%); max-height: calc(100vh - 32px); overflow: auto; margin: 0; padding: 0; animation: rise .2s ease-out; }
+  .sheet .top { padding: 20px 22px 16px; display: flex; gap: 12px; align-items: center; border-bottom: 1px solid var(--line);
+                background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 10%, var(--surface)), var(--surface)); }
+  .sheet .top h2 { margin: 0; font-size: 17px; } .sheet .top small { color: var(--muted); }
+  .sheet .body { padding: 16px 22px 20px; }
+  .sheet .actions { margin-top: 14px; }
+  @keyframes fade { from { opacity: 0; } } @keyframes rise { from { transform: translateY(12px); opacity: 0; } }
+  .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; z-index: 40; box-shadow: var(--shadow); }
+
+  @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } .side { position: static; } .stats { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 720px) {
+    .wrap { padding: 12px 12px 50px; } .hero { padding: 20px; border-radius: 20px; } .hero img, .hero .badge { display: none; } .hero h1 { font-size: 22px; }
+    .two { grid-template-columns: 1fr; } .card { padding: 18px; } .step span.txt { display: none; } .facts .row { grid-template-columns: 1fr; gap: 2px; }
+    .filters select, .range, .filters input[type=date] { flex: 1 1 140px; max-width: none; } .range input { flex: 1; }
+    /* the table becomes cards */
+    table, tbody, tr, td { display: block; } thead { display: none; }
+    tbody tr { padding: 12px 14px; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; }
+    td { padding: 0; border: 0; } td.c-type { grid-column: 1; grid-row: 1; } td.c-ap { grid-column: 2; grid-row: 1; text-align: right; }
+    td.c-for { grid-column: 1 / -1; grid-row: 2; } td.c-period { grid-column: 1 / -1; grid-row: 3; }
+    td.c-at { grid-column: 1; grid-row: 4; align-self: end; } td.c-tk { grid-column: 2; grid-row: 4; text-align: right; }
+  }
+</style>
+</head>
+<body>
+__ICONS__
+<div class="wrap">
+  <header class="hero">
+    <div class="badge"><svg class="i lg"><use href="#i-shield-check"/></svg></div>
+    <div class="t">
+      <h1 id="title">Access Request</h1>
+      <p>Ask for access to systems, mailboxes and devices. You check everything before the ticket is raised, and you can follow its approval here.</p>
+      <div class="seg" role="tablist">
+        <button data-go="new"><svg class="i sm"><use href="#i-circle-plus"/></svg> New request</button>
+        <button data-go="history"><svg class="i sm"><use href="#i-history"/></svg> History</button>
+      </div>
+    </div>
+    <img src="/static/brand/vira-pose-point.png" alt="">
+  </header>
+
+  <!-- New request -->
+  <section id="newView" hidden>
+    <div class="steps" id="steps" aria-hidden="true">
+      <div class="step" data-step="1"><span class="n">1</span><span class="txt">Choose access</span></div><div class="rule"></div>
+      <div class="step" data-step="2"><span class="n">2</span><span class="txt">Check details</span></div><div class="rule"></div>
+      <div class="step" data-step="3"><span class="n">3</span><span class="txt">Ticket raised</span></div>
+    </div>
+
+    <div class="layout" id="formLayout">
+      <div class="card" id="formCard">
+        <h2>What access do you need?</h2>
+        <p class="lead">Pick one, tell us who it's for and for how long. IT approves it in Freshservice.</p>
+        <div class="types" id="types" role="radiogroup" aria-label="Access needed"></div>
+
+        <div class="label">Who and when</div>
+        <div class="field">
+          <label for="forWho">Who is it for? <span class="opt">(leave empty if it is for you)</span></label>
+          <div class="picker" id="picker">
+            <div class="inbox"><svg class="i sm"><use href="#i-search"/></svg><input id="forWho" maxlength="100" placeholder="Start typing a name or email…" autocomplete="off"
+              role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="people"></div>
+            <div class="people" id="people" role="listbox" hidden data-no-i18n></div>
+          </div>
+          <div class="chosen" id="chosen" hidden data-no-i18n></div>
+        </div>
+        <div class="two" id="placeRow">
+          <div class="field"><label for="office">Current location <span class="opt" id="officeOpt"></span></label>
+            <div class="picker"><div class="inbox"><svg class="i sm"><use href="#i-building-2"/></svg><input id="office" maxlength="100" placeholder="Search office…" autocomplete="off"
+              role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="officeList"></div>
+              <div class="people" id="officeList" role="listbox" hidden data-no-i18n></div></div></div>
+          <div class="field" id="buildingField" hidden><label for="building" id="buildingLabel">Building</label>
+            <div class="picker"><div class="inbox"><svg class="i sm"><use href="#i-search"/></svg><input id="building" maxlength="100" placeholder="Search building…" autocomplete="off"
+              role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="buildingList"></div>
+              <div class="people" id="buildingList" role="listbox" hidden data-no-i18n></div></div></div>
+        </div>
+        <div class="two">
+          <div class="field"><label for="start">Start date</label><input type="date" id="start"></div>
+          <div class="field"><label for="end">Expiration date</label><input type="date" id="end"></div>
+        </div>
+        <div class="quick" id="quick"><span>Access for</span>
+          <button type="button" class="chip" data-months="1">1 month</button><button type="button" class="chip" data-months="3">3 months</button>
+          <button type="button" class="chip" data-months="6">6 months</button><button type="button" class="chip" data-months="12">1 year</button>
+        </div>
+        <div class="hint" id="dateHint"><svg class="i sm"><use href="#i-lightbulb"/></svg><span>Dates are not needed for a Head of Department, or for HR staff on some access types. Everyone else: the start date can be today or later, and must be before the expiration date.</span></div>
+        <div class="err" id="formErr" hidden><svg class="i sm"><use href="#i-circle-help"/></svg><span id="formErrText"></span></div>
+        <div class="actions"><button class="btn primary" id="reviewBtn">Review request <svg class="i sm"><use href="#i-arrow-right"/></svg></button></div>
+      </div>
+
+      <div class="card" id="reviewCard" hidden>
+        <h2><svg class="i"><use href="#i-circle-check"/></svg> Please confirm your request</h2>
+        <p class="lead">The ticket is raised only after you confirm.</p>
+        <div class="facts" id="reviewFacts" data-no-i18n></div>
+        <div id="reviewNotes"></div>
+        <div class="err" id="createErr" hidden><svg class="i sm"><use href="#i-circle-help"/></svg><span id="createErrText"></span></div>
+        <div class="actions">
+          <button class="btn ghost" id="editBtn"><svg class="i sm"><use href="#i-arrow-left"/></svg> Edit</button>
+          <button class="btn" id="forceBtn" hidden>Raise a new one anyway</button>
+          <button class="btn ok" id="confirmBtn"><svg class="i sm"><use href="#i-check"/></svg> Confirm and raise ticket</button>
+        </div>
+      </div>
+
+      <aside class="card side" id="side">
+        <h3><svg class="i sm"><use href="#i-list"/></svg> Your request</h3>
+        <div class="sum" id="sum" data-no-i18n></div>
+        <div class="next">
+          <h3><svg class="i sm"><use href="#i-clock"/></svg> What happens next</h3>
+          <ol>
+            <li><span class="n">1</span><div><b>Ticket raised</b>In Freshservice, as soon as you confirm.</div></li>
+            <li><span class="n">2</span><div><b>Approval</b>The approver gets an email to approve or reject it.</div></li>
+            <li><span class="n">3</span><div><b>Access given</b>IT sets it up for the dates you chose. Follow it under History.</div></li>
+          </ol>
+        </div>
+      </aside>
+    </div>
+
+    <div class="card done" id="doneCard" hidden>
+      <img src="/static/brand/vira-pose-thumbsup.png" alt="">
+      <h2 id="doneTitle"></h2>
+      <p class="lead" id="doneText"></p>
+      <div class="ticketno" id="doneTicket" data-no-i18n><svg class="i sm"><use href="#i-ticket"/></svg><span></span></div>
+      <div class="actions" style="justify-content:center">
+        <button class="btn" data-go="history"><svg class="i sm"><use href="#i-history"/></svg> See my history</button>
+        <button class="btn primary" id="anotherBtn"><svg class="i sm"><use href="#i-circle-plus"/></svg> New request</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- History -->
+  <section id="historyView" hidden>
+    <div class="stats" id="stats"></div>
+    <div class="filters">
+      <div class="search"><svg class="i sm"><use href="#i-search"/></svg><input type="search" id="fq" placeholder="Search access, person or ticket…" aria-label="Search"></div>
+      <select id="fApproval" aria-label="Approval">
+        <option value="">Any approval</option><option value="Waiting">Waiting for approval</option><option value="Approved">Approved</option>
+        <option value="Rejected">Rejected</option><option value="Not requested">No approval needed yet</option></select>
+      <select id="fType" aria-label="Access"><option value="">All access types</option></select>
+      <select id="fWho" aria-label="Who"><option value="">Raised by me or for me</option><option value="by">Raised by me</option><option value="for">For me</option></select>
+      <select id="fActive" aria-label="Access period"><option value="">Any period</option><option value="active">Active now</option><option value="ended">Ended</option><option value="upcoming">Starts later</option></select>
+      <div class="range"><input type="date" id="fFrom" aria-label="Requested from"><span style="color:var(--faint)">to</span><input type="date" id="fTo" aria-label="Requested to"></div>
+      <button class="btn ghost" id="fClear" title="Clear the filters"><svg class="i sm"><use href="#i-rotate-ccw"/></svg> Clear</button>
+    </div>
+    <div class="meta" id="meta"></div>
+    <div class="tablebox">
+      <div class="scroll"><table><thead id="thead"></thead><tbody id="tbody" data-no-i18n></tbody></table></div>
+      <div class="empty" id="empty" hidden><img src="/static/brand/vira-pose-thumbsup.png" alt=""><b id="emptyTitle"></b><span id="emptyText"></span></div>
+    </div>
+  </section>
+</div>
+
+<!-- one request in full -->
+<div class="modal" id="detail" hidden>
+  <div class="card sheet" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+    <div class="top"><span class="acc" id="dIcon"></span><div style="flex:1;min-width:0"><h2 id="dTitle">Access request</h2><small id="dSub" data-no-i18n></small></div><span id="dPill" data-no-i18n></span></div>
+    <div class="body">
+      <div class="facts" id="dFacts" data-no-i18n></div>
+      <div class="actions">
+        <a class="btn" id="dOpen" target="_blank" rel="noopener"><svg class="i sm"><use href="#i-external-link"/></svg> Open in Freshservice</a>
+        <button class="btn primary" id="dClose">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const T = s => (window.ViraUI && ViraUI.t ? ViraUI.t(s) : s);
+const icon = (name, cls = "sm") => `<svg class="i ${cls}"><use href="#i-${name}"/></svg>`;
+let cfg = { types: [], today: new Date().toISOString().slice(0, 10), me: {} }, chosen = "", reviewed = null;
+let rows = [], me = "", portal = "", sort = { key: "at", dir: -1 }, loaded = false;
+let picked = null;                       // the person chosen from the suggestions: {name, email, job_title, department}
+
+function toast(text) { const t = document.createElement("div"); t.className = "toast"; t.textContent = text; document.body.appendChild(t); setTimeout(() => t.remove(), 3200); }
+async function api(path, opts = {}) {
+  const r = await fetch(path, { credentials: "same-origin", ...opts, headers: opts.body ? { "Content-Type": "application/json" } : {} });
+  if (r.status === 401) { location.href = "/auth/login?next=" + encodeURIComponent(location.pathname + location.hash); throw new Error("signed out"); }
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(data.error || "Something went wrong. Please try again."); e.status = r.status; e.data = data; throw e; }
+  return data;
+}
+const day = iso => iso ? new Date(iso + (iso.length === 10 ? "T00:00:00" : "")).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" }) : "";
+const plusDay = (iso, n) => { const d = new Date(iso + "T00:00:00"); d.setDate(d.getDate() + n); return d.toLocaleDateString("en-CA"); };
+const plusMonths = (iso, n) => { const d = new Date(iso + "T00:00:00"); d.setMonth(d.getMonth() + n); return d.toLocaleDateString("en-CA"); };
+const initials = t => (String(t || "").split("@")[0].split(/[.\s_-]+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("") || "?").toUpperCase();
+
+// an icon and colour per access type, from its name (types are set up by administrators)
+const LOOKS = [[/vpn|remote|network|wi-?fi|internet/i, "globe", "#0ea5e9"], [/mail|outlook|inbox/i, "mail", "#6366f1"],
+  [/sap|erp|finance|oracle|report|power ?bi|data/i, "table-2", "#f59e0b"], [/usb|storage|drive|device|laptop|phone/i, "laptop", "#14b8a6"],
+  [/hr|personnel|payroll|people/i, "users", "#ec4899"], [/head|hod|approv|manager/i, "user-check", "#8b5cf6"],
+  [/share ?point|folder|file|document/i, "folder-open", "#22c55e"], [/admin|server|privilege|root/i, "key-round", "#ef4444"]];
+const look = name => { const hit = LOOKS.find(([re]) => re.test(name || "")); return hit ? { ic: hit[1], c: hit[2] } : { ic: "key-round", c: "#5b5bd6" }; };
+const typeIcon = name => { const l = look(name); return `<span class="ic" style="--c:${l.c}">${icon(l.ic)}</span>`; };
+
+// ---------------------------------------------------------------- tabs and steps
+function go(to) {
+  if (location.hash !== "#" + to) history.replaceState(null, "", "#" + to);
+  document.querySelectorAll(".seg button").forEach(b => b.classList.toggle("on", b.dataset.go === to));
+  $("newView").hidden = to !== "new"; $("historyView").hidden = to !== "history";
+  if (to === "history") loadHistory();
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) go(b.dataset.go); });
+function setStep(n) {
+  document.querySelectorAll(".step").forEach(s => { const k = +s.dataset.step; s.classList.toggle("on", k === n); s.classList.toggle("done", k < n || n === 3);
+    s.querySelector(".n").innerHTML = k < n || n === 3 ? icon("check") : k; });
+  document.querySelectorAll(".steps .rule").forEach((r, i) => r.classList.toggle("fill", i + 1 < n || n === 3));
+  $("formLayout").hidden = n === 3; $("doneCard").hidden = n !== 3;
+  $("formCard").hidden = n !== 1; $("reviewCard").hidden = n !== 2;
+}
+
+// ---------------------------------------------------------------- new request
+function renderTypes() {
+  $("types").innerHTML = cfg.types.map(t => `<button class="type${t.name === chosen ? " on" : ""}" role="radio" aria-checked="${t.name === chosen}" data-type="${esc(t.name)}">
+      ${typeIcon(t.name)}<span><b data-no-i18n>${esc(t.name)}</b><small>${esc(t.description || "")}</small>${t.hr_only ? `<span class="tag">${esc(T("HR only"))}</span>` : ""}</span>
+      <span class="tick">${icon("check")}</span></button>`).join("")
+    || `<div class="note">${icon("circle-help")}<span>${esc(T("No access types are set up yet. Please ask your VIRA administrator."))}</span></div>`;
+  summary();
+}
+$("types").addEventListener("click", e => { const b = e.target.closest("[data-type]"); if (!b) return; chosen = b.dataset.type; renderTypes(); hideErr(); });
+function summary() {
+  const f = form(), l = look(f.access_type);
+  const item = (ic, label, value, emptyText) => `<div><span class="ic">${icon(ic)}</span><span><small>${esc(T(label))}</small><b class="${value ? "" : "none"}">${esc(value || T(emptyText))}</b></span></div>`;
+  $("sum").innerHTML = item(f.access_type ? l.ic : "key-round", "Access", f.access_type, "Not chosen yet")
+    + item("user", "For", (picked && picked.email === f.requested_for ? picked.name : f.requested_for) || (cfg.me && cfg.me.name ? `${T("You")} (${cfg.me.name})` : T("You")), "")
+    + item("building-2", "Current location", [f.building, f.office].filter(Boolean).join(", "), "Not chosen yet")
+    + item("calendar", "Period", f.start_date || f.expiration_date ? `${f.start_date ? day(f.start_date) : "…"} → ${f.expiration_date ? day(f.expiration_date) : "…"}` : "", "No dates yet");
+}
+function setDateLimits() {
+  $("start").min = cfg.today; $("end").min = $("start").value ? plusDay($("start").value, 1) : plusDay(cfg.today, 1);
+}
+$("start").addEventListener("change", () => {
+  setDateLimits();
+  if ($("end").value && $("start").value && $("end").value <= $("start").value) $("end").value = "";   // start can't be on or after the end
+  hideErr(); summary();
+});
+$("end").addEventListener("change", () => { hideErr(); summary(); });
+// ---------------------------------------------------------------- current location: office and building, from Freshservice's list
+let placeTouched = false, placeOther = false;                                                // the person chose the office: don't change it for them
+const officeOf = name => (cfg.offices || []).find(o => o.name.toLowerCase() === String(name || "").trim().toLowerCase());
+const forOther = () => { const w = (picked ? picked.email : $("forWho").value.trim()).toLowerCase(); return !!w && w !== String((cfg.me || {}).email || "").toLowerCase(); };
+function combo(input, list, items, chosenOne) {      // a search box over a fixed list: click, or type and use the arrows and Enter
+  let found = [], on = 0, last = "";
+  const open = o => { list.hidden = !o; input.setAttribute("aria-expanded", String(o)); };
+  const draw = q => {
+    const t = q.toLowerCase(); found = items().filter(x => !t || (x.name + " " + (x.country || "")).toLowerCase().includes(t)); on = 0;
+    list.innerHTML = found.length ? found.map((x, i) => `<button type="button" role="option" tabindex="-1" class="${i ? "" : "on"}" data-i="${i}"><span><b>${mark(x.name, q)}</b>${x.country && x.country !== x.name ? `<small>${esc(x.country)}</small>` : ""}</span></button>`).join("")
+                                  : `<div class="msg">${icon("circle-help")}<span>${esc(T("Nothing matches."))}</span></div>`;
+    list.scrollTop = 0; open(true);
+  };
+  const choose = x => { input.value = last = x.name; open(false); chosenOne(x); };
+  const move = d => { if (!found.length) return; on = (on + d + found.length) % found.length;
+    [...list.children].forEach((b, i) => { b.classList.toggle("on", i === on); if (i === on) b.scrollIntoView({ block: "nearest" }); }); };
+  input.addEventListener("focus", () => { last = input.value; input.select(); draw(""); });
+  input.addEventListener("click", () => { if (list.hidden) draw(""); });
+  input.addEventListener("input", () => { hideErr(); draw(input.value.trim()); });
+  input.addEventListener("keydown", e => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (list.hidden) draw(""); else move(e.key === "ArrowDown" ? 1 : -1); }
+    else if (e.key === "Enter" && !list.hidden && found[on]) { e.preventDefault(); choose(found[on]); }
+    else if (e.key === "Escape") { input.value = last; open(false); }
+  });
+  input.addEventListener("blur", () => {              // only something from the list stays; empty clears it
+    open(false); const v = input.value.trim();
+    if (v === last) return;
+    const x = items().find(i => i.name.toLowerCase() === v.toLowerCase());
+    if (x) choose(x); else if (!v) { last = ""; chosenOne(null); } else input.value = last;
+  });
+  list.addEventListener("mousedown", e => { e.preventDefault(); const b = e.target.closest("[data-i]"); if (b) choose(found[+b.dataset.i]); });
+}
+function showBuilding() {
+  const o = officeOf($("office").value), has = !!(o && o.buildings.length);
+  $("buildingField").hidden = !has; if (!has) $("building").value = "";
+}
+function setPlace(office, building) { $("office").value = office || ""; showBuilding(); $("building").value = $("buildingField").hidden ? "" : building || ""; }
+function syncPlace() {                                // yours is filled in; for someone else VIRA uses theirs when it knows it
+  $("placeRow").hidden = !(cfg.offices || []).length;
+  $("officeOpt").textContent = forOther() ? T("(leave empty if you don't know it)") : "";
+  if (placeOther !== forOther()) { placeOther = !placeOther; placeTouched = false; }   // you <-> someone else: never keep the other one's office
+  if (!placeTouched) forOther() ? setPlace("", "") : setPlace((cfg.me || {}).office, (cfg.me || {}).building);
+}
+combo($("office"), $("officeList"), () => cfg.offices || [], x => { placeTouched = true; $("building").value = ""; showBuilding(); hideErr(); summary(); });
+combo($("building"), $("buildingList"), () => ((officeOf($("office").value) || {}).buildings || []).map(name => ({ name })), () => { placeTouched = true; hideErr(); summary(); });
+// ---------------------------------------------------------------- "Who is it for?": staff names while typing
+let peopleTimer = 0, peopleAsk = 0, peopleList = [], peopleOn = -1;
+const mark = (text, q) => { const t = esc(text), i = String(text || "").toLowerCase().indexOf(q.toLowerCase());
+  return i < 0 || !q ? t : esc(text.slice(0, i)) + "<mark>" + esc(text.slice(i, i + q.length)) + "</mark>" + esc(text.slice(i + q.length)); };
+function peopleOpen(open) { $("people").hidden = !open; $("forWho").setAttribute("aria-expanded", String(open)); }
+function peopleMsg(html) { $("people").innerHTML = `<div class="msg">${html}</div>`; peopleOpen(true); }
+function peopleRender(q) {
+  peopleOn = peopleList.length ? 0 : -1;
+  if (!peopleList.length) return peopleMsg(`${icon("circle-help")}<span>${esc(T("No one found. Check the spelling, or type their email address."))}</span>`);
+  $("people").innerHTML = peopleList.map((p, i) => `<button type="button" role="option" class="${i === peopleOn ? "on" : ""}" data-person="${i}">
+      <span class="av">${esc(initials(p.name || p.email))}</span><span><b>${mark(p.name || p.email, q)}</b>
+      <small>${esc([p.job_title, p.department].filter(Boolean).join(" · ") || p.email)}</small><small>${mark(p.email, q)}</small></span></button>`).join("");
+  peopleOpen(true);
+}
+function peopleMove(step) {
+  if ($("people").hidden || !peopleList.length) return;
+  peopleOn = (peopleOn + step + peopleList.length) % peopleList.length;
+  $("people").querySelectorAll("[data-person]").forEach((b, i) => { b.classList.toggle("on", i === peopleOn); if (i === peopleOn) b.scrollIntoView({ block: "nearest" }); });
+}
+function pick(p) {
+  picked = p; peopleOpen(false);
+  $("chosen").innerHTML = `<span class="av${p.email.toLowerCase() === String(cfg.me && cfg.me.email || "").toLowerCase() ? " you" : ""}">${esc(initials(p.name || p.email))}</span>
+    <div><b>${esc(p.name || p.email)}</b><small>${esc([p.job_title, p.department].filter(Boolean).join(" · "))}</small><small>${esc(p.email)}</small></div>
+    <button type="button" class="btn ghost" id="unpick">${icon("x")} ${esc(T("Change"))}</button>`;
+  $("chosen").hidden = false; $("picker").hidden = true; hideErr(); placeTouched = false; syncPlace(); summary();
+}
+function unpick() { picked = null; $("chosen").hidden = true; $("picker").hidden = false; $("forWho").value = ""; $("forWho").focus(); placeTouched = false; syncPlace(); summary(); }
+$("chosen").addEventListener("click", e => { if (e.target.closest("#unpick")) unpick(); });
+$("forWho").addEventListener("input", () => {
+  const q = $("forWho").value.trim(); clearTimeout(peopleTimer); syncPlace(); summary(); hideErr();
+  if (q.length < 2 || /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(q)) { peopleOpen(false); return; }   // a full email needs no search
+  peopleMsg(`<span class="spin"></span><span>${esc(T("Searching staff…"))}</span>`);
+  peopleTimer = setTimeout(async () => {
+    const ask = ++peopleAsk;
+    try {
+      const d = await api("/api/web/access-requests/people?q=" + encodeURIComponent(q));
+      if (ask !== peopleAsk) return;                                     // a newer search is on its way
+      peopleList = d.people || []; peopleRender(q);
+    } catch (err) { if (ask === peopleAsk) peopleMsg(`${icon("circle-help")}<span>${esc(err.message)}</span>`); }
+  }, 250);
+});
+$("forWho").addEventListener("keydown", e => {
+  if (e.key === "ArrowDown") { e.preventDefault(); peopleMove(1); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); peopleMove(-1); }
+  else if (e.key === "Enter" && !$("people").hidden && peopleOn >= 0 && peopleList[peopleOn]) { e.preventDefault(); pick(peopleList[peopleOn]); }
+  else if (e.key === "Escape") peopleOpen(false);
+});
+$("people").addEventListener("mousedown", e => { const b = e.target.closest("[data-person]"); if (b) { e.preventDefault(); pick(peopleList[+b.dataset.person]); } });
+document.addEventListener("click", e => { if (!e.target.closest("#picker")) peopleOpen(false); });
+$("quick").addEventListener("click", e => {          // "Access for 3 months": from the start date (today if none yet)
+  const b = e.target.closest("[data-months]"); if (!b) return;
+  if (!$("start").value) $("start").value = cfg.today;
+  $("end").value = plusMonths($("start").value, +b.dataset.months);
+  setDateLimits(); hideErr(); summary();
+});
+function hideErr() { $("formErr").hidden = true; document.querySelectorAll(".bad").forEach(x => x.classList.remove("bad")); }
+function showErr(text, field) { $("formErrText").textContent = text; $("formErr").hidden = false; if (field) { $(field).classList.add("bad"); $(field).focus(); } }
+function form() {
+  return { access_type: chosen, requested_for: picked ? picked.email : $("forWho").value.trim(),
+           office: $("office").value.trim(), building: $("building").value.trim(), start_date: $("start").value, expiration_date: $("end").value };
+}
+$("reviewBtn").onclick = async () => {
+  hideErr();
+  const f = form();
+  if (!f.access_type) return showErr(T("Choose the access you need."));
+  if (!$("placeRow").hidden && !f.office && !forOther()) return showErr(T("Choose your current location."), "office");
+  if (!$("buildingField").hidden && !f.building) return showErr(T("Choose the building."), "building");
+  if (f.start_date && f.start_date < cfg.today) return showErr(T("The start date can't be in the past."), "start");
+  if (f.expiration_date && f.expiration_date <= cfg.today) return showErr(T("The expiration date must be after today."), "end");
+  if (f.start_date && f.expiration_date && f.start_date >= f.expiration_date) return showErr(T("The start date must be before the expiration date."), "start");
+  if (!!f.start_date !== !!f.expiration_date) return showErr(T("Give both dates, or neither if they are not needed."), f.start_date ? "end" : "start");
+  $("reviewBtn").disabled = true;
+  try {
+    const r = await api("/api/web/access-requests/check", { method: "POST", body: JSON.stringify(f) });
+    reviewed = r.form; showReview(r.form, r.details);
+  } catch (err) { showErr(err.message); }
+  finally { $("reviewBtn").disabled = false; }
+};
+const factRows = facts => facts.map(([ic, k, v]) => `<div class="row"><span>${icon(ic)}${esc(T(k))}</span><span>${esc(v)}</span></div>`).join("");
+function showReview(f, d) {
+  const facts = [["key-round", "Access needed", f.access_type], ...(d.raised_as !== f.access_type ? [["repeat", "Raised as", d.raised_as]] : []),
+    ["user", "For", `${d.name} (${d.email})`], ["contact", "Job title", d.job_title || "—"], ["building-2", "Department", d.department || "—"], ["building-2", "Current location", d.location || "—"],
+    ["calendar", "Start date", f.start_date ? day(f.start_date) : T("Not needed")], ["calendar", "Expiration date", f.expiration_date ? day(f.expiration_date) : T("Not needed")]];
+  $("reviewFacts").innerHTML = factRows(facts);
+  $("reviewNotes").innerHTML = (d.notes || []).map(n => `<div class="note">${icon("lightbulb")}<span>${esc(n)}</span></div>`).join("");
+  $("createErr").hidden = true; $("forceBtn").hidden = true; $("confirmBtn").disabled = false;
+  summary(); setStep(2); window.scrollTo({ top: 0, behavior: "smooth" });
+}
+$("editBtn").onclick = () => setStep(1);
+async function create(force) {
+  $("confirmBtn").disabled = $("forceBtn").disabled = true; $("createErr").hidden = true;
+  try {
+    const r = await api("/api/web/access-requests", { method: "POST", body: JSON.stringify({ ...reviewed, force }) });
+    $("doneTitle").textContent = T("Request raised");
+    $("doneText").textContent = T("IT has your request. You can follow its approval on the History tab.");
+    $("doneTicket").querySelector("span").textContent = `${T("Ticket")} #${r.ticket_id}`;
+    setStep(3); loaded = false;
+  } catch (err) {
+    $("createErrText").textContent = err.message; $("createErr").hidden = false;
+    $("forceBtn").hidden = err.status !== 409;
+  } finally { $("confirmBtn").disabled = $("forceBtn").disabled = false; }
+}
+$("confirmBtn").onclick = () => create(false);
+$("forceBtn").onclick = () => create(true);
+$("anotherBtn").onclick = () => {
+  chosen = ""; picked = null; $("chosen").hidden = true; $("picker").hidden = false;
+  ["forWho", "start", "end"].forEach(id => $(id).value = ""); if (reviewed && !forOther() && !reviewed.requested_for && reviewed.office) Object.assign(cfg.me, { office: reviewed.office, building: reviewed.building });
+  placeTouched = false; syncPlace(); renderTypes(); setDateLimits(); setStep(1);
+};
+
+// ---------------------------------------------------------------- history
+const COLS = [["at", "Requested on", "c-at"], ["type", "Access", "c-type"], ["for", "For", "c-for"], ["start", "Access period", "c-period"], ["approval", "Approval", "c-ap"], ["ticket", "Ticket", "c-tk"]];
+const STATS = [["", "All requests", "list", "#5b5bd6"], ["Approved", "Approved", "circle-check", "#10b981"], ["Waiting", "Waiting", "clock", "#f59e0b"], ["Rejected", "Rejected", "x", "#ef4444"]];
+function head() {
+  $("thead").innerHTML = "<tr>" + COLS.map(([k, label]) => `<th data-sort="${k}">${esc(T(label))}<span class="arrow">${sort.key === k ? (sort.dir > 0 ? "▲" : "▼") : "↕"}</span></th>`).join("") + "</tr>";
+}
+$("thead").addEventListener("click", e => {
+  const th = e.target.closest("th[data-sort]"); if (!th) return;
+  sort = { key: th.dataset.sort, dir: sort.key === th.dataset.sort ? -sort.dir : (["at", "start", "ticket"].includes(th.dataset.sort) ? -1 : 1) };
+  render();
+});
+function stats() {
+  const ap = $("fApproval").value;
+  $("stats").innerHTML = STATS.map(([key, label, ic, c]) => {
+    const n = key ? rows.filter(r => r.approval === key).length : rows.length;
+    return `<button class="stat${ap === key ? " on" : ""}" style="--c:${c}" data-stat="${key}"><span class="ic">${icon(ic)}</span><span><b>${n}</b><small>${esc(T(label))}</small></span></button>`;
+  }).join("");
+}
+$("stats").addEventListener("click", e => { const b = e.target.closest("[data-stat]"); if (!b) return; $("fApproval").value = b.dataset.stat; render(); });
+function period(r) {
+  if (!r.start && !r.end) return { cls: "plain", label: T("No end date") };
+  if (r.end && r.end <= cfg.today) return { cls: "ended", label: T("Ended") };
+  if (r.start && r.start > cfg.today) return { cls: "soon", label: T("Starts later") };
+  return r.approval === "Approved" ? { cls: "active", label: T("Active now") } : { cls: "plain", label: T("In the period") };
+}
+const periodKey = r => { const p = period(r).cls; return p === "active" ? "active" : p === "ended" ? "ended" : p === "soon" ? "upcoming" : ""; };
+const approvalLabel = a => ({ Waiting: T("Waiting"), Approved: T("Approved"), Rejected: T("Rejected"), "Not requested": T("Not requested yet"), Cancelled: T("Cancelled") }[a] || a);
+const approvalPill = a => `<span class="pill ${esc(String(a).split(" ")[0])}">${esc(approvalLabel(a))}</span>`;
+async function loadHistory() {
+  if (loaded) return render();
+  head(); $("empty").hidden = true; $("meta").textContent = T("Checking the latest status in Freshservice…");
+  $("stats").innerHTML = STATS.map(() => `<div class="stat skel" style="height:70px"></div>`).join("");
+  $("tbody").innerHTML = Array.from({ length: 4 }, () => `<tr class="skel">${"<td><div></div></td>".repeat(COLS.length)}</tr>`).join("");
+  try {
+    const d = await api("/api/web/access-requests/history");
+    rows = d.items || []; me = d.me; portal = d.portal; loaded = true;
+    const types = [...new Set([...cfg.types.map(t => t.name), ...rows.map(r => r.type)])];
+    $("fType").innerHTML = `<option value="">${esc(T("All access types"))}</option>` + types.map(t => `<option>${esc(t)}</option>`).join("");
+    render();
+  } catch (err) { $("tbody").innerHTML = ""; $("meta").textContent = ""; $("stats").innerHTML = ""; showEmpty("Couldn't load your history", err.message); }
+}
+function showEmpty(title, text) { $("empty").hidden = false; $("emptyTitle").textContent = T(title); $("emptyText").textContent = text; }
+const person = (email, sub) => {
+  const mine = email === me;
+  return `<div class="person"><span class="av${mine ? " you" : ""}">${esc(mine ? initials((cfg.me && cfg.me.name) || email) : initials(email))}</span><div>${mine ? esc(T("You")) : esc(email)}${sub || ""}</div></div>`;
+};
+function render() {
+  head(); stats();
+  const q = $("fq").value.trim().toLowerCase(), ap = $("fApproval").value, ty = $("fType").value, who = $("fWho").value, act = $("fActive").value;
+  const from = $("fFrom").value, to = $("fTo").value;
+  let list = rows.filter(r => (!ap || r.approval === ap) && (!ty || r.type === ty || r.requested === ty)
+    && (!who || (who === "by" ? r.raised_by === me : r.for === me)) && (!act || periodKey(r) === act)
+    && (!from || r.at.slice(0, 10) >= from) && (!to || r.at.slice(0, 10) <= to)
+    && (!q || [r.type, r.requested, r.for, r.raised_by, r.reason, r.ticket, r.status].join(" ").toLowerCase().includes(q)));
+  list = [...list].sort((a, b) => String(a[sort.key] ?? "").localeCompare(String(b[sort.key] ?? ""), undefined, { numeric: true, sensitivity: "base" }) * sort.dir);
+  const filtered = list.length !== rows.length;
+  $("meta").innerHTML = `<span>${esc(T("Showing"))} <b>${list.length}</b> ${esc(T(list.length === 1 ? "request" : "requests"))}${filtered ? ` ${esc(T("of"))} ${rows.length}` : ""}</span>`;
+  $("tbody").innerHTML = list.map(r => {
+    const p = period(r);
+    const raisedBy = r.raised_by !== r.for ? `<small>${esc(T("raised by"))} ${r.raised_by === me ? esc(T("you")) : esc(r.raised_by)}</small>` : "";
+    return `<tr>
+      <td class="when c-at">${esc(day(r.at))}<small>${esc(r.channel === "web page" ? T("on this page") : T("in chat"))}</small></td>
+      <td class="c-type"><div class="acc">${typeIcon(r.type)}<div><b>${esc(r.type)}</b>${r.requested ? `<small>${esc(T("asked for"))} ${esc(r.requested)}</small>` : ""}</div></div></td>
+      <td class="c-for">${person(r.for, raisedBy)}</td>
+      <td class="when c-period">${r.start ? `${esc(day(r.start))} → ${esc(day(r.end))}` : esc(T("Dates not needed"))}<small><span class="pill ${p.cls}">${esc(p.label)}</span></small></td>
+      <td class="c-ap">${approvalPill(r.approval)}</td>
+      <td class="c-tk">${r.ticket ? `<a class="tk" href="#" data-detail="${esc(r.id)}">#${esc(r.ticket)}</a>` : "—"}<small>${esc(r.status || "")}</small></td></tr>`;
+  }).join("");
+  if (!list.length) showEmpty(rows.length ? "No match" : "No access requests yet", rows.length ? T("Nothing matches your filters.") : T("Access requests you raise, or that are raised for you, appear here."));
+  else $("empty").hidden = true;
+}
+["fq", "fApproval", "fType", "fWho", "fActive", "fFrom", "fTo"].forEach(id => $(id).addEventListener("input", render));
+// one request in full, inside the page (VIRA stays in one window)
+$("tbody").addEventListener("click", e => {
+  const a = e.target.closest("[data-detail]"); if (!a) return;
+  e.preventDefault();
+  const r = rows.find(x => String(x.id) === a.dataset.detail); if (!r) return;
+  const p = period(r);
+  const facts = [["ticket", "Ticket", "#" + r.ticket], ["key-round", "Access", r.type + (r.requested ? ` (${T("asked for")} ${r.requested})` : "")],
+    ["user", "For", r.for === me ? T("You") : r.for], ["user-plus", "Raised by", r.raised_by === me ? T("You") : r.raised_by], ["calendar", "Requested on", day(r.at)],
+    ["clock", "Access period", r.start ? `${day(r.start)} → ${day(r.end)} · ${p.label}` : T("Dates not needed")],
+    ["shield-check", "Approval", approvalLabel(r.approval)], ["activity", "Ticket status", r.status || "—"], ...(r.reason ? [["message-square", "Details", r.reason]] : [])];
+  $("dIcon").innerHTML = typeIcon(r.type);
+  $("dTitle").textContent = r.type; $("dSub").textContent = `#${r.ticket} · ${day(r.at)}`;
+  $("dPill").innerHTML = approvalPill(r.approval);
+  $("dFacts").innerHTML = factRows(facts);
+  $("dOpen").href = portal + r.ticket;
+  $("detail").hidden = false; $("dClose").focus();
+});
+function closeDetail() { $("detail").hidden = true; }
+$("dClose").onclick = closeDetail;
+$("detail").addEventListener("click", e => { if (e.target === $("detail")) closeDetail(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeDetail(); });
+$("fClear").onclick = () => { ["fq", "fApproval", "fType", "fWho", "fActive", "fFrom", "fTo"].forEach(id => $(id).value = ""); render(); };
+
+// ---------------------------------------------------------------- start
+(async () => {
+  try { cfg = await api("/api/web/access-requests/config"); }
+  catch (err) { showErr(err.message); }
+  syncPlace(); renderTypes(); setDateLimits(); setStep(1);
+  go(location.hash.slice(1) === "history" ? "history" : "new");
+})();
+</script>
+</body>
+</html>

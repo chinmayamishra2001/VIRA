@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Memos · VIRA</title>
+<script src="/static/js/vira-ui.js?v=5"></script>
+<link rel="icon" href="/static/pwa/favicon-32.png?v=2" sizes="32x32">
+<style>
+  :root { --bg:#f5f6fb; --surface:#ffffff; --surface2:#f1f1f8; --ink:#14122a; --muted:#625f7d; --faint:#9a98b3; --line:#e8e7f3;
+          --accent:#5b5bd6; --ok:#0f9d58; --okbg:#ecfdf5; --no:#dc2626; --nobg:#fef2f2; --warn:#b45309; --warnbg:#fffbeb; --blank:#fff3bf;
+          --shadow:0 1px 2px rgba(20,18,42,.04), 0 12px 32px -16px rgba(20,18,42,.22); color-scheme: light; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg:#0b0a16; --surface:#15142a; --surface2:#1e1c36; --ink:#efeefb; --muted:#a6a3c8; --faint:#6f6c92; --line:#2a2846;
+    --accent:#8a8ffb; --ok:#34d399; --okbg:#0d2a20; --no:#f87171; --nobg:#2a1214; --warn:#fbbf24; --warnbg:#2a210b;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 14px 34px -16px rgba(0,0,0,.75); color-scheme: dark; } }
+  :root[data-theme="dark"] { --bg:#0b0a16; --surface:#15142a; --surface2:#1e1c36; --ink:#efeefb; --muted:#a6a3c8; --faint:#6f6c92; --line:#2a2846;
+    --accent:#8a8ffb; --ok:#34d399; --okbg:#0d2a20; --no:#f87171; --nobg:#2a1214; --warn:#fbbf24; --warnbg:#2a210b;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 14px 34px -16px rgba(0,0,0,.75); color-scheme: dark; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14.5px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; }
+  .i { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .i.sm { width: 14px; height: 14px; }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 24px 24px 60px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .hero { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .hero .htext { flex: 1; min-width: 220px; }
+  h1 { font-size: 24px; letter-spacing: -.02em; margin: 0; }
+  h2 { font-size: 16px; margin: 0; }
+  .lede { color: var(--muted); margin: 2px 0 0; font-size: 13.5px; }
+  .logo { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; color: #fff;
+          background: linear-gradient(135deg, #0d9488, color-mix(in srgb, var(--accent) 70%, #0d9488)); box-shadow: 0 8px 20px -10px #0d9488; }
+  .logo .i { width: 24px; height: 24px; }
+  .btn { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+         padding: 8px 14px; border-radius: 10px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; white-space: nowrap; }
+  .btn:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.danger { color: var(--no); }
+  .btn.ghost { background: transparent; border-color: transparent; }
+  .btn.sm { padding: 5px 10px; font-size: 13px; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+  input[type=text], input[type=date], textarea, select {
+    font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; width: 100%; }
+  input:focus, textarea:focus, select:focus { outline: 2px solid color-mix(in srgb, var(--accent) 40%, transparent); outline-offset: 0; border-color: var(--accent); }
+  input:disabled, textarea:disabled, select:disabled { background: var(--surface2); color: var(--muted); }
+  label.f { display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+  label.f input, label.f textarea, label.f select { color: var(--ink); font-weight: 400; font-size: 14px; }
+  .note { color: var(--muted); font-size: 13px; display: flex; gap: 8px; align-items: flex-start; margin: 0; }
+  .err { color: var(--no); font-weight: 600; font-size: 13px; }
+  .spin { width: 16px; height: 16px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: s .8s linear infinite; display: inline-block; flex: none; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  .pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 99px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .pill.draft { background: var(--surface2); color: var(--muted); }
+  .pill.approved { background: color-mix(in srgb, var(--accent) 13%, var(--surface)); color: var(--accent); }
+  .pill.sent { background: var(--okbg); color: var(--ok); }
+  .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; z-index: 60; font-weight: 600; box-shadow: var(--shadow); }
+  /* home: describe a memo */
+  .ask { padding: 14px 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .ask .ahead > * { min-width: 0; }
+  .ask .ahead { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .ask .ahead h2 { margin-right: auto; }
+  .ask textarea { min-height: 64px; resize: vertical; font-size: 15px; }
+  .ask .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .ask .row select { width: auto; min-width: 220px; }
+  .ask .row .sp { flex: 1; }
+  .ex { display: flex; gap: 6px; flex-wrap: wrap; }
+  .ex button { border: 1px solid var(--line); background: var(--surface2); color: var(--muted); border-radius: 99px; padding: 3px 10px; font: inherit; font-size: 12.5px; cursor: pointer; }
+  .ex button:hover { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+  .tabs { display: flex; gap: 4px; background: var(--surface2); padding: 4px; border-radius: 12px; width: fit-content; max-width: 100%; flex-wrap: wrap; }
+  .tabs button { border: 0; background: transparent; color: var(--muted); font: inherit; font-weight: 600; font-size: 13.5px; padding: 6px 13px; border-radius: 9px;
+                 cursor: pointer; display: inline-flex; gap: 7px; align-items: center; white-space: nowrap; }
+  .tabs button:hover { color: var(--ink); }
+  .tabs button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(20,18,42,.12); }
+  .tabs .cnt { background: var(--line); color: var(--muted); border-radius: 99px; font-size: 11.5px; padding: 0 7px; }
+  .drop { border: 1.5px dashed var(--line); border-radius: 14px; padding: 18px 16px; display: grid; justify-items: center; gap: 6px; text-align: center;
+          color: var(--muted); cursor: pointer; background: var(--surface2); transition: border-color .15s, background .15s; }
+  .drop:hover, .drop.over { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 5%, var(--surface)); }
+  .drop .i { width: 28px; height: 28px; color: var(--accent); }
+  .drop b { color: var(--ink); }
+  .drop .fname { display: inline-flex; gap: 6px; align-items: center; color: var(--ink); font-weight: 600; background: var(--surface); border: 1px solid var(--line); border-radius: 99px; padding: 3px 12px; }
+  .tpls { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+  .tpl { border: 1px solid var(--line); border-radius: 12px; padding: 12px 12px 10px; display: grid; gap: 5px; cursor: pointer; position: relative; background: var(--surface); text-align: left; font: inherit; color: inherit; }
+  .tpl:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); box-shadow: var(--shadow); }
+  .tpl .nm { font-weight: 700; padding-right: 26px; overflow-wrap: anywhere; }
+  .tpl .sj { color: var(--muted); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tpl .tags { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 2px; }
+  .tag { font-size: 11.5px; font-weight: 600; border-radius: 99px; padding: 1px 8px; background: var(--surface2); color: var(--muted); display: inline-flex; gap: 4px; align-items: center; }
+  .tag.bl { background: var(--blank); color: #713f12; }
+  .tag.sh { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); color: var(--accent); }
+  .tpl .rm { position: absolute; top: 6px; right: 6px; border: 0; background: transparent; color: var(--faint); border-radius: 8px; padding: 5px; cursor: pointer; display: grid; }
+  .tpl .rm:hover { color: var(--no); background: var(--surface2); }
+  .dlg label.chk { display: flex; gap: 9px; align-items: flex-start; font-size: 13.5px; cursor: pointer; }
+  .dlg label.chk input { margin-top: 3px; }
+  .ttl { font-weight: 600; overflow-wrap: anywhere; }
+  .sub { color: var(--muted); font-size: 12.5px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .empty { padding: 34px 20px; text-align: center; color: var(--muted); }
+  .empty .i { width: 30px; height: 30px; color: var(--faint); }
+  .pill.signed { background: var(--okbg); color: var(--ok); }
+  .pill.sign { background: var(--warnbg); color: var(--warn); }
+  .pill.stopped { background: var(--nobg); color: var(--no); }
+  .ib { border: 0; background: transparent; color: var(--muted); border-radius: 8px; padding: 5px; cursor: pointer; display: grid; text-decoration: none; }
+  .ib:hover { background: var(--surface2); color: var(--ink); }
+  .ib.danger:hover { color: var(--no); }
+  /* home: the inbox (list on the left, the chosen memo on the right) */
+  .inbox { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 14px; align-items: start; }
+  .inbox.solo { grid-template-columns: minmax(0, 1fr); }
+  .inbox.solo .mview { display: none; }
+  .mlist { overflow: hidden; display: flex; flex-direction: column; }
+  .mhead { padding: 12px 12px 10px; display: grid; gap: 9px; border-bottom: 1px solid var(--line); }
+  .mhead .top { display: flex; align-items: center; gap: 8px; }
+  .mhead .top .n { color: var(--muted); font-size: 12.5px; margin-left: auto; }
+  .mhead .tabs { width: auto; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .mhead .tabs::-webkit-scrollbar { display: none; }
+  .mhead .tabs button { padding: 4px 10px; font-size: 12.5px; flex: none; }
+  .search { position: relative; }
+  .search .i { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--faint); }
+  .search input { padding-left: 32px; border-radius: 99px; }
+  #list { max-height: calc(100vh - 150px); min-height: 120px; overflow: auto; }
+  .mr { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; gap: 2px 10px; padding: 11px 12px 11px 10px; border-top: 1px solid var(--line);
+        border-left: 3px solid transparent; cursor: pointer; align-items: center; }
+  .mr:first-child { border-top: 0; }
+  .mr:hover { background: color-mix(in srgb, var(--accent) 4%, var(--surface)); }
+  .mr.on { background: color-mix(in srgb, var(--accent) 9%, var(--surface)); border-left-color: var(--accent); }
+  .mr:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .mr .mlogo { grid-row: 1 / span 3; align-self: start; }
+  .mr .ttl { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mr .when { color: var(--faint); font-size: 12px; white-space: nowrap; }
+  .mr .sub { grid-column: 2 / -1; overflow: hidden; white-space: nowrap; flex-wrap: nowrap; }
+  .mr .sub > span { overflow: hidden; text-overflow: ellipsis; }
+  .mr .tags2 { grid-column: 2 / -1; display: flex; gap: 6px; align-items: center; margin-top: 3px; flex-wrap: wrap; }
+  .mr .pill { font-size: 11px; padding: 1px 8px; }
+  .ref { font: 600 11.5px ui-monospace, Consolas, monospace; color: var(--muted); }
+  .warn { color: var(--warn); font-weight: 600; font-size: 12px; }
+  .mlogo { width: 38px; height: 38px; border-radius: 10px; background: var(--surface2); border: 1px solid var(--line); display: grid; place-items: center; overflow: hidden; color: var(--faint); }
+  .mlogo img { max-width: 30px; max-height: 30px; object-fit: contain; }
+  .mempty { border: 0; }
+  .mview { padding: 16px 18px; display: grid; gap: 12px; position: sticky; top: 12px; }
+  .mview .vh { display: flex; gap: 12px; align-items: flex-start; }
+  .mview .vh .t { flex: 1; min-width: 0; display: grid; gap: 3px; }
+  .mview .vh h2 { font-size: 17px; overflow-wrap: anywhere; }
+  .mview .acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .mview .acts .sp { flex: 1; }
+  .pv { background: var(--surface2); border-radius: 12px; padding: 16px; display: flex; justify-content: center; overflow: hidden; cursor: zoom-in; }
+  .pv .paper { width: 640px; flex: none; box-shadow: 0 6px 22px -10px rgba(20,18,42,.4); }
+  /* progress chips: Draft › Approved › Sent › Signed */
+  .chips { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; font-size: 12px; font-weight: 600; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px 2px 4px; border-radius: 99px; color: var(--faint); border: 1px solid var(--line); background: var(--surface); white-space: nowrap; }
+  .chip .d { width: 15px; height: 15px; border-radius: 50%; border: 1.5px solid currentColor; display: grid; place-items: center; flex: none; }
+  .chip .d .i { width: 10px; height: 10px; stroke-width: 3.5; }
+  .chip.done { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 30%, var(--line)); }
+  .chip.done .d { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .chip.now { color: #fff; background: var(--accent); border-color: var(--accent); }
+  .chip.now .d { border-color: #fff; }
+  .chip.now .d::after { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #fff; }
+  .chip.bad { color: var(--no); border-color: color-mix(in srgb, var(--no) 35%, var(--line)); background: var(--nobg); }
+  .chips .sep { width: 8px; height: 1.5px; background: var(--line); flex: none; }
+  /* the editor: the page is the editor, details on the right */
+  .ed { position: fixed; inset: 0; background: var(--bg); display: flex; flex-direction: column; z-index: 20; }
+  .ed > header { display: flex; align-items: center; gap: 10px; padding: 8px 14px; background: var(--surface); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .ed > header .t { flex: 1 1 300px; min-width: 0; display: flex; align-items: center; gap: 12px; }
+  .ed > header .t b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 60px; font-size: 15px; }
+  .ed > header .saved { color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+  .ed > header .acts { display: flex; gap: 8px; align-items: center; margin-left: auto; }
+  .lockbar { display: flex; gap: 10px; align-items: center; padding: 9px 16px; background: color-mix(in srgb, var(--accent) 9%, var(--surface)); border-bottom: 1px solid var(--line); font-size: 13.5px; flex-wrap: wrap; }
+  .lockbar .i { color: var(--accent); }
+  .lockbar span { flex: 1; min-width: 200px; }
+  .strip { display: flex; gap: 12px; align-items: center; padding: 8px 16px; background: var(--surface); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .strip:has(.blanks.todo) { background: var(--warnbg); }
+  .strip:not(:has(#blanks:not(:empty), #fmsg:not(:empty))) { display: none; }
+  .strip .msg { font-size: 13px; color: var(--muted); }
+  .strip .msg.err { color: var(--no); font-weight: 600; }
+  .strip .msg:empty { display: none; }
+  .blanks { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 13px; color: var(--warn); font-weight: 600; flex: 1; }
+  .blanks:empty { display: none; }
+  .blanks button { border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent); background: var(--blank); color: #713f12; border-radius: 99px; padding: 2px 10px; font: inherit; font-size: 12.5px; cursor: pointer; }
+  .blanks button:hover { box-shadow: 0 0 0 2px color-mix(in srgb, var(--warn) 30%, transparent); }
+  .blanks.done { color: var(--ok); }
+  .cols { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 380px); }
+  .right { overflow: auto; padding: 18px 22px 40px; display: grid; justify-items: center; align-content: start; gap: 10px; }
+  .right .cap { color: var(--muted); font-size: 12.5px; display: flex; gap: 6px; align-items: center; text-align: center; }
+  .left { overflow: auto; padding: 14px; display: grid; gap: 12px; align-content: start; border-left: 1px solid var(--line); background: var(--bg); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+  .left textarea#f_body { min-height: 240px; resize: vertical; line-height: 1.5; }
+  .qs { border-radius: 12px; background: var(--warnbg); color: var(--warn); padding: 10px 12px; font-size: 13px; display: grid; gap: 4px; }
+  .qs b { display: flex; align-items: center; gap: 6px; }
+  .qs ul { margin: 0; padding-left: 18px; color: var(--ink); }
+  .vira { border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line)); border-radius: 12px; padding: 10px; display: grid; gap: 8px;
+          background: color-mix(in srgb, var(--accent) 5%, var(--surface)); }
+  .vira b { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--accent); }
+  .vira .row { display: flex; gap: 8px; }
+  .vira .row input { flex: 1; min-width: 0; }
+  .logopick { display: grid; gap: 5px; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+  .lgs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .lgs button { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 6px 4px 5px; display: grid; justify-items: center; gap: 3px;
+                font: inherit; font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; }
+  .lgs button:hover:not(:disabled) { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+  .lgs button.on { border-color: var(--accent); color: var(--ink); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent); }
+  .lgs button:disabled { cursor: default; opacity: .65; }
+  .lgs button.on:disabled { opacity: 1; }
+  .lgs .lgi { width: 100%; height: 30px; display: flex; align-items: center; justify-content: center; color: var(--faint); }
+  .lgs .lgi img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .refhint { font-size: 12px; color: var(--muted); font-weight: 400; }
+  details.sec { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  details.sec > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 10px 12px; font-weight: 700; font-size: 13.5px; user-select: none; }
+  details.sec > summary::-webkit-details-marker { display: none; }
+  details.sec > summary .chev { transition: transform .15s; color: var(--faint); }
+  details.sec[open] > summary .chev { transform: rotate(90deg); }
+  details.sec > summary .hint { margin-left: auto; font-weight: 400; color: var(--muted); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 60%; }
+  details.sec > .in { padding: 0 12px 12px; display: grid; gap: 10px; }
+  .zoom { display: flex; align-items: center; gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 99px; padding: 3px; box-shadow: var(--shadow); position: sticky; top: 0; z-index: 2; }
+  .zoom button { border: 0; background: transparent; color: var(--ink); font: inherit; font-weight: 600; min-width: 30px; height: 28px; border-radius: 99px; cursor: pointer; padding: 0 9px; }
+  .zoom button:hover { background: var(--surface2); }
+  .zoom .pct { font-size: 12.5px; color: var(--muted); min-width: 46px; text-align: center; font-variant-numeric: tabular-nums; }
+  /* the page */
+  .paper { width: min(100%, 640px); aspect-ratio: 210 / 297; background: #fff; color: #111; box-shadow: 0 10px 30px -12px rgba(20,18,42,.35); border-radius: 4px;
+           padding: 6.5% 8% 9%; font: 11.2px/1.45 Helvetica, Arial, sans-serif; position: relative; overflow: hidden; display: flex; flex-direction: column; }
+  .paper .lh { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 8px; border-bottom: 1.5px solid #222; }
+  .paper .lh img { height: 44px; max-width: 45%; object-fit: contain; }
+  .paper .lh .co { text-align: right; font-size: 9.5px; color: #444; white-space: pre-line; }
+  .paper .lh .co b { display: block; font-size: 12.5px; color: #111; }
+  .paper h3 { text-align: center; font-size: 21px; letter-spacing: 4px; margin: 14px 0 10px; }
+  .paper table { border-collapse: collapse; width: 100%; }
+  .paper td { padding: 1.5px 0; vertical-align: top; }
+  .paper td:first-child { width: 72px; font-weight: 700; }
+  .paper .meta { border-bottom: .8px solid #888; padding-bottom: 8px; margin-bottom: 11px; }
+  .paper .body p { margin: 0 0 7px; white-space: pre-line; }
+  .paper .body ul { margin: 0 0 7px; padding-left: 22px; }
+  .paper .bl { background: var(--blank); border-radius: 2px; padding: 0 2px; }
+  .paper .missing { color: #b45309; font-style: italic; }
+  .paper .sig { margin-top: 24px; }
+  .paper .sig .ln { width: 210px; border-bottom: 1px solid #333; height: 34px; }
+  .paper .foot { position: absolute; left: 8%; right: 8%; bottom: 3.4%; border-top: .6px solid #c4c4cc; padding-top: 4px; display: flex; justify-content: space-between; font-size: 8px; color: #666; }
+  .paper .wm { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; font: 700 110px Helvetica, Arial, sans-serif; color: rgba(150,150,190,.12); transform: rotate(-35deg); }
+  /* editing on the page */
+  .paper.editable [data-edit], .paper.editable [data-focus] { cursor: text; border-radius: 3px; outline: 1px dashed transparent; outline-offset: 2px; transition: background .12s, outline-color .12s; }
+  .paper.editable [data-focus] { cursor: pointer; }
+  .paper.editable [data-edit]:hover, .paper.editable [data-focus]:hover { background: rgba(91,91,214,.06); outline-color: rgba(91,91,214,.4); }
+  .paper.editable .bl { cursor: pointer; box-shadow: 0 0 0 1px #e2b93b; }
+  .paper.editable .bl:hover { background: #ffe066; }
+  .paper .inl { font: inherit; color: inherit; border: 0; outline: 2px solid rgba(91,91,214,.6); border-radius: 3px; background: rgba(91,91,214,.05); padding: 0 2px; margin: 0; width: 100%; display: block; }
+  .paper td .inl { font-weight: inherit; }
+  .paper textarea.inl { resize: none; overflow: hidden; line-height: 1.45; min-height: 80px; }
+  .pop { position: fixed; z-index: 45; width: 300px; max-width: calc(100vw - 16px); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 12px; display: grid; gap: 8px; }
+  .pop .lbl { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); }
+  .pop .lbl b { color: var(--ink); background: var(--blank); border-radius: 4px; padding: 0 5px; overflow-wrap: anywhere; }
+  .pop .row { display: flex; gap: 8px; }
+  .pop .row input { flex: 1; min-width: 0; }
+  /* dialogs */
+  .modal { position: fixed; inset: 0; background: rgba(10,8,30,.4); display: grid; place-items: center; z-index: 50; padding: 16px; }
+  .dlg { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); width: min(480px, 100%); padding: 18px; display: grid; gap: 12px; }
+  .dlg h2 { display: flex; gap: 8px; align-items: center; }
+  .dlg .acts { display: flex; gap: 8px; justify-content: flex-end; }
+  .dlg .refbox { font: 600 15px ui-monospace, Consolas, monospace; background: var(--surface2); border-radius: 10px; padding: 8px 12px; }
+  @media (max-width: 1220px) { .ed > header .acts .btn:not(.primary) { font-size: 0; gap: 0; padding: 8px 9px; } }
+  @media (max-width: 900px) {
+    .inbox { grid-template-columns: minmax(0, 1fr); }
+    .mview { display: none; }
+    #list { max-height: none; }
+    .cols { display: block; overflow: auto; }
+    .right { overflow: visible; }
+    .left { border-left: 0; border-top: 1px solid var(--line); overflow: visible; }
+    .zoom { position: static; box-shadow: none; }
+    .ed > header .t { flex-wrap: wrap; row-gap: 6px; }
+    .ed > header .t b { flex: 1 1 calc(100% - 20px); }
+  }
+  /* phones */
+  @media (max-width: 640px) {
+    .wrap { padding: 16px 14px 48px; }
+    .ask .row select { min-width: 0; flex: 1; }
+    .ask .ahead .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .ed > header { gap: 6px 8px; padding: 8px 10px; }
+    .ed > header #back { font-size: 0; gap: 0; padding: 8px; }
+    .ed > header .t { flex-basis: calc(100% - 110px); }
+    .ed > header .saved { font-size: 11px; }
+    .ed > header .acts { flex-basis: 100%; }
+    .ed > header .acts .btn.primary { flex: 1; justify-content: center; }
+    .chip { font-size: 11px; padding-right: 7px; }
+    .chip:not(.now) { font-size: 0; gap: 0; padding: 2px; }
+    .lockbar { padding: 8px 12px; font-size: 12.5px; }
+    .strip { padding: 8px 12px; }
+    .left { padding: 12px; }
+    .right { padding: 14px 10px; }
+    .zoom { display: none; }
+    .paper { zoom: 1 !important; }
+    .grid2 { grid-template-columns: 1fr; }
+    .lgs { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+__ICONS__
+
+<main class="wrap" id="home">
+  <header class="hero">
+    <span class="logo"><svg class="i"><use href="#i-square-pen"/></svg></span>
+    <div class="htext"><h1>Memos</h1>
+      <p class="lede">Describe a memo, upload a file or start from a template: VIRA drafts it on the company's memo layout. Check it, approve it, and send it for signature.</p></div>
+    <a class="btn" id="cobtn" href="/admin/memo-companies" hidden><svg class="i sm"><use href="#i-building-2"/></svg>Companies</a>
+  </header>
+  <section class="card ask" id="ask">
+    <div class="ahead"><h2>New memo</h2>
+      <div class="tabs" role="tablist" id="tabs">
+        <button type="button" role="tab" data-tab="describe" class="on"><svg class="i sm"><use href="#i-sparkles"/></svg>Describe it</button>
+        <button type="button" role="tab" data-tab="upload"><svg class="i sm"><use href="#i-upload"/></svg>Upload a file</button>
+        <button type="button" role="tab" data-tab="tpl"><svg class="i sm"><use href="#i-file-text"/></svg>From a template<span class="cnt" id="tplcnt" hidden></span></button></div></div>
+    <div data-pane="describe" style="display:grid;gap:10px">
+      <textarea id="prompt" maxlength="4000" placeholder="What's the memo about? e.g. A memo from HR to all staff about the new leave policy, for SEEPCO. Leave now has to be requested two weeks ahead." data-no-i18n></textarea>
+      <div class="ex" id="ex"></div></div>
+    <div data-pane="upload" style="display:grid;gap:10px" hidden>
+      <label class="drop" id="drop"><input type="file" id="file" accept=".docx,.pdf,.txt,.md" hidden>
+        <svg class="i"><use href="#i-upload"/></svg><span><b>Drop a Word, PDF or text file here</b>, or click to choose one</span>
+        <span id="fname" hidden></span>
+        <span style="font-size:12.5px">VIRA puts its content on the memo layout. It doesn't add anything the file doesn't say: what's missing becomes a yellow blank.</span></label>
+      <input type="text" id="note" maxlength="1500" placeholder="Anything to add? e.g. it's from the CFO, to all managers (optional)" data-no-i18n></div>
+    <div data-pane="tpl" hidden><div class="tpls" id="tpls"></div></div>
+    <div class="row" id="gorow"><select id="company" aria-label="Company"></select><span class="sp"></span>
+      <span class="err" id="askerr"></span><button class="btn primary" type="button" id="draft"><svg class="i sm"><use href="#i-sparkles"/></svg>Draft it</button></div>
+    <p class="note" id="nocompany" hidden><svg class="i sm"><use href="#i-lock"/></svg><span>You aren't set up to issue memos for any company yet. Ask an administrator to add you under Configuration › Memo companies.</span></p>
+  </section>
+  <section class="inbox" id="inbox">
+    <div class="card mlist">
+      <div class="mhead"><div class="top"><h2>Your memos</h2><span class="n" id="mcount"></span></div>
+        <div class="tabs" role="tablist" id="filters" hidden></div>
+        <label class="search" id="searchbox" hidden><svg class="i sm"><use href="#i-search"/></svg><input type="text" id="q" placeholder="Search memos" aria-label="Search memos" data-no-i18n></label></div>
+      <div id="list"><div class="empty mempty"><span class="spin"></span></div></div></div>
+    <div class="card mview" id="mview" aria-live="polite"></div>
+  </section>
+  <p class="note"><svg class="i sm"><use href="#i-shield-check"/></svg><span>VIRA never makes up names, dates, figures or approvals: what it isn't told stays a yellow blank for you to fill in. Approved memos are locked and get their reference number; memos are stored encrypted.</span></p>
+</main>
+
+<section class="ed" id="ed" hidden>
+  <header><button class="btn ghost" type="button" id="back" title="All memos" aria-label="All memos"><svg class="i sm"><use href="#i-arrow-left"/></svg>All memos</button>
+    <div class="t"><b id="etitle" data-no-i18n></b><div class="chips" id="steps"></div></div>
+    <span class="saved" id="saved"></span>
+    <div class="acts">
+      <button class="btn ghost danger" type="button" id="del" title="Delete draft" aria-label="Delete draft"><svg class="i sm"><use href="#i-trash-2"/></svg></button>
+      <button class="btn" type="button" id="savetpl" title="Save as template" aria-label="Save as template"><svg class="i sm"><use href="#i-file-text"/></svg>Save as template</button>
+      <a class="btn" id="pdf" target="_blank" rel="noopener" title="Download PDF" aria-label="Download PDF"><svg class="i sm"><use href="#i-download"/></svg>PDF</a>
+      <button class="btn" type="button" id="newver" title="New version" aria-label="New version" hidden><svg class="i sm"><use href="#i-copy"/></svg>New version</button>
+      <a class="btn primary" id="opensign" hidden><svg class="i sm"><use href="#i-signature"/></svg>Open in VIRA Sign</a>
+      <button class="btn primary" type="button" id="approve"><svg class="i sm"><use href="#i-signature"/></svg>Approve &amp; send</button></div></header>
+  <div class="lockbar" id="lockbar" hidden></div>
+  <div class="strip" id="strip"><div class="blanks" id="blanks"></div><span class="msg" id="fmsg"></span></div>
+  <div class="cols">
+    <div class="right"><div class="zoom" role="group" aria-label="Zoom"><button type="button" id="zout" aria-label="Zoom out">−</button>
+        <span class="pct" id="zpct">100%</span><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zfit">Fit</button></div>
+      <span class="cap" id="cap"></span><div class="paper" id="paper"></div></div>
+    <aside class="left" id="left"></aside>
+  </div>
+</section>
+
+<script>
+const $ = id => document.getElementById(id);
+const T = s => (window.ViraUI && ViraUI.t ? ViraUI.t(s) : s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ic = (name, cls = "sm") => `<svg class="i ${cls}"><use href="#i-${name}"/></svg>`;
+const api = async (url, opt = {}) => {
+  const res = await fetch(url, { credentials: "same-origin", ...opt, headers: opt.body ? { "Content-Type": "application/json" } : {} });
+  if (res.status === 401) { (window.top || window).location.href = "/auth/login?next=" + encodeURIComponent("/app?open=memo"); throw new Error(T("Please sign in again.")); }
+  const x = await res.json().catch(() => ({}));
+  if (!res.ok) { const e = new Error(x.error || res.statusText); e.data = x; throw e; }
+  return x;
+};
+const toast = msg => { const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 3200); };
+const STATUS = { draft: "Draft", approved: "Approved", sent: "Sent for signature" };
+const BLANK = /\[\[([^\[\]]{1,120})\]\]/g;
+const day = iso => { if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || "")) return ""; const d = new Date(iso + "T00:00:00"); return d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }); };
+const when = iso => iso ? new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "";
+let S = { companies: [], memos: [], templates: [], admin: false, me: {} }, M = null, TAB = "describe", FILE = null;      // M: the memo being edited
+
+// ---------------------------------------------------------------- home
+const EXAMPLES = ["A memo from HR to all staff about the new leave policy", "Remind all managers to submit Q1 budgets by the deadline",
+                  "Announce the office closure for the public holiday", "Introduce the new Head of Finance to all staff"];
+async function load() {
+  try { S = await api("/api/web/memo"); } catch (e) { $("list").innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
+  $("cobtn").hidden = !S.admin;
+  const has = S.companies.length > 0;
+  $("nocompany").hidden = has; $("draft").disabled = !has; $("prompt").disabled = !has;
+  $("company").innerHTML = (S.companies.length > 1 ? `<option value="">${esc(T("Company: VIRA works it out"))}</option>` : "")
+    + S.companies.map(c => `<option value="${c.id}" data-no-i18n>${esc(c.name)}</option>`).join("");
+  $("company").hidden = !has;
+  $("ex").innerHTML = has ? EXAMPLES.map(x => `<button type="button">${esc(T(x))}</button>`).join("") : "";
+  $("ex").querySelectorAll("button").forEach(b => b.onclick = () => { $("prompt").value = b.textContent; $("prompt").focus(); });
+  $("tabs").hidden = !has;
+  paintList();
+  paintTemplates();
+  tab(TAB);
+}
+// where a memo is: draft, approved, sign (in VIRA Sign, not sent yet), sent (out for signature), signed, stopped
+const stage = m => m.status === "draft" ? "draft" : m.status === "approved" ? "approved" : m.signStatus === "completed" ? "signed"
+  : ["declined", "expired", "voided"].includes(m.signStatus) ? "stopped" : m.signStatus === "created" ? "sign" : "sent";
+const STAGE = { draft: "Draft", approved: "Approved", sign: "Not sent yet", sent: "Out for signature", signed: "Signed", stopped: "Signing stopped" };
+const STOPPED = { declined: "Declined", expired: "Expired", voided: "Cancelled" };
+const FILTERS = [["all", "All"], ["draft", "Drafts"], ["approved", "Approved"], ["sent", "Out for signature"], ["signed", "Signed"], ["stopped", "Stopped"]];
+const inFilter = (m, f) => f === "all" || (f === "sent" ? ["sent", "sign"].includes(stage(m)) : stage(m) === f);
+let FILTER = "all";
+function memoLogo(m) {
+  const k = m.fields.logo || "company", u = logoUrl(k, m);
+  return `<span class="mlogo">${u ? `<img src="${esc(u)}" alt="" loading="lazy">` : ic(k === "none" ? "file-text" : "building-2", "")}</span>`;
+}
+const stageLabel = m => { const st = stage(m); return T(st === "stopped" ? STOPPED[m.signStatus] || STAGE.stopped : STAGE[st]); };
+let SEL = null;                                     // the memo shown on the right of the list
+const wide = () => matchMedia("(min-width: 901px)").matches;
+function paintList() {
+  const all = S.memos, q = $("q").value.trim().toLowerCase();
+  $("filters").hidden = $("searchbox").hidden = !all.length;
+  $("inbox").classList.toggle("solo", !all.length);
+  $("mcount").textContent = all.length ? all.length : "";
+  $("filters").innerHTML = FILTERS.map(([k, l]) => {
+    const n = all.filter(m => inFilter(m, k)).length;
+    return k === "stopped" && !n ? "" : `<button type="button" role="tab" data-f="${k}" class="${FILTER === k ? "on" : ""}" aria-selected="${FILTER === k}">${esc(T(l))}<span class="cnt">${n}</span></button>`;
+  }).join("");
+  $("filters").querySelectorAll("button").forEach(b => b.onclick = () => { FILTER = b.dataset.f; paintList(); });
+  const shown = all.filter(m => inFilter(m, FILTER) && (!q || [m.fields.subject, m.fields.to, m.fields.from, m.ref, m.company].join(" ").toLowerCase().includes(q)));
+  if (!all.length) {
+    $("list").innerHTML = `<div class="empty mempty">${ic("square-pen", "")}<p>${esc(T("No memos yet. Describe one above and VIRA drafts it."))}</p></div>`;
+    return;
+  }
+  if (!shown.some(m => m.id === SEL)) SEL = shown.length ? shown[0].id : null;
+  $("list").innerHTML = shown.length ? shown.map(m => {
+    const st = stage(m), date = m.signedAt || m.sentAt || m.approvedAt || m.updatedAt;
+    return `<div class="mr${m.id === SEL ? " on" : ""}" role="button" tabindex="0" data-id="${m.id}" aria-current="${m.id === SEL}">
+      ${memoLogo(m)}
+      <span class="ttl" data-no-i18n>${esc(m.fields.subject || T("(no subject yet)"))}${m.version > 1 ? ` · v${m.version}` : ""}</span><span class="when">${esc(when(date))}</span>
+      <span class="sub"><span>${esc(T("To"))} <span data-no-i18n>${esc(m.fields.to || "…")}</span> · <span data-no-i18n>${esc(m.company || T("No company yet"))}</span></span></span>
+      <span class="tags2"><span class="pill ${st}">${esc(stageLabel(m))}</span>${m.ref ? `<span class="ref" data-no-i18n>${esc(m.ref)}</span>` : ""}
+        ${st === "draft" && m.blanks.length ? `<span class="warn">${m.blanks.length} ${esc(T(m.blanks.length === 1 ? "blank" : "blanks"))}</span>` : ""}</span></div>`;
+  }).join("") : `<div class="empty mempty">${ic("search", "")}<p>${esc(T("No memos match."))}</p></div>`;
+  const rows = [...$("list").querySelectorAll(".mr")];
+  rows.forEach((c, i) => {
+    c.onclick = () => wide() ? choose(c.dataset.id) : openMemo(c.dataset.id);
+    c.ondblclick = () => openMemo(c.dataset.id);
+    c.onkeydown = e => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openMemo(c.dataset.id); }
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); const n = rows[i + (e.key === "ArrowDown" ? 1 : -1)]; if (n) { n.focus(); if (wide()) choose(n.dataset.id); } }
+    };
+  });
+  paintPreview();
+}
+function choose(id) {
+  SEL = id;
+  $("list").querySelectorAll(".mr").forEach(r => { r.classList.toggle("on", r.dataset.id === id); r.setAttribute("aria-current", r.dataset.id === id); });
+  paintPreview();
+}
+function paintPreview() {
+  const m = S.memos.find(x => x.id === SEL), box = $("mview");
+  if (!m) { box.innerHTML = `<div class="empty">${ic("file-text", "")}<p>${esc(T("Choose a memo to see it here."))}</p></div>`; return; }
+  const st = stage(m), draft = st === "draft";
+  box.innerHTML = `<div class="vh">${memoLogo(m)}<div class="t"><h2 data-no-i18n>${esc(m.fields.subject || T("(no subject yet)"))}</h2>
+      <span class="sub">${esc(T("To"))} <span data-no-i18n>${esc(m.fields.to || "…")}</span> · <span data-no-i18n>${esc(m.company || T("No company yet"))}</span>${m.ref ? ` · <span class="ref" data-no-i18n>${esc(m.ref)}</span>` : ""}</span></div></div>
+    <div class="chips">${chipsHTML(m)}</div>
+    <div class="pv" id="pv" title="${esc(T("Open"))}"><div class="paper">${paperHTML(m, false)}</div></div>
+    <div class="acts"><button class="btn primary" type="button" id="vopen">${ic(draft ? "square-pen" : "eye")}${esc(T(draft ? (m.blanks.length ? "Fill in and approve" : "Check and approve") : "Open"))}</button>
+      ${m.envelope && ["sent", "sign", "signed", "stopped"].includes(st) ? `<a class="btn" href="/sign?${st === "sign" ? "edit" : "doc"}=${m.envelope}">${ic("signature")}${esc(T("VIRA Sign"))}</a>` : ""}
+      <a class="btn" href="/api/web/memo/${m.id}/pdf" target="_blank" rel="noopener">${ic("download")}PDF</a><span class="sp"></span>
+      ${draft ? `<button class="btn ghost danger" type="button" id="vdel">${ic("trash-2")}${esc(T("Delete"))}</button>` : ""}</div>`;
+  $("vopen").onclick = $("pv").onclick = () => openMemo(m.id);
+  if ($("vdel")) $("vdel").onclick = async () => {
+    if (!confirm(T("Delete this draft memo?"))) return;
+    try { await api(`/api/web/memo/${m.id}`, { method: "DELETE" }); toast(T("Draft deleted")); SEL = null; load(); } catch (e) { toast(e.message); }
+  };
+  fitPreview();
+}
+function fitPreview() {
+  const pv = $("pv"); if (!pv || !pv.offsetWidth) return;
+  pv.querySelector(".paper").style.zoom = Math.min(1, (pv.clientWidth - 32) / 640, Math.max(320, innerHeight - 330) / 905);
+}
+addEventListener("resize", fitPreview);
+$("q").addEventListener("input", paintList);
+function tab(t) {
+  TAB = t;
+  $("tabs").querySelectorAll("button").forEach(b => { b.classList.toggle("on", b.dataset.tab === t); b.setAttribute("aria-selected", b.dataset.tab === t); });
+  document.querySelectorAll("[data-pane]").forEach(p => p.hidden = p.dataset.pane !== t);
+  $("gorow").hidden = t === "tpl" || !S.companies.length;
+  $("askerr").textContent = "";
+  $("draft").disabled = !S.companies.length || (t === "upload" && !FILE);
+}
+$("tabs").querySelectorAll("button").forEach(b => b.onclick = () => tab(b.dataset.tab));
+function paintTemplates() {
+  const n = S.templates.length;
+  $("tplcnt").hidden = !n; $("tplcnt").textContent = n;
+  $("tpls").innerHTML = n ? S.templates.map(t => `<div class="tpl" role="button" tabindex="0" data-id="${t.id}">
+      <span class="nm" data-no-i18n>${esc(t.name)}</span>
+      <span class="sj" data-no-i18n>${esc(t.subject || T("(no subject)"))}${t.to ? ` · ${esc(T("To"))} ${esc(t.to)}` : ""}</span>
+      <span class="tags">${t.company ? `<span class="tag" data-no-i18n>${ic("building-2")}${esc(t.company)}</span>` : ""}
+        ${t.blanks.length ? `<span class="tag bl">${t.blanks.length} ${esc(T(t.blanks.length === 1 ? "blank" : "blanks"))}</span>` : ""}
+        ${t.shared ? `<span class="tag sh">${ic("users")}${esc(T(t.mine ? "Shared" : "By"))}${t.mine ? "" : ` <span data-no-i18n>${esc(t.owner)}</span>`}</span>` : `<span class="tag">${ic("lock")}${esc(T("Only you"))}</span>`}</span>
+      ${t.mine || S.admin ? `<button class="rm" type="button" data-rm="${t.id}" title="${esc(T("Delete template"))}" aria-label="${esc(T("Delete template"))}">${ic("trash-2")}</button>` : ""}</div>`).join("")
+    : `<div class="empty" style="grid-column:1/-1;padding:22px">${ic("file-text", "")}<p style="margin:6px 0 0">${esc(T("No templates yet. Open a memo and choose Save as template: keep [[blanks]] for what changes each time, like [[employee name]]."))}</p></div>`;
+  $("tpls").querySelectorAll(".tpl").forEach(c => {
+    const use = async () => {
+      if (c.classList.contains("busy")) return; c.classList.add("busy"); c.style.opacity = .6;
+      try { const m = await api(`/api/web/memo/templates/${c.dataset.id}/use`, { method: "POST", body: "{}" }); await load(); edit(m); }
+      catch (e) { toast(e.message); } finally { c.classList.remove("busy"); c.style.opacity = ""; }
+    };
+    c.onclick = e => { if (!e.target.closest("[data-rm]")) use(); };
+    c.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); use(); } };
+  });
+  $("tpls").querySelectorAll("[data-rm]").forEach(b => b.onclick = async () => {
+    const t = S.templates.find(x => x.id === b.dataset.rm);
+    if (!confirm(`${T("Delete the template")} "${t.name}"?${t.shared ? " " + T("Everyone it's shared with loses it too.") : ""}`)) return;
+    try { await api(`/api/web/memo/templates/${t.id}`, { method: "DELETE" }); toast(T("Template deleted")); load(); } catch (e) { toast(e.message); }
+  });
+}
+function pick(f) {
+  if (!f) return;
+  if (!/\.(docx|pdf|txt|md)$/i.test(f.name)) { $("askerr").textContent = T("Upload a Word (.docx), PDF or text file."); return; }
+  if (f.size > 10 * 1024 * 1024) { $("askerr").textContent = T("The file is too big: up to 10 MB."); return; }
+  FILE = f; $("askerr").textContent = "";
+  $("fname").hidden = false; $("fname").className = "fname"; $("fname").innerHTML = `${ic("file-text")}<span data-no-i18n>${esc(f.name)}</span>`;
+  tab("upload");
+}
+$("file").onchange = () => pick($("file").files[0]);
+const drop = $("drop");
+drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); pick(e.dataTransfer.files[0]); });
+$("draft").onclick = async () => {
+  const b = $("draft"), err = $("askerr"); err.textContent = "";
+  b.disabled = true; b.innerHTML = `<span class="spin"></span>${esc(T("VIRA is writing…"))}`;
+  try {
+    let m;
+    if (TAB === "upload") {
+      const fd = new FormData(); fd.append("file", FILE); fd.append("note", $("note").value); fd.append("companyId", $("company").value || "");
+      const res = await fetch("/api/web/memo/upload", { method: "POST", body: fd, credentials: "same-origin" });
+      m = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(m.error || res.statusText);
+      FILE = null; $("file").value = ""; $("note").value = ""; $("fname").hidden = true;
+    } else {
+      m = await api("/api/web/memo/draft", { method: "POST", body: JSON.stringify({ prompt: $("prompt").value, companyId: $("company").value || null }) });
+      $("prompt").value = "";
+    }
+    await load(); edit(m);
+  } catch (e) { err.textContent = e.message; }
+  finally { b.innerHTML = `${ic("sparkles")}${esc(T("Draft it"))}`; tab(TAB); }
+};
+$("prompt").addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("draft").click(); });
+
+// ---------------------------------------------------------------- the editor
+async function openMemo(id) { try { edit(await api(`/api/web/memo/${id}`)); } catch (e) { toast(e.message); } }
+const FIELDS = [["to", "To"], ["from", "From"], ["cc", "CC (optional)"]];
+function edit(m) {
+  M = m; const locked = m.status !== "draft", f = m.fields;
+  $("home").hidden = true; $("ed").hidden = false;
+  const cos = S.companies.slice();
+  if (m.companyId && !cos.some(c => c.id === m.companyId)) cos.push({ id: m.companyId, name: m.company || T("A company you can no longer use") });
+  $("left").innerHTML = `
+    ${!locked && m.questions && m.questions.length ? `<div class="qs"><b>${ic("lightbulb")}${esc(T("VIRA needs a few details"))}</b><ul>${m.questions.map(q => `<li data-no-i18n>${esc(q)}</li>`).join("")}</ul>
+      <span>${esc(T("Click a yellow blank on the page to fill it in, or tell VIRA below."))}</span></div>` : ""}
+    ${locked ? "" : `<div class="vira"><b>${ic("sparkles")}${esc(T("Ask VIRA to change it"))}</b>
+      <div class="row"><input type="text" id="ask2" maxlength="1500" placeholder="${esc(T("e.g. make it shorter, or: the policy starts on 1 March"))}" data-no-i18n>
+        <button class="btn" type="button" id="revise">${esc(T("Change"))}</button></div><span class="err" id="reverr"></span></div>`}
+    <details class="sec" open data-sec="details"><summary>${ic("chevron-right", "sm chev")}${esc(T("Details"))}<span class="hint" id="h_details" data-no-i18n></span></summary><div class="in">
+    <label class="f">${esc(T("Company"))}<select id="f_company" ${locked ? "disabled" : ""}>${!m.companyId ? `<option value="">${esc(T("Choose the company…"))}</option>` : ""}${cos.map(c => `<option value="${c.id}"${c.id === m.companyId ? " selected" : ""} data-no-i18n>${esc(c.name)}</option>`).join("")}</select></label>
+    ${FIELDS.map(([k, l]) => `<label class="f">${esc(T(l))}<input type="text" id="f_${k}" maxlength="${k === "cc" ? 500 : 300}" value="${esc(f[k])}" ${locked ? "disabled" : ""} data-no-i18n></label>`).join("")}
+    <div class="grid2"><label class="f">${esc(T("Date"))}<input type="date" id="f_date" value="${esc(f.date)}" ${locked ? "disabled" : ""}></label>
+      <label class="f">${esc(T("Department code"))}<input type="text" id="f_dept" maxlength="12" value="${esc(f.dept)}" placeholder="HR" ${locked ? "disabled" : ""} data-no-i18n>
+        <span class="refhint" id="refhint"></span></label></div>
+    <label class="f">${esc(T("Subject"))}<input type="text" id="f_subject" maxlength="300" value="${esc(f.subject)}" ${locked ? "disabled" : ""} data-no-i18n></label>
+</div></details>
+    <details class="sec" data-sec="logo"><summary>${ic("chevron-right", "sm chev")}${esc(T("Logo"))}<span class="hint" id="h_logo"></span></summary><div class="in logopick">
+      <div class="lgs" id="lgs">${[["company", "Company's"], ["seepco", "SEEPCO"], ["custom", "My own"], ["none", "None"]].map(([k, l]) =>
+        `<button type="button" data-lg="${k}" class="${(f.logo || "company") === k ? "on" : ""}" ${locked ? "disabled" : ""}><span class="lgi">${logoThumb(k)}</span>${esc(T(l))}</button>`).join("")}</div>
+      <input type="file" id="lgfile" accept="image/png,image/jpeg" hidden><span class="err" id="lgerr"></span></div></details>
+    <details class="sec" data-sec="text"><summary>${ic("chevron-right", "sm chev")}${esc(T("Text as plain text"))}<span class="hint" id="h_text"></span></summary><div class="in">
+    <label class="f"><span hidden>${esc(T("Text"))}</span><textarea id="f_body" maxlength="20000" ${locked ? "disabled" : ""} data-no-i18n>${esc(f.body)}</textarea>
+      <span class="refhint">${esc(T("Leave a blank line between paragraphs. Start a line with - for a list."))}</span></label>
+    </div></details>`;
+  $("lgs").querySelectorAll("[data-lg]").forEach(b => b.onclick = () => {
+    if (b.dataset.lg === "custom" && !M.customLogo) return $("lgfile").click();
+    M.fields.logo = b.dataset.lg; markLogo(); paint(); save().catch(() => {});
+  });
+  $("lgfile").onchange = () => {
+    const file = $("lgfile").files[0]; $("lgerr").textContent = ""; if (!file) return;
+    if (!/^image\/(png|jpeg)$/.test(file.type)) { $("lgerr").textContent = T("Use a PNG or JPEG picture."); return; }
+    if (file.size > 1024 * 1024) { $("lgerr").textContent = T("The logo must be under 1 MB."); return; }
+    const rd = new FileReader();
+    rd.onload = async () => {
+      try { await save(); await api(`/api/web/memo/${M.id}/logo`, { method: "PUT", body: JSON.stringify({ logo: rd.result }) });
+            M.customLogo = true; M.logoV = Date.now(); M.fields.logo = "custom"; $("lgs").querySelector('[data-lg=custom] .lgi').innerHTML = logoThumb("custom"); markLogo(); paint(); }
+      catch (e) { $("lgerr").textContent = e.message; }
+      $("lgfile").value = "";
+    };
+    rd.readAsDataURL(file);
+  };
+  $("left").querySelectorAll("input,textarea,select").forEach(i => i.addEventListener(i.tagName === "SELECT" || i.type === "date" ? "change" : "input", () => { if (i.id !== "ask2") changed(); }));
+  if ($("revise")) {
+    $("revise").onclick = revise;
+    $("ask2").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); revise(); } });
+  }
+  $("etitle").textContent = f.subject || T("New memo");
+  $("lockbar").hidden = !locked;
+  $("lockbar").innerHTML = locked ? `${ic("lock")}<span>${esc(T(m.status === "sent" ? "Approved and sent for signature as" : "Approved as"))} <b data-no-i18n>${esc(m.ref)}</b>. ${esc(T("It's locked: to change it, make a new version (it gets its own number)."))}</span>` : "";
+  $("del").hidden = locked; $("approve").hidden = locked && m.status !== "approved";
+  $("approve").innerHTML = `${ic("signature")}${esc(T(m.status === "approved" ? "Send for signature" : "Approve & send"))}`;
+  $("newver").hidden = !locked;
+  $("opensign").hidden = !(m.status === "sent" && m.envelope);
+  if (m.envelope) $("opensign").href = `/sign?${m.signStatus === "draft" ? "edit" : "doc"}=${m.envelope}`;
+  $("pdf").href = `/api/web/memo/${m.id}/pdf`;
+  $("fmsg").className = "msg"; $("fmsg").textContent = ""; $("saved").textContent = ""; closePop(); EDITING = null;
+  $("cap").innerHTML = locked ? `${ic("eye")}${esc(T("How the memo looks. Download the PDF to see it exactly."))}`
+    : `${ic("square-pen")}${esc(T("Click any line on the page to change it. Yellow blanks still need filling in."))}`;
+  for (const el of [document.querySelector(".cols"), $("left"), document.querySelector(".right")]) if (el) el.scrollTop = 0;
+  paint();
+}
+function logoUrl(k, m = M) {
+  const co = S.companies.find(c => c.id === m.companyId);
+  return k === "company" ? (co && co.logo) || "" : k === "seepco" ? "/api/web/memo/seepco-logo" : k === "custom" && m.customLogo ? `/api/web/memo/${m.id}/logo?v=${m.logoV || 1}` : "";
+}
+const logoThumb = k => { const u = logoUrl(k); return u ? `<img src="${esc(u)}" alt="">` : k === "custom" ? ic("upload") : k === "none" ? ic("x") : ic("building-2"); };
+function markLogo() { $("lgs")?.querySelectorAll("[data-lg]").forEach(b => b.classList.toggle("on", b.dataset.lg === (M.fields.logo || "company"))); }
+function read() {
+  if (!M || M.status !== "draft") return;
+  for (const k of ["to", "from", "cc", "date", "dept", "subject", "body"]) M.fields[k] = $("f_" + k).value;
+  M.fields.dept = M.fields.dept.toUpperCase().replace(/[^A-Z0-9&-]/g, "");
+  M.companyId = +$("f_company").value || null;
+  const c = $("lgs")?.querySelector("[data-lg=company] .lgi"); if (c) c.innerHTML = logoThumb("company");
+}
+let timer = null;
+function changed() { read(); paint(); $("saved").textContent = ""; clearTimeout(timer); timer = setTimeout(save, 700); }
+async function save() {
+  if (!M || M.status !== "draft") return;
+  clearTimeout(timer); $("saved").textContent = T("Saving…");
+  try { await api(`/api/web/memo/${M.id}`, { method: "PUT", body: JSON.stringify({ companyId: M.companyId, fields: M.fields }) }); $("saved").textContent = T("Saved"); }
+  catch (e) { $("saved").textContent = ""; $("fmsg").className = "msg err"; $("fmsg").textContent = e.message; throw e; }
+}
+function blanksOf(f) {
+  const out = [];
+  for (const k of ["to", "from", "cc", "subject", "body"]) for (const x of (f[k] || "").matchAll(BLANK)) if (!out.some(o => o.text === x[1].trim())) out.push({ text: x[1].trim(), field: k });
+  return out;
+}
+// the memo page, for the editor (editable: click a line to change it, a yellow blank to fill it) and the list's preview
+function paperHTML(m, editable) {
+  const f = m.fields, co = S.companies.find(c => c.id === m.companyId) || (m.companyId ? { name: m.company || "" } : null), draft = m.status === "draft";
+  const inline = s => esc(s).replace(BLANK, (_, b) => `<span class="bl" data-b="${esc(b.trim())}">[${esc(b)}]</span>`);
+  const body = (f.body || "").trim().split(/\n\s*\n/).map(p => {
+    const lines = p.split("\n").filter(l => l.trim());
+    if (lines.length && lines.every(l => /^\s*[-•*]\s+/.test(l))) return `<ul>${lines.map(l => `<li>${inline(l.replace(/^\s*[-•*]\s+/, ""))}</li>`).join("")}</ul>`;
+    return lines.length ? `<p>${lines.map(l => inline(l.trim())).join("<br>")}</p>` : "";
+  }).join("") || `<p class="missing">${esc(T(editable ? "Click here to write the memo." : "The text goes here."))}</p>`;
+  const miss = s => `<span class="missing">${esc(T(s))}</span>`;
+  const ref = m.ref || (co && co.code && f.dept && f.date ? `${co.code}/${f.dept}/${f.date.slice(0, 4)}/###` : "");
+  const ed = k => editable ? ` data-edit="${k}" title="${esc(T("Click to change"))}"` : "";
+  const fo = k => editable ? ` data-focus="${k}" title="${esc(T("Change it on the right"))}"` : "";
+  const lg = logoUrl(f.logo || "company", m);
+  return `${draft ? `<div class="wm">DRAFT</div>` : ""}
+    <div class="lh"><span${fo("lgs")}>${lg ? `<img src="${esc(lg)}" alt="">` : editable ? miss("No logo") : ""}</span><div class="co"${fo("f_company")} data-no-i18n>${co ? `<b>${esc(co.name)}</b>${esc(co.address || "")}` : miss("Choose the company")}</div></div>
+    <h3>MEMO</h3>
+    <div class="meta"><table>
+      <tr><td>To:</td><td${ed("to")} data-no-i18n>${f.to ? inline(f.to) : miss("missing")}</td></tr>
+      <tr><td>From:</td><td${ed("from")} data-no-i18n>${f.from ? inline(f.from) : miss("missing")}</td></tr>
+      ${f.cc ? `<tr><td>CC:</td><td${ed("cc")} data-no-i18n>${inline(f.cc)}</td></tr>` : ""}
+      <tr><td>Date:</td><td${fo("f_date")}>${f.date ? esc(day(f.date)) : miss("missing")}</td></tr>
+      <tr><td>Ref:</td><td${editable ? fo("f_dept") : ""} data-no-i18n>${m.ref ? esc(m.ref) : `<span style="color:#777">${esc(T("Given on approval"))}${ref ? ` (${esc(ref)})` : ""}</span>`}</td></tr>
+      <tr><td>Subject:</td><td style="font-weight:700"${ed("subject")} data-no-i18n>${f.subject ? inline(f.subject) : miss("missing")}</td></tr></table></div>
+    <div class="body"${ed("body")} data-no-i18n>${body}</div>
+    <div class="sig"><div class="ln"></div><b data-no-i18n>${f.from ? inline(f.from) : ""}</b><div>Date: ____________________</div></div>
+    <div class="foot"><span data-no-i18n>${esc([co && co.footer, m.ref].filter(Boolean).join("  |  "))}</span><span>Page 1</span></div>`;
+}
+let EDITING = null;                                  // the field being typed into on the page: leave the page alone while it is
+function paint() {
+  const f = M.fields, draft = M.status === "draft";
+  const co = S.companies.find(c => c.id === M.companyId);
+  const ref = M.ref || (co && co.code && f.dept && f.date ? `${co.code}/${f.dept}/${f.date.slice(0, 4)}/###` : "");
+  $("paper").classList.toggle("editable", draft);
+  if (!EDITING) $("paper").innerHTML = paperHTML(M, draft);
+  const bl = blanksOf(f), box = $("blanks");
+  if (draft) {
+    box.className = "blanks" + (bl.length ? " todo" : " done");
+    box.innerHTML = bl.length ? `${ic("square-pen")}${bl.length} ${esc(T(bl.length === 1 ? "blank left:" : "blanks left:"))} ${bl.map((b, i) => `<button type="button" data-i="${i}" data-no-i18n>${esc(b.text)}</button>`).join("")}`
+      : (f.body ? `${ic("circle-check")}${esc(T("Everything is filled in: check the page and approve it."))}` : "");
+    box.querySelectorAll("button").forEach(b => b.onclick = () => {      // show the blank on the page and ask for its value
+      const x = bl[+b.dataset.i];
+      const at = [...$("paper").querySelectorAll(".bl[data-b]")].find(s => s.dataset.b === x.text);
+      if (at) { at.scrollIntoView({ block: "center", behavior: "smooth" }); setTimeout(() => fillBlank(x.text, at), 260); }
+      else fillBlank(x.text, b);
+    });
+  } else { box.className = "blanks"; box.innerHTML = ""; }
+  if ($("refhint")) $("refhint").textContent = M.ref ? "" : ref ? `${T("Reference on approval")}: ${ref.replace("###", "…")}` : "";
+  $("h_details").textContent = [f.to && `${T("To")} ${f.to}`, f.date && day(f.date)].filter(Boolean).join(" · ");
+  $("h_logo").textContent = T({ company: "Company's", seepco: "SEEPCO", custom: "My own", none: "None" }[f.logo || "company"]);
+  $("h_text").textContent = draft && bl.length ? `${bl.length} ${T(bl.length === 1 ? "blank" : "blanks")}` : "";
+  $("steps").innerHTML = chipsHTML(M);
+  $("etitle").textContent = f.subject || T("New memo");
+}
+function chipsHTML(m) {
+  const st = stage(m), at = { draft: 0, approved: 1, sign: 2, sent: 2, stopped: 3, signed: 4 }[st];
+  const steps = [["Draft", m.createdAt], ["Approved", m.approvedAt], [st === "sign" ? "Not sent yet" : "Sent", st === "sign" ? null : m.sentAt],
+                 [st === "stopped" ? STOPPED[m.signStatus] || "Signing stopped" : "Signed", m.signedAt]];
+  return steps.map(([l, d], i) => {
+    const cls = st === "stopped" && i === 3 ? "bad" : i < at || (i === 3 && st === "signed") ? "done" : i === at ? "now" : "";
+    const mark = cls === "done" ? ic("check") : cls === "bad" ? ic("x") : "";
+    const tip = d && (i <= at || cls === "done") ? ` title="${esc(when(d))}"` : "";
+    return `${i ? `<span class="sep"></span>` : ""}<span class="chip ${cls}"${tip}><span class="d">${mark}</span>${esc(T(l))}</span>`;
+  }).join("");
+}
+// ---- changing the memo on the page
+$("paper").addEventListener("click", e => {
+  if (!M || M.status !== "draft") return;
+  const b = e.target.closest(".bl[data-b]");
+  if (b && !b.closest(".inl")) { e.preventDefault(); return fillBlank(b.dataset.b, b); }
+  const f = e.target.closest("[data-focus]");
+  if (f) return focusSide(f.dataset.focus);
+  const el = e.target.closest("[data-edit]");
+  if (el && !el.querySelector(".inl")) inlineEdit(el);
+});
+function focusSide(id) {
+  const el = $(id); if (!el) return;
+  const sec = el.closest("details"); if (sec) sec.open = true;
+  el.scrollIntoView({ block: "center", behavior: "smooth" });
+  (el.matches("input,select,textarea") ? el : el.querySelector("button"))?.focus({ preventScroll: true });
+}
+function inlineEdit(el) {
+  const k = el.dataset.edit, multi = k === "body";
+  const inp = document.createElement(multi ? "textarea" : "input");
+  if (!multi) inp.type = "text";
+  inp.className = "inl"; inp.value = M.fields[k] || ""; inp.maxLength = multi ? 20000 : k === "cc" ? 500 : 300;
+  inp.setAttribute("data-no-i18n", ""); inp.setAttribute("aria-label", T({ to: "To", from: "From", cc: "CC", subject: "Subject", body: "Text" }[k]));
+  EDITING = k; el.innerHTML = ""; el.appendChild(inp);
+  const grow = () => { if (multi) { inp.style.height = "auto"; inp.style.height = inp.scrollHeight + "px"; } };
+  grow(); inp.focus();
+  if (multi) inp.setSelectionRange(inp.value.length, inp.value.length);
+  inp.oninput = () => { $("f_" + k).value = inp.value; grow(); changed(); };
+  inp.onkeydown = e => { if (e.key === "Escape" || (!multi && e.key === "Enter")) { e.preventDefault(); inp.blur(); } };
+  inp.onblur = () => { EDITING = null; paint(); };
+}
+function fillBlank(text, anchor) {
+  closePop();
+  const r = anchor.getBoundingClientRect(), p = document.createElement("div");
+  p.className = "pop"; p.id = "pop"; p.setAttribute("role", "dialog");
+  p.innerHTML = `<span class="lbl">${ic("square-pen")}${esc(T("Fill in"))} <b data-no-i18n>${esc(text)}</b></span>
+    <div class="row"><input type="text" id="popv" maxlength="300" aria-label="${esc(text)}" data-no-i18n><button class="btn primary sm" type="button" id="popgo">${esc(T("Fill in"))}</button></div>
+    <span class="refhint">${esc(T("Every place on the memo that says"))} [<span data-no-i18n>${esc(text)}</span>] ${esc(T("gets this."))}</span>`;
+  document.body.appendChild(p);
+  let top = r.bottom + 8; if (top + p.offsetHeight > innerHeight - 8) top = r.top - p.offsetHeight - 8;
+  p.style.top = Math.max(8, top) + "px"; p.style.left = Math.max(8, Math.min(innerWidth - p.offsetWidth - 8, r.left - 10)) + "px";
+  const go = () => { const v = $("popv").value.trim(); if (!v) return $("popv").focus(); closePop(); setBlank(text, v); };
+  $("popgo").onclick = go;
+  $("popv").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); go(); } if (e.key === "Escape") closePop(); };
+  $("popv").focus();
+  setTimeout(() => document.addEventListener("mousedown", outside), 0);
+}
+const outside = e => { if (!e.target.closest("#pop")) closePop(); };
+function closePop() { $("pop")?.remove(); document.removeEventListener("mousedown", outside); }
+function setBlank(text, v) {
+  const re = new RegExp("\\[\\[\\s*" + text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*\\]\\]", "g");
+  for (const k of ["to", "from", "cc", "subject", "body"]) { const el = $("f_" + k); el.value = el.value.replace(re, () => v); }
+  changed();
+  const next = $("blanks").querySelector("button");
+  toast(next ? T("Filled in. Next blank: ") + next.textContent : T("Filled in. No blanks left."));
+}
+let Z = +localStorage.getItem("memoZoom") || 1;
+function zoom(z) {
+  Z = Math.min(2, Math.max(.5, Math.round(z * 10) / 10)); localStorage.setItem("memoZoom", Z);
+  $("paper").style.zoom = Z; $("zpct").textContent = Math.round(Z * 100) + "%";
+}
+$("zin").onclick = () => zoom(Z + .1);
+$("zout").onclick = () => zoom(Z - .1);
+$("zfit").onclick = () => { const r = document.querySelector(".right"); $("paper").style.zoom = 1;
+  zoom(Math.min((r.clientWidth - 44) / $("paper").offsetWidth, (r.clientHeight - 90) / $("paper").offsetHeight)); };
+zoom(Z);
+async function revise() {
+  const err = $("reverr"), b = $("revise"); err.textContent = "";
+  b.disabled = true; b.innerHTML = `<span class="spin"></span>`;
+  try {
+    await save();
+    const m = await api(`/api/web/memo/${M.id}/revise`, { method: "POST", body: JSON.stringify({ instruction: $("ask2").value }) });
+    m.company = M.company; edit(m); toast(T("VIRA changed the memo"));
+  } catch (e) { err.textContent = e.message; if ($("revise")) { $("revise").disabled = false; $("revise").textContent = T("Change"); } }
+}
+$("back").onclick = async () => { closePop(); if (document.activeElement && document.activeElement.classList.contains("inl")) document.activeElement.blur();
+  if (M && M.status === "draft") await save().catch(() => {}); M = null; $("ed").hidden = true; $("home").hidden = false; load(); };
+$("del").onclick = async () => {
+  if (!confirm(T("Delete this draft memo?"))) return;
+  try { await api(`/api/web/memo/${M.id}`, { method: "DELETE" }); M = null; $("ed").hidden = true; $("home").hidden = false; toast(T("Draft deleted")); load(); } catch (e) { toast(e.message); }
+};
+$("savetpl").onclick = async () => {
+  if (M.status === "draft") { try { await save(); } catch { return; } }
+  const co = S.companies.find(c => c.id === M.companyId);
+  const m = document.createElement("div"); m.className = "modal";
+  m.innerHTML = `<div class="dlg" role="dialog" aria-modal="true"><h2>${ic("file-text")}${esc(T("Save as template"))}</h2>
+    <label class="f">${esc(T("Template name"))}<input type="text" id="tname" maxlength="150" value="${esc(M.fields.subject.replace(BLANK, "").trim())}" data-no-i18n></label>
+    <label class="chk"><input type="checkbox" id="tshare" ${co ? "" : "disabled"}><span>${co ? `${esc(T("Share it with everyone who can issue memos for"))} <b data-no-i18n>${esc(co.name)}</b>` : esc(T("Choose the memo's company to share it"))}</span></label>
+    <p class="note">${ic("lightbulb")}<span>${esc(T("The template keeps To, From, CC, Subject, the text and the department code. Each new memo gets today's date and its own number. Before saving, swap what changes each time for a [[blank]], e.g. [[employee name]]."))}</span></p>
+    <span class="err" id="terr"></span>
+    <div class="acts"><button class="btn" type="button" data-x>${esc(T("Cancel"))}</button><button class="btn primary" type="button" id="tgo">${esc(T("Save template"))}</button></div></div>`;
+  document.body.appendChild(m);
+  m.querySelector("[data-x]").onclick = () => m.remove();
+  $("tname").focus(); $("tname").select();
+  $("tgo").onclick = async () => {
+    $("tgo").disabled = true; $("terr").textContent = "";
+    try { await api(`/api/web/memo/${M.id}/template`, { method: "POST", body: JSON.stringify({ name: $("tname").value, shared: $("tshare").checked }) });
+          m.remove(); toast(T("Saved as a template")); S = await api("/api/web/memo"); }
+    catch (e) { $("terr").textContent = e.message; $("tgo").disabled = false; }
+  };
+};
+$("newver").onclick = async () => {
+  try { const r = await api(`/api/web/memo/${M.id}/version`, { method: "POST", body: "{}" }); await load(); await openMemo(r.id); toast(`${T("Version")} ${r.version} ${T("started: change it and approve it again")}`); }
+  catch (e) { toast(e.message); }
+};
+$("approve").onclick = async () => {
+  const msg = $("fmsg"); msg.className = "msg"; msg.textContent = "";
+  if (M.status === "approved") return sendToSign();
+  try { await save(); } catch { return; }
+  const bl = blanksOf(M.fields);
+  if (bl.length) { msg.className = "msg err"; msg.textContent = `${T("Fill in the blanks first")}: ${bl.map(b => b.text).join(", ")}`; $("blanks").querySelector("button")?.click(); return; }
+  const co = S.companies.find(c => c.id === M.companyId);
+  const m = document.createElement("div"); m.className = "modal";
+  m.innerHTML = `<div class="dlg" role="dialog" aria-modal="true"><h2>${ic("lock")}${esc(T("Approve this memo?"))}</h2>
+    <p class="note" style="color:var(--ink)">${esc(T("Once approved, the memo is locked and gets its reference number:"))}</p>
+    <div class="refbox" data-no-i18n>${esc(co ? co.code : "")}/${esc(M.fields.dept)}/${esc(M.fields.date.slice(0, 4))}/…</div>
+    <p class="note">${ic("signature")}<span>${esc(T("VIRA Sign then opens with your signature and date already placed. Add anyone else who signs or gets a copy, and send."))}</span></p>
+    <span class="err" id="aperr"></span>
+    <div class="acts"><button class="btn" type="button" data-x>${esc(T("Not yet"))}</button><button class="btn primary" type="button" id="apgo">${esc(T("Approve & continue"))}</button></div></div>`;
+  document.body.appendChild(m);
+  m.querySelector("[data-x]").onclick = () => m.remove();
+  $("apgo").onclick = async () => {
+    $("apgo").disabled = true; $("aperr").textContent = "";
+    try { const r = await api(`/api/web/memo/${M.id}/approve`, { method: "POST", body: "{}" }); M.status = "approved"; M.ref = r.ref; m.remove(); await sendToSign(); }
+    catch (e) { $("aperr").textContent = e.message; $("apgo").disabled = false; }
+  };
+};
+async function sendToSign() {
+  const msg = $("fmsg"); msg.className = "msg"; msg.innerHTML = `<span class="spin" style="vertical-align:middle"></span> ${esc(T("Preparing the memo for signature…"))}`;
+  try {
+    const r = await api(`/api/web/memo/${M.id}/sign`, { method: "POST", body: "{}" });
+    location.href = `/sign?edit=${r.envelope}`;
+  } catch (e) { msg.className = "msg err"; msg.textContent = e.message; openMemo(M.id); }
+}
+
+(async () => {
+  const p = new URLSearchParams(location.search);
+  await load();
+  if (p.get("prompt")) $("prompt").value = p.get("prompt").slice(0, 4000);
+  if (/^[0-9a-f]{32}$/.test(p.get("id") || "")) openMemo(p.get("id"));
+})();
+</script>
+</body>
+</html>

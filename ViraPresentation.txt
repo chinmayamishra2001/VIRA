@@ -1,0 +1,49 @@
+Here's the run-through in the new order:
+
+## Before you start (10 minutes ahead)
+- Start VIRA without playground mode (`python app.py`). The log should say "Microsoft Bot Authentication enabled".
+- Sign in once at `http://localhost:8082/app` to check it works.
+- Have a short Word or PowerPoint file ready.
+- Your inbox and calendar will be on screen. Close anything private, or skip the mail steps.
+
+## The demo
+
+**1. Login.** Open `/app` and sign in with your Microsoft work account, the same one as Office. There are no new passwords.
+
+**2. Admin: Roles and permissions** (left menu, admins only).
+- *Modules*: each module is either **Everyone** or **Locked**. For locked ones, choose **Admins approve** or **Manager approves**.
+- *Roles*: group modules into a role, then give it to a person, a group or a department, permanently or until a date.
+- *Requests*: approve or reject a request, with an optional email showing a preview.
+- *Who has access*, *Check a person* and *Change history*: every change is recorded.
+
+**3. My access** (left menu).
+- *My modules*: what you can use and why, including temporary access with an end date.
+- *Request access*: pick a module set to *Manager approves*. Your manager gets an email with Approve and Reject buttons, and access is given as soon as they approve.
+- *My requests*: the timeline of each request. Managers see a *To approve* tab.
+
+**4. Language configuration.** Click the language button and switch to French: the whole interface translates. Switch back.
+- On any VIRA answer, use the translate menu (flags) to translate that one message.
+- Show the theme toggle, and mention it installs as an app on a PC or phone.
+
+**5. Support.** *My tickets* and *My assets* come live from Freshservice. Show the *Raise a ticket* form.
+
+**6. Mail & calendar** (only if your screen is clean). *Inbox brief* and *Today's meetings*.
+
+**7. Voice chat.** Click the microphone, ask "What are my open tickets?" out loud, and show *Pause* and *End*.
+
+**8. Documents.** Attach your file, then:
+- *Summarise*, and ask one question about the file.
+- *Flipbook*: open it and turn the pages.
+- *Presentation*: VIRA builds a slide deck from the file, ready to download.
+- Mention *My documents* and *My flipbooks*.
+
+**9. Knowledge.** *Search documents*: answers from SharePoint, with links to the source files.
+
+**10. Rate VIRA Web.** Give stars and a comment; the user gets an email copy. Then open *App feedback* (admins only): the dashboard, and a reply that is emailed to the user. Users only see their own feedback.
+
+**11. Close with the Training guide** (help menu).
+
+## If something goes wrong
+- **AI is slow:** flipbooks and decks can take 30–60 seconds. Make one beforehand and open it from *My flipbooks*.
+- **Sign-in errors:** check VIRA isn't in playground mode, and that you're using `localhost:8082`.
+- **Who emails come from:** emails are sent from your own mailbox, because `VIRA_MAIL_FROM` isn't set. In production that becomes a shared mailbox.

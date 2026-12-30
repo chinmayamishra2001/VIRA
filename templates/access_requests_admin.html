@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Access request types · VIRA</title>
+<script src="/static/js/vira-ui.js"></script>
+<link rel="icon" href="/static/pwa/favicon-32.png?v=2" sizes="32x32">
+<style>
+  :root { --bg:#f5f6fb; --surface:#ffffff; --surface2:#f1f1f8; --ink:#14122a; --muted:#625f7d; --faint:#9a98b3; --line:#e8e7f3;
+          --accent:#5b5bd6; --ok:#0f9d58; --okbg:#ecfdf5; --no:#dc2626; --nobg:#fef2f2;
+          --shadow:0 1px 2px rgba(20,18,42,.04), 0 12px 32px -16px rgba(20,18,42,.22); color-scheme: light; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg:#0b0a16; --surface:#15142a; --surface2:#1e1c36; --ink:#efeefb; --muted:#a6a3c8; --faint:#6f6c92; --line:#2a2846;
+    --accent:#8a8ffb; --ok:#34d399; --okbg:#0d2a20; --no:#f87171; --nobg:#2c1215;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 14px 34px -16px rgba(0,0,0,.75); color-scheme: dark; } }
+  :root[data-theme="dark"] { --bg:#0b0a16; --surface:#15142a; --surface2:#1e1c36; --ink:#efeefb; --muted:#a6a3c8; --faint:#6f6c92; --line:#2a2846;
+    --accent:#8a8ffb; --ok:#34d399; --okbg:#0d2a20; --no:#f87171; --nobg:#2c1215;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 14px 34px -16px rgba(0,0,0,.75); color-scheme: dark; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14.5px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; }
+  .i { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .i.sm { width: 14px; height: 14px; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 20px 20px 60px; }
+  .hero { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+  .hero .ic { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; color: #fff; background: var(--accent); }
+  .hero .t { flex: 1; min-width: 220px; } .hero h1 { margin: 0; font-size: 22px; } .hero p { margin: 2px 0 0; color: var(--muted); }
+  .hero a { display: inline-flex; gap: 6px; align-items: center; color: var(--accent); text-decoration: none; font-weight: 600; padding: 8px 12px; border-radius: 11px;
+            border: 1px solid var(--line); background: var(--surface); }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 18px 20px; margin-bottom: 16px; }
+  .card h2 { margin: 0 0 4px; font-size: 17px; display: flex; gap: 8px; align-items: center; }
+  .sub { margin: 0 0 14px; color: var(--muted); font-size: 13.5px; }
+  .btn { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 11px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+         cursor: pointer; font: inherit; font-weight: 600; }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; } .btn.primary:hover { filter: brightness(1.07); color: #fff; }
+  .btn.icon { padding: 6px; } .btn.danger:hover { border-color: var(--no); color: var(--no); }
+  .btn:disabled { opacity: .4; cursor: default; }
+  input[type=text], textarea { width: 100%; padding: 8px 11px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface2); color: var(--ink); font: inherit; font-size: 13.5px; }
+  input[type=text]:focus, textarea:focus { outline: none; border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 38px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); padding: 8px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  tr.off td { opacity: .55; } tr.off td.keep { opacity: 1; }
+  .name { min-width: 150px; } .kw { min-width: 180px; } .desc { min-width: 200px; }
+  .chk { text-align: center; } .chk input { width: 18px; height: 18px; accent-color: var(--accent); }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: color-mix(in srgb, var(--accent) 13%, transparent); color: var(--accent); margin-top: 5px; }
+  .tag.warn { background: var(--nobg); color: var(--no); }
+  .small { font-size: 12px; color: var(--muted); }
+  .row { display: flex; gap: 6px; align-items: center; justify-content: flex-end; }
+  .scroll { overflow-x: auto; }
+  .addgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+  .addgrid label { font-size: 13px; font-weight: 600; display: block; margin-bottom: 4px; }
+  .checks { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 12px; font-size: 13.5px; }
+  .checks label { display: flex; gap: 7px; align-items: center; cursor: pointer; }
+  .checks input { width: 17px; height: 17px; accent-color: var(--accent); }
+  .err { margin-top: 10px; padding: 9px 12px; border-radius: 10px; background: var(--nobg); color: var(--no); font-weight: 600; font-size: 13.5px; }
+  .rules { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13.5px; } .rules li { margin: 3px 0; }
+  .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; z-index: 40; }
+  @media (max-width: 720px) { .addgrid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+__ICONS__
+<div class="wrap">
+  <section class="hero">
+    <span class="ic"><svg class="i"><use href="#i-shield-check"/></svg></span>
+    <div class="t"><h1>Access request types</h1><p>Choose which access people can request on the Access Request page and in chat.</p></div>
+    <a href="/access-requests"><svg class="i sm"><use href="#i-eye"/></svg> Open Access Request</a>
+    <a href="/admin/access"><svg class="i sm"><use href="#i-arrow-left"/></svg> Roles and permissions</a>
+  </section>
+
+  <section class="card">
+    <h2><svg class="i"><use href="#i-list"/></svg> Access types</h2>
+    <p class="sub">Changes apply within a minute, in the web app, Teams and chat. Who may use Access Request at all is set in
+      <a href="/admin/access">Roles and permissions</a> (module <b>Platform access requests</b>).</p>
+    <div class="scroll"><table>
+      <thead><tr><th></th><th>Name in Freshservice</th><th>Words that recognise it in chat</th><th>Description people see</th>
+        <th title="Shown to people and recognised in chat">On</th><th title="Only someone in the HR department can receive it">HR only</th>
+        <th title="HR staff don't need start and expiration dates">No dates for HR</th><th></th></tr></thead>
+      <tbody id="rows" data-no-i18n></tbody>
+    </table></div>
+  </section>
+
+  <section class="card">
+    <h2><svg class="i"><use href="#i-plus"/></svg> Add an access type</h2>
+    <p class="sub">The name must be a choice of the <b>Security Access Request Type</b> field in Freshservice, spelled the same way, or tickets fail.</p>
+    <div class="addgrid">
+      <div><label for="nName">Name in Freshservice</label><input type="text" id="nName" list="fsChoices" maxlength="100" placeholder="e.g. Remote Access">
+        <datalist id="fsChoices"></datalist><div class="small" id="fsNote"></div></div>
+      <div><label for="nWords">Words that recognise it in chat</label><input type="text" id="nWords" maxlength="400" placeholder="e.g. remote access, vpn"></div>
+      <div style="grid-column:1/-1"><label for="nDesc">Description people see</label><input type="text" id="nDesc" maxlength="300" placeholder="What this access is for"></div>
+    </div>
+    <div class="checks">
+      <label><input type="checkbox" id="nOn" checked> On</label>
+      <label><input type="checkbox" id="nHr"> HR only</label>
+      <label><input type="checkbox" id="nHrDates"> No dates for HR staff</label>
+    </div>
+    <div class="err" id="addErr" hidden></div>
+    <div class="row" style="margin-top:12px"><button class="btn primary" id="addBtn"><svg class="i sm"><use href="#i-plus"/></svg> Add access type</button></div>
+  </section>
+
+  <section class="card">
+    <h2><svg class="i"><use href="#i-circle-help"/></svg> How the rules work</h2>
+    <ul class="rules">
+      <li>The <b>Head of Department</b> type (HOD Access) is always on: when the person the access is for is a Head of Department, any request is raised as that type, without dates.</li>
+      <li><b>HR only</b>: refused unless the person the access is for is in the HR department.</li>
+      <li><b>No dates for HR</b>: HR staff don't need start and expiration dates for it. Everyone else needs both: the start date today or later, and before the expiration date.</li>
+      <li>Turning a type off hides it from the form and chat; tickets already raised keep their history. Every change is recorded in the audit log.</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+let S = { types: [], freshservice: [], counts: {} };
+
+function toast(text) { const t = document.createElement("div"); t.className = "toast"; t.textContent = text; document.body.appendChild(t); setTimeout(() => t.remove(), 3200); }
+async function api(path, method = "GET", body) {
+  const r = await fetch(path, { method, credentials: "same-origin", headers: body ? { "Content-Type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined });
+  if (r.status === 401) { location.href = "/auth/login?next=" + encodeURIComponent(location.pathname); throw new Error("signed out"); }
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || "Something went wrong. Please try again.");
+  return data;
+}
+function render() {
+  const fs = S.freshservice || [];
+  $("fsChoices").innerHTML = fs.map(v => `<option value="${esc(v)}">`).join("");
+  $("fsNote").textContent = fs.length ? `Freshservice choices: ${fs.join(", ")}` : "Couldn't read the Freshservice choices; check the spelling carefully.";
+  $("rows").innerHTML = S.types.map((t, i) => `<tr data-id="${t.id}" class="${t.enabled ? "" : "off"}">
+      <td class="keep"><div class="row" style="flex-direction:column;gap:2px">
+        <button class="btn icon" data-move="-1" title="Move up" ${i === 0 ? "disabled" : ""}><svg class="i sm"><use href="#i-arrow-up"/></svg></button>
+        <button class="btn icon" data-move="1" title="Move down" ${i === S.types.length - 1 ? "disabled" : ""}><svg class="i sm" style="transform:rotate(180deg)"><use href="#i-arrow-up"/></svg></button></div></td>
+      <td class="name"><input type="text" data-f="name" value="${esc(t.name)}" maxlength="100">
+        ${t.is_hod ? `<span class="tag">Head of Department type</span>` : ""}
+        ${fs.length && !fs.includes(t.name) ? `<span class="tag warn">Not in Freshservice</span>` : ""}
+        <div class="small">${S.counts[t.name] || 0} raised through VIRA</div></td>
+      <td class="kw"><textarea data-f="keywords" rows="2" maxlength="400">${esc(t.keywords)}</textarea></td>
+      <td class="desc"><textarea data-f="description" rows="2" maxlength="300">${esc(t.description)}</textarea></td>
+      <td class="chk keep"><input type="checkbox" data-f="enabled" ${t.enabled ? "checked" : ""} ${t.is_hod ? "disabled title='Always on'" : ""}></td>
+      <td class="chk"><input type="checkbox" data-f="hr_only" ${t.hr_only ? "checked" : ""} ${t.is_hod ? "disabled" : ""}></td>
+      <td class="chk"><input type="checkbox" data-f="hr_no_dates" ${t.hr_no_dates ? "checked" : ""} ${t.is_hod ? "disabled" : ""}></td>
+      <td class="keep"><div class="row">
+        <button class="btn" data-save title="Save this row"><svg class="i sm"><use href="#i-circle-check"/></svg> Save</button>
+        ${t.is_hod ? "" : `<button class="btn icon danger" data-del title="Remove"><svg class="i sm"><use href="#i-trash-2"/></svg></button>`}</div></td></tr>`).join("");
+}
+async function load() { S = await api("/api/admin/access-requests"); render(); }
+$("rows").addEventListener("click", async e => {
+  const tr = e.target.closest("tr[data-id]"); if (!tr) return;
+  const id = +tr.dataset.id, t = S.types.find(x => x.id === id);
+  const val = f => { const el = tr.querySelector(`[data-f="${f}"]`); return el.type === "checkbox" ? el.checked : el.value; };
+  try {
+    if (e.target.closest("[data-save]")) {
+      S = await api(`/api/admin/access-requests/types/${id}`, "PUT", { name: val("name"), keywords: val("keywords"), description: val("description"),
+        enabled: val("enabled"), hr_only: val("hr_only"), hr_no_dates: val("hr_no_dates") });
+      render(); toast(`${t.name} saved`);
+    } else if (e.target.closest("[data-del]")) {
+      if (!confirm(`Remove "${t.name}"? People can no longer request it. Its history stays.`)) return;
+      S = await api(`/api/admin/access-requests/types/${id}`, "DELETE"); render(); toast(`${t.name} removed`);
+    } else if (e.target.closest("[data-move]")) {
+      const ids = S.types.map(x => x.id), i = ids.indexOf(id), j = i + +e.target.closest("[data-move]").dataset.move;
+      [ids[i], ids[j]] = [ids[j], ids[i]];
+      S = await api("/api/admin/access-requests/order", "PUT", { order: ids }); render();
+    }
+  } catch (err) { toast(err.message); }
+});
+$("addBtn").onclick = async () => {
+  $("addErr").hidden = true;
+  try {
+    S = await api("/api/admin/access-requests/types", "POST", { name: $("nName").value, keywords: $("nWords").value, description: $("nDesc").value,
+      enabled: $("nOn").checked, hr_only: $("nHr").checked, hr_no_dates: $("nHrDates").checked });
+    render(); toast(`${$("nName").value.trim()} added`);
+    ["nName", "nWords", "nDesc"].forEach(id => $(id).value = ""); $("nHr").checked = $("nHrDates").checked = false; $("nOn").checked = true;
+  } catch (err) { $("addErr").textContent = err.message; $("addErr").hidden = false; }
+};
+load().catch(err => toast(err.message));
+</script>
+</body>
+</html>

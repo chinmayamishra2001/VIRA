@@ -1,0 +1,3 @@
+agentsplayground -e http://localhost:8082/api/messages -c emulator
+
+$env:PLAYGROUND = "true"; python app.py

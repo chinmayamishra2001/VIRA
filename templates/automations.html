@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Automations · VIRA</title>
+<script src="/static/js/vira-ui.js?v=5"></script>
+<link rel="icon" href="/static/pwa/favicon-32.png?v=2" sizes="32x32">
+<style>
+  :root { --bg:#f5f6fb; --surface:#ffffff; --surface2:#f1f1f8; --ink:#14122a; --muted:#625f7d; --faint:#9a98b3; --line:#e8e7f3;
+          --accent:#5b5bd6; --ok:#0f9d58; --okbg:#ecfdf5; --no:#dc2626; --nobg:#fef2f2; --warn:#d97706;
+          --shadow:0 1px 2px rgba(20,18,42,.04), 0 12px 32px -16px rgba(20,18,42,.22); color-scheme: light; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg:#0b0a16; --surface:#15142a; --surface2:#1e1c36; --ink:#efeefb; --muted:#a6a3c8; --faint:#6f6c92; --line:#2a2846;
+    --accent:#8a8ffb; --ok:#34d399; --okbg:#0d2a20; --no:#f87171; --nobg:#2c1215; --warn:#fbbf24;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 14px 34px -16px rgba(0,0,0,.75); color-scheme: dark; } }
+  :root[data-theme="dark"] { --bg:#0b0a16; --surface:#15142a; --surface2:#1e1c36; --ink:#efeefb; --muted:#a6a3c8; --faint:#6f6c92; --line:#2a2846;
+    --accent:#8a8ffb; --ok:#34d399; --okbg:#0d2a20; --no:#f87171; --nobg:#2c1215; --warn:#fbbf24;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 14px 34px -16px rgba(0,0,0,.75); color-scheme: dark; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14.5px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; }
+  .i { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .i.sm { width: 14px; height: 14px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 20px 20px 60px; display: grid; gap: 22px; }
+  .wrap > *, .card, .card .top, .card .foot, .ask { min-width: 0; }   /* grid items: never wider than the screen */
+  button, input, select, textarea { font: inherit; color: inherit; }
+  input, select, textarea { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px 11px; outline: none; min-width: 0; }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 14px; border-radius: 11px; border: 1px solid var(--line); background: var(--surface);
+         color: var(--ink); cursor: pointer; font-weight: 600; text-decoration: none; white-space: nowrap; }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; } .btn.primary:hover { filter: brightness(1.07); color: #fff; }
+  .btn.sm { padding: 5px 10px; font-size: 13px; border-radius: 9px; }
+  .btn.ghost { background: transparent; }
+  .btn:disabled { opacity: .55; cursor: default; }
+  /* hero + describe */
+  .hero { position: relative; overflow: hidden; border-radius: 22px; padding: 24px 24px 20px; color: #fff; isolation: isolate;
+          background: linear-gradient(135deg, #4f46e5, #7c3aed 55%, #db2777); box-shadow: var(--shadow); }
+  .hero::after { content: ""; position: absolute; inset: auto -60px -80px auto; width: 260px; height: 260px; border-radius: 50%; background: rgba(255,255,255,.1); z-index: -1; }
+  .hero h1 { margin: 0; font-size: 24px; letter-spacing: -.02em; display: flex; align-items: center; gap: 10px; }
+  .hero p { margin: 4px 0 14px; opacity: .9; max-width: 720px; }
+  .ask { display: flex; gap: 8px; background: rgba(255,255,255,.96); border-radius: 15px; padding: 6px; box-shadow: 0 14px 30px -18px rgba(0,0,0,.5); }
+  .ask textarea { flex: 1; border: 0; background: transparent; color: #14122a; resize: none; min-height: 44px; max-height: 140px; box-shadow: none; padding: 10px; }
+  .ask .btn.primary { align-self: flex-end; }
+  .hero .eg { margin-top: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .hero .eg button { border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.12); color: #fff; border-radius: 99px; padding: 4px 11px; font-size: 12.5px; cursor: pointer; }
+  .hero .eg button:hover { background: rgba(255,255,255,.22); }
+  .note { border-radius: 14px; padding: 10px 14px; background: color-mix(in srgb, var(--warn) 10%, var(--surface)); border: 1px solid color-mix(in srgb, var(--warn) 40%, var(--line)); font-size: 13.5px; display: flex; gap: 8px; align-items: flex-start; }
+  h2.sec { margin: 0 0 10px; font-size: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  h2.sec small { color: var(--faint); font-weight: 600; }
+  /* templates */
+  .tpls { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+  .tpl { display: flex; gap: 11px; align-items: flex-start; text-align: left; padding: 13px; border-radius: 15px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; box-shadow: var(--shadow); transition: transform .15s, border-color .15s; }
+  .tpl:hover, .tpl:focus-visible { transform: translateY(-2px); border-color: var(--accent); outline: none; }
+  .tpl .ic { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: color-mix(in srgb, var(--accent) 13%, transparent); color: var(--accent); flex: none; }
+  .tchips { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 0 12px; }
+  .tchips button { border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+  .tchips button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .aihelp { display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+  .aihelp b { color: var(--ink); font-weight: 600; }
+  .tpl b { display: block; font-size: 14px; } .tpl small { color: var(--muted); font-size: 12.5px; line-height: 1.4; display: block; }
+  /* Microsoft flows, mixed in */
+  .con { width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; color: #fff; flex: none; }
+  .con .i { width: 13px; height: 13px; }
+  .tpl .ic.con { width: 36px; height: 36px; border-radius: 11px; color: #fff; } .tpl .ic.con .i { width: 17px; height: 17px; }
+  .tag { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--surface2); color: var(--muted); }
+  .tag.ai { background: color-mix(in srgb, #a855f7 14%, transparent); color: #9333ea; }
+  .tag .i { width: 12px; height: 12px; }
+  .kind { font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--surface2); color: var(--muted); }
+  .flowbar { margin-top: 12px; border: 1px dashed var(--line); border-radius: 16px; padding: 12px 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; background: var(--surface); min-width: 0; }
+  .flowbar .txt { flex: 1 1 260px; min-width: 0; font-size: 13.5px; color: var(--muted); } .flowbar .txt b { color: var(--ink); }
+  .flowbar select { max-width: 220px; }
+  .run .st-ok { color: var(--ok); } .run .st-no { color: var(--no); }
+  h2.sec input[type=search] { margin-left: auto; font-size: 13px; padding: 6px 10px; width: min(260px, 45vw); font-weight: 400; }
+  /* my automations */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+  .card { position: relative; border: 1px solid var(--line); border-radius: 18px; padding: 15px; background: var(--surface); box-shadow: var(--shadow); display: grid; gap: 10px; align-content: start; }
+  .card.on { border-left: 3px solid var(--accent); }
+  .card .top { display: flex; gap: 10px; align-items: flex-start; }
+  .card .nm { font-weight: 700; font-size: 15px; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .chain { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .chain .st { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--surface2); color: var(--muted); }
+  .chain .st.w { background: color-mix(in srgb, #0ea5e9 14%, transparent); color: #0284c7; }
+  .chain .st.a { background: color-mix(in srgb, #a855f7 15%, transparent); color: #9333ea; }
+  .chain .st.d { background: color-mix(in srgb, var(--ok) 14%, transparent); color: var(--ok); }
+  .chain .arr { color: var(--faint); }
+  .card .when { font-size: 13px; color: var(--muted); }
+  .card .foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; border-top: 1px dashed var(--line); padding-top: 9px; font-size: 12.5px; color: var(--muted); }
+  .pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 99px; font-size: 12px; font-weight: 700; background: var(--surface2); color: var(--muted); }
+  .pill.done { background: var(--okbg); color: var(--ok); } .pill.failed { background: var(--nobg); color: var(--no); }
+  .pill.draft, .pill.paused { background: color-mix(in srgb, var(--warn) 14%, transparent); color: var(--warn); }
+  .acts { display: flex; gap: 4px; margin-left: auto; }
+  .empty { text-align: center; color: var(--muted); padding: 26px; border: 1px dashed var(--line); border-radius: 16px; }
+  /* switch */
+  .sw { width: 42px; height: 24px; border-radius: 99px; border: 0; background: var(--line); position: relative; cursor: pointer; flex: none; transition: background .2s; }
+  .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: left .2s; }
+  .sw[aria-checked="true"] { background: var(--accent); } .sw[aria-checked="true"]::after { left: 21px; }
+  /* editor + history (sheet) */
+  .overlay { position: fixed; inset: 0; background: rgba(10,8,30,.45); z-index: 30; display: flex; justify-content: flex-end; }
+  .sheet { width: min(620px, 100%); height: 100%; background: var(--bg); overflow-y: auto; padding: 20px; display: grid; gap: 14px; align-content: start; animation: slide .2s ease; box-shadow: -20px 0 40px -20px rgba(0,0,0,.4); }
+  @keyframes slide { from { transform: translateX(30px); opacity: 0; } }
+  .sheet h2 { margin: 0; font-size: 19px; display: flex; align-items: center; gap: 9px; }
+  .blk { border: 1px solid var(--line); border-radius: 15px; background: var(--surface); padding: 13px; display: grid; gap: 10px; }
+  .blk > .hd { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 12px; letter-spacing: .07em; text-transform: uppercase; }
+  .blk.w > .hd { color: #0284c7; } .blk.a > .hd { color: #9333ea; } .blk.d > .hd { color: var(--ok); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .row > label, .fld { display: grid; gap: 3px; font-size: 12.5px; color: var(--muted); font-weight: 600; flex: 1 1 160px; }
+  .fld.wide { flex-basis: 100%; }
+  .sheet > *, .blk, .act, .row > label, .fld { min-width: 0; }
+  .row > label > input, .row > label > select, .fld > input, .fld > select, .fld > textarea { width: 100%; }
+  .act .ah select { width: 100%; min-width: 0; text-overflow: ellipsis; }
+  textarea { resize: vertical; min-height: 64px; }
+  .seg { display: inline-flex; padding: 3px; border-radius: 12px; background: var(--surface2); gap: 2px; flex-wrap: wrap; }
+  .seg button { border: 0; background: transparent; color: var(--muted); padding: 6px 11px; border-radius: 9px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 13px; }
+  .seg button.on { background: var(--surface); color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .check { display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 600; color: var(--ink); cursor: pointer; }
+  .check input { width: 16px; height: 16px; accent-color: var(--accent); }
+  .act { border: 1px solid var(--line); border-radius: 12px; padding: 10px; display: grid; gap: 8px; background: var(--surface2); }
+  .act .ah { display: flex; gap: 8px; align-items: center; }
+  .act .ah select { flex: 1; }
+  .mode { font-size: 12.5px; color: var(--muted); }
+  .err { color: var(--no); font-size: 13px; }
+  .sfoot { display: flex; gap: 8px; flex-wrap: wrap; position: sticky; bottom: -20px; background: var(--bg); padding: 12px 0 4px; }
+  .runs { display: grid; gap: 8px; }
+  .run { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 10px 12px; display: grid; gap: 5px; font-size: 13.5px; }
+  .run .rh { display: flex; gap: 8px; align-items: center; } .run .rh time { color: var(--muted); font-size: 12.5px; margin-left: auto; }
+  .run ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 12.5px; }
+  .run a { color: var(--accent); }
+  /* admin */
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; border-radius: 99px; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--ink); font-size: 13px; }
+  .chip small { color: var(--muted); } .chip button { border: 0; background: transparent; color: var(--muted); cursor: pointer; padding: 0 2px; display: grid; }
+  .finds { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; }
+  .finds button { display: flex; width: 100%; text-align: left; gap: 8px; align-items: center; border: 0; border-top: 1px solid var(--line); background: transparent; padding: 8px 11px; cursor: pointer; color: var(--ink); }
+  .finds button:first-child { border-top: 0; } .finds button:hover { background: var(--surface2); }
+  .finds small { color: var(--muted); display: block; font-size: 12px; }
+  .pill.asg { background: color-mix(in srgb, #0ea5e9 14%, transparent); color: #0284c7; }
+  .adm { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); overflow-x: auto; }
+  .adm table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .adm th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--faint); padding: 9px 12px; }
+  .adm td { padding: 9px 12px; border-top: 1px solid var(--line); vertical-align: top; }
+  .adm small { color: var(--faint); display: block; }
+  .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; z-index: 60; box-shadow: var(--shadow); max-width: 90vw; }
+  .spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; animation: rot .8s linear infinite; }
+  @keyframes rot { to { transform: rotate(360deg); } }
+  @media (max-width: 640px) {
+    .wrap { padding: 12px 12px 50px; gap: 18px; } .hero { padding: 18px 16px 16px; } .hero h1 { font-size: 21px; }
+    .grid { grid-template-columns: 1fr; } .sheet { padding: 16px; }
+    .ask textarea { min-height: 72px; }                  /* room for the two-line example */
+  }
+</style>
+</head>
+<body>
+__ICONS__
+<div class="wrap">
+  <section class="hero">
+    <h1><svg class="i"><use href="#i-zap"/></svg>VIRA Automations</h1>
+    <p>Tell VIRA what to do for you in Outlook, Calendar and OneDrive, and it runs on its own. You review the steps before anything runs.</p>
+    <form class="ask" id="askForm" autocomplete="off">
+      <textarea id="ask" rows="1" maxlength="1000" placeholder="Describe what to automate… e.g. every Monday at 8, summarise my unread emails"></textarea>
+      <button class="btn primary" type="submit" id="askGo"><svg class="i sm"><use href="#i-sparkles"/></svg>Create</button>
+    </form>
+    <div class="eg" id="eg">
+      <button type="button">Whenever an invoice arrives, save the attachment to OneDrive › Invoices and tell me in Teams</button>
+      <button type="button">Every Friday at 4pm, remind me to submit my timesheet</button>
+      <button type="button">When someone emails me a question, draft a reply</button>
+    </div>
+  </section>
+
+  <div class="note" id="runnerNote" hidden><svg class="i sm"><use href="#i-circle-help"/></svg><span>Automations don't run on their own on this server (a test server). <b>Run now</b> still works so you can try them.</span></div>
+
+  <section>
+    <h2 class="sec"><svg class="i sm"><use href="#i-zap"/></svg>My automations <small id="count"></small></h2>
+    <div id="list" class="grid"></div>
+    <div id="flowBar" class="flowbar" hidden></div>
+  </section>
+
+  <section>
+    <h2 class="sec"><svg class="i sm"><use href="#i-star"/></svg>Start from a template<input type="search" id="tQ" placeholder="Search templates" aria-label="Search templates"></h2>
+    <div id="tchips" class="tchips" role="group" aria-label="Template categories"></div>
+    <div id="tpls" class="tpls"></div>
+  </section>
+
+  <section id="admSec" hidden>
+    <h2 class="sec"><svg class="i sm"><use href="#i-shield-check"/></svg>Everyone's automations <small>administrators</small><span style="flex:1"></span>
+      <button class="btn sm primary" type="button" id="assignBtn"><svg class="i sm"><use href="#i-users"/></svg>Assign an automation</button></h2>
+    <div id="asgWrap" hidden style="margin-bottom:16px"><h3 style="margin:0 0 8px;font-size:14px;color:var(--muted)">Assigned automations</h3><div class="adm" id="asg"></div></div>
+    <div class="row" style="margin-bottom:10px"><input type="search" id="admQ" placeholder="Search a name, person or email" style="flex:0 1 320px"></div>
+    <div class="adm" id="adm"></div>
+  </section>
+</div>
+
+<div class="overlay" id="ov" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const T = s => (window.ViraUI && ViraUI.t ? ViraUI.t(s) : s);
+const EMBEDDED = window.parent !== window;              // opened in the web app's in-app window (a frame)
+const BACK = EMBEDDED ? "/app?open=automations" : "/automations";   // where Microsoft's sign-in returns to
+function toast(text) { const t = document.createElement("div"); t.className = "toast"; t.textContent = text; document.body.appendChild(t); setTimeout(() => t.remove(), 3400); }
+async function api(path, opts = {}) {
+  const r = await fetch(path, { credentials: "same-origin", ...opts, headers: opts.body ? { "Content-Type": "application/json" } : {} });
+  if (r.status === 401) { (EMBEDDED ? window.top : window).location.href = "/auth/login?next=" + encodeURIComponent(EMBEDDED ? BACK : location.pathname + location.search); throw new Error("signed out"); }
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || "Something went wrong. Please try again.");
+  return data;
+}
+const icon = (n, cls = "sm") => `<svg class="i ${cls}"><use href="#i-${n}"/></svg>`;
+function when(iso) {
+  if (!iso) return ""; const d = new Date(iso); if (isNaN(d)) return iso;
+  const today = new Date(); const same = d.toDateString() === today.toDateString();
+  return same ? d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : d.toLocaleString([], { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+
+let D = { items: [], templates: [], actions: {}, gather: {}, email_only: [], groups: {} }, edit = null, tGroup = "";
+const TRIG_IC = { schedule: "clock", email: "mail", file: "folder-open" };
+const ACT_IC = { notify_me: "message-square", email_me: "mail", save_document: "file-text", send_email: "send", save_attachments: "paperclip", reply: "reply", move_email: "folder", mark_read: "check", flag: "bell", categorize: "list", forward: "send" };
+const STATUS = { done: "Done", nothing: "Nothing new", skipped: "Skipped", failed: "Failed", paused: "Paused" };
+
+async function load() {
+  D = await api("/api/web/automations");
+  $("runnerNote").hidden = D.runner; $("admSec").hidden = !D.admin;
+  render(); if (D.admin) loadAdmin();
+}
+function render() {
+  $("count").textContent = D.items.length ? `${D.items.length} / ${D.limit}` : "";
+  $("list").innerHTML = D.items.length || FL.length ? D.items.map(card).join("") + FL.map(flowCard).join("") : `<div class="empty" style="grid-column:1/-1">${esc(T("No automations yet. Describe one above or start from a template."))}</div>`;
+  drawTemplates();
+}
+function card(a) {
+  const sp = a.spec || { actions: [] }, st = a.steps;
+  const chain = [`<span class="st w" title="${esc(st.when)}">${icon(TRIG_IC[a.kind] || "clock")}</span>`]
+    .concat(sp.ai ? [`<span class="st a" title="${esc(st.ai)}">${icon("sparkles")}</span>`] : [])
+    .concat((sp.actions || []).map((x, i) => `<span class="st d" title="${esc(st.do[i] || "")}">${icon(ACT_IC[x.type] || "check")}</span>`))
+    .join(`<span class="arr">${icon("chevron-right")}</span>`);
+  const state = a.paused ? `<span class="pill paused">${icon("pause")}${esc(T(a.paused.by === "VIRA" ? "Paused by VIRA" : "Paused by an administrator"))}</span>`
+    : a.draft ? `<span class="pill draft">${esc(T("Not turned on yet"))}</span>`
+    : a.enabled ? (a.next ? `<span>${esc(T("Next"))}: ${esc(when(a.next))}</span>` : "") : `<span class="pill">${esc(T("Off"))}</span>`;
+  const last = a.last ? `<span class="pill ${esc(a.last_status)}" title="${esc(a.last_summary || "")}">${esc(T(STATUS[a.last_status] || a.last_status))} · ${esc(when(a.last))}</span>` : "";
+  return `<div class="card ${a.enabled ? "on" : ""}" data-id="${a.id}">
+    <div class="top"><div class="nm" data-no-i18n>${esc(a.name)}</div>
+      <button class="sw" type="button" role="switch" aria-checked="${a.enabled}" data-toggle="${a.id}" aria-label="${esc(T(a.enabled ? "Turn off" : "Turn on"))}: ${esc(a.name)}" title="${esc(T(a.enabled ? "Turn off" : "Turn on"))}"></button></div>
+    <div class="chain">${chain}</div>
+    <div class="when">${esc(st.when)}</div>
+    ${a.paused && a.paused.reason ? `<div class="when" style="color:var(--warn)">${esc(a.paused.reason)}</div>` : ""}
+    ${a.assigned ? `<div><span class="pill asg" title="${esc(T("An administrator gave you this automation. You can turn it off; it can't be changed or deleted."))}">${icon("users")}${esc(T("Assigned by"))} <span data-no-i18n>${esc(a.assigned.by || T("an administrator"))}</span></span></div>` : ""}
+    <div class="foot">${state}${last}<span>${a.runs} ${esc(T(a.runs === 1 ? "run" : "runs"))}</span>
+      <span class="acts">
+        ${a.assigned ? "" : `<button class="btn sm ghost" type="button" data-edit="${a.id}" title="${esc(T("Change"))}">${icon("square-pen")}</button>`}
+        <button class="btn sm ghost" type="button" data-run="${a.id}" title="${esc(T("Run now (a test)"))}">${icon("play")}</button>
+        <button class="btn sm ghost" type="button" data-hist="${a.id}" title="${esc(T("History"))}">${icon("history")}</button>
+        ${a.assigned ? "" : `<button class="btn sm ghost" type="button" data-del="${a.id}" title="${esc(T("Delete"))}">${icon("trash-2")}</button>`}</span></div>
+  </div>`;
+}
+const replaceItem = it => { const i = D.items.findIndex(x => x.id === it.id); if (i >= 0) D.items[i] = it; else D.items.unshift(it); render(); if (D.admin) loadAdmin(); };
+
+// ---- describe / templates
+$("ask").addEventListener("input", e => { e.target.style.height = "auto"; e.target.style.height = Math.min(140, e.target.scrollHeight) + "px"; });
+$("ask").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("askForm").requestSubmit(); } });
+$("eg").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { $("ask").value = b.textContent; $("ask").focus(); } });
+$("askForm").addEventListener("submit", async e => {
+  e.preventDefault(); const text = $("ask").value.trim(); if (!text) return $("ask").focus();
+  const go = $("askGo"), was = go.innerHTML; go.disabled = true; go.innerHTML = `<span class="spin"></span>${esc(T("Working it out…"))}`;
+  try { const r = await api("/api/web/automations/draft", { method: "POST", body: JSON.stringify({ text }) }); $("ask").value = ""; replaceItem(r.item); openEditor(r.item, true); }
+  catch (err) { toast(err.message); }
+  finally { go.disabled = false; go.innerHTML = was; }
+});
+$("tchips").addEventListener("click", e => { const b = e.target.closest("[data-g]"); if (b) { tGroup = b.dataset.g; render(); } });
+$("tpls").addEventListener("click", async e => {
+  const b = e.target.closest("[data-tpl]"); if (!b) return; b.disabled = true;
+  try { const r = await api("/api/web/automations/draft", { method: "POST", body: JSON.stringify({ template: b.dataset.tpl }) }); replaceItem(r.item); openEditor(r.item, true); }
+  catch (err) { toast(err.message); } finally { b.disabled = false; }
+});
+
+// ---- card buttons
+$("list").addEventListener("click", async e => {
+  const t = e.target, id = +((t.closest("[data-id]") || {}).dataset || {}).id; if (!id) return;
+  const a = D.items.find(x => x.id === id);
+  if (t.closest("[data-toggle]")) { const b = t.closest("[data-toggle]"); b.disabled = true;
+    try { const r = await api(`/api/web/automations/${id}`, { method: "PUT", body: JSON.stringify({ enabled: !a.enabled }) }); replaceItem(r.item); toast(T(r.item.enabled ? "Turned on. It runs from now." : "Turned off.")); }
+    catch (err) { toast(err.message); b.disabled = false; } return; }
+  if (t.closest("[data-edit]")) return openEditor(a);
+  if (t.closest("[data-hist]")) return openHistory(a);
+  if (t.closest("[data-run]")) return runNow(a, t.closest("[data-run]"));
+  if (t.closest("[data-del]") && confirm(`${T("Delete")} “${a.name}”? ${T("It stops running and its history is removed.")}`)) {
+    try { await api(`/api/web/automations/${id}`, { method: "DELETE" }); D.items = D.items.filter(x => x.id !== id); render(); if (D.admin) loadAdmin(); toast(T("Deleted.")); } catch (err) { toast(err.message); }
+  }
+});
+async function runNow(a, btn) {
+  if (btn) { btn.disabled = true; btn.innerHTML = `<span class="spin" style="border-color:var(--line);border-top-color:var(--accent)"></span>`; }
+  try { const r = await api(`/api/web/automations/${a.id}/run`, { method: "POST" }); replaceItem(r.item); toast(`${T(STATUS[r.result.status] || r.result.status)}: ${r.result.summary}`); }
+  catch (err) { toast(err.message); if (btn) { btn.disabled = false; btn.innerHTML = icon("play"); } }
+}
+
+// ---- the editor
+const blank = () => ({ trigger: { type: "schedule", every: "weekdays", time: "08:00", gather: "unread_mail" }, ai: null, actions: [{ type: "notify_me" }] });
+function openEditor(a, fresh) {
+  edit = { id: a.id, name: a.name, enabled: a.enabled, draft: a.draft, request: a.request, fresh, spec: JSON.parse(JSON.stringify(a.spec || blank())) };
+  if (!edit.spec.ai) edit.spec.ai = null;
+  drawEditor(); $("ov").hidden = false; setTimeout(() => $("eName") && $("eName").focus(), 50);
+}
+const opt = (v, cur, label) => `<option value="${esc(v)}" ${v === cur ? "selected" : ""}>${esc(T(label))}</option>`;
+function drawEditor() {
+  const s = edit.spec, t = s.trigger, onEmail = t.type === "email";
+  const days = [["mon", "Monday"], ["tue", "Tuesday"], ["wed", "Wednesday"], ["thu", "Thursday"], ["fri", "Friday"], ["sat", "Saturday"], ["sun", "Sunday"]];
+  const trig = t.type === "schedule" ? `<div class="row">
+        <label>${esc(T("Every"))}<select data-t="every">${[["hour", "Hour"], ["day", "Day"], ["weekdays", "Weekday (Mon–Fri)"], ["week", "Week"], ["month", "Month"]].map(([v, l]) => opt(v, t.every, l)).join("")}</select></label>
+        ${t.every === "week" ? `<label>${esc(T("On"))}<select data-t="day">${days.map(([v, l]) => opt(v, t.day || "mon", l)).join("")}</select></label>` : ""}
+        ${t.every === "month" ? `<label>${esc(T("Day of the month"))}<input type="number" min="1" max="28" data-t="date" value="${esc(t.date || 1)}"></label>` : ""}
+        <label>${esc(T(t.every === "hour" ? "At minute" : "At"))}<input type="time" data-t="time" value="${esc(t.time || "08:00")}"></label></div>
+      <label class="fld wide">${esc(T("Look at"))}<select data-t="gather">${Object.entries(D.gather).map(([v, l]) => opt(v, t.gather || "none", l[0].toUpperCase() + l.slice(1))).join("")}</select></label>`
+    : t.type === "email" ? `<div class="row">
+        <label>${esc(T("From (optional)"))}<input data-t="from" value="${esc(t.from || "")}" placeholder="${esc(T("an address, a domain or a name"))}"></label>
+        <label>${esc(T("Subject contains (optional)"))}<input data-t="subject_has" value="${esc(t.subject_has || "")}"></label></div>
+      <label class="check"><input type="checkbox" data-t="has_attachments" ${t.has_attachments ? "checked" : ""}>${esc(T("Only emails with attachments"))}</label>
+      <span class="mode">${esc(T("New emails in your inbox are checked every few minutes. Emails you send yourself are ignored."))}</span>`
+    : `<label class="fld wide">${esc(T("OneDrive folder"))}<input data-t="folder" value="${esc(t.folder || "")}" placeholder="e.g. Invoices or VIRA/Inbox"></label>
+      <span class="mode">${esc(T("New files in this folder are checked every few minutes. PDF, Word and text files are read by the AI step."))}</span>`;
+  const ai = s.ai;
+  const acts = s.actions.map((a, i) => {
+    const outward = ["reply", "send_email", "forward"].includes(a.type);
+    const types = Object.entries(D.actions).filter(([k]) => onEmail || !D.email_only.includes(k));
+    return `<div class="act" data-i="${i}">
+      <div class="ah"><span class="st d" style="width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)">${icon(ACT_IC[a.type] || "check")}</span>
+        <select data-a="type">${types.map(([k, l]) => opt(k, a.type, l)).join("")}</select>
+        ${s.actions.length > 1 ? `<button class="btn sm ghost" type="button" data-rm="${i}" title="${esc(T("Remove"))}">${icon("x")}</button>` : ""}</div>
+      ${["save_attachments", "save_document"].includes(a.type) ? `<label class="fld">${esc(T("OneDrive folder"))}<input data-a="folder" value="${esc(a.folder || "")}" placeholder="VIRA/Automations"></label>` : ""}
+      ${a.type === "move_email" ? `<label class="fld">${esc(T("Mail folder"))}<input data-a="folder" value="${esc(a.folder || "")}" placeholder="e.g. Newsletters"></label>` : ""}
+      ${a.type === "categorize" ? `<label class="fld">${esc(T("Category"))}<input data-a="category" value="${esc(a.category || "")}" placeholder="${esc(T(ai ? "Leave empty to let the AI choose" : "e.g. Finance"))}"></label>
+        ${!a.category && ai ? `<span class="mode">${esc(T("Empty: the AI step's answer (its first line) becomes the category. Tell it the categories to choose from."))}</span>` : ""}` : ""}
+      ${a.type === "forward" ? `<label class="fld">${esc(T("Forward to"))}<input data-a="to" value="${esc((a.to || []).join(", "))}" placeholder="${esc(T("names or addresses, comma separated"))}"></label>` : ""}
+      ${a.type === "send_email" ? `<div class="row"><label>${esc(T("To"))}<input data-a="to" value="${esc((a.to || []).join(", "))}" placeholder="${esc(T("names or addresses, comma separated"))}"></label>
+          <label>${esc(T("Subject"))}<input data-a="subject" value="${esc(a.subject || "")}"></label></div>` : ""}
+      ${["notify_me", "email_me", "send_email", "reply", "forward"].includes(a.type) ? `<label class="fld">${esc(T(ai && ai.instruction ? "Fixed text (optional: otherwise the AI result)" : "Text"))}<textarea data-a="text" rows="2">${esc(a.text || "")}</textarea></label>` : ""}
+      ${outward ? `<div class="row"><div class="seg" data-mode="${i}"><button type="button" data-m="draft" class="${a.mode !== "auto" ? "on" : ""}">${icon("square-pen")}${esc(T("Draft for me to send"))}</button><button type="button" data-m="auto" class="${a.mode === "auto" ? "on" : ""}">${icon("send")}${esc(T("Send automatically"))}</button></div></div>
+        <span class="mode">${esc(T(a.mode === "auto" ? "Sent without you checking it. Protected people are never emailed automatically." : "Saved in your Outlook Drafts: you check it and press Send."))}</span>` : ""}
+    </div>`; }).join("");
+  $("sheet").innerHTML = `
+    <h2>${icon("zap", "")}<span style="flex:1">${esc(T(edit.fresh ? "Review your automation" : "Change automation"))}</span><button class="btn sm ghost" type="button" data-close title="${esc(T("Close"))}">${icon("x")}</button></h2>
+    ${edit.request ? `<div class="mode">${esc(T("You asked"))}: “<span data-no-i18n>${esc(edit.request)}</span>”</div>` : ""}
+    <label class="fld wide">${esc(T("Name"))}<input id="eName" value="${esc(edit.name)}" maxlength="120" data-no-i18n></label>
+    <div class="blk w"><div class="hd">${icon("clock")}${esc(T("When"))}</div>
+      <div class="seg" id="tKind">${[["schedule", "clock", "On a schedule"], ["email", "mail", "When an email arrives"], ["file", "folder-open", "When a file is added"]].map(([k, ic, l]) => `<button type="button" data-k="${k}" class="${t.type === k ? "on" : ""}">${icon(ic)}${esc(T(l))}</button>`).join("")}</div>
+      ${trig}</div>
+    <div class="blk a"><div class="hd">${icon("sparkles")}${esc(T("AI step"))} <span style="flex:1"></span><label class="check" style="text-transform:none;letter-spacing:0;font-size:13px"><input type="checkbox" id="aiOn" ${ai ? "checked" : ""}>${esc(T("Use AI"))}</label></div>
+      ${ai ? `<label class="fld wide">${esc(T("Only go on if (optional)"))}<input data-ai="condition" value="${esc(ai.condition || "")}" placeholder="${esc(T("e.g. the email is an invoice"))}"></label>
+        <label class="fld wide">${esc(T("Then (optional)"))}<textarea data-ai="instruction" rows="3" placeholder="${esc(T("e.g. summarise it in 3 bullet points"))}">${esc(ai.instruction || "")}</textarea></label>
+        <div class="aihelp"><span><b>${esc(T("Only go on if"))}</b> ${esc(T("— the AI reads each email, file or list and stops here when this isn't true. Use it to pick the right items."))}</span>
+          <span><b>${esc(T("Then"))}</b> ${esc(T("— what the AI writes: a summary, a reply, a translation, a category. The Do steps send or save what it wrote."))}</span>
+          <span>${esc(T("Uses your AI allowance."))}</span></div>`
+      : `<div class="aihelp"><span>${esc(T("Off: nothing is read or written by AI. Every item goes straight to the Do steps, using the fixed text you type there."))}</span>
+          <span>${esc(T("Good for reminders and simple rules (e.g. move every email from one sender). Turn it on to filter, summarise, draft or sort."))}</span></div>`}</div>
+    <div class="blk d"><div class="hd">${icon("check")}${esc(T("Do"))}</div>${acts}
+      ${s.actions.length < 8 ? `<button class="btn sm" type="button" id="addAct" style="justify-self:start">${icon("plus")}${esc(T("Add a step"))}</button>` : ""}</div>
+    <div class="err" id="eErr" hidden></div>
+    <div class="sfoot">
+      ${edit.enabled ? `<button class="btn primary" type="button" data-save="1">${icon("check")}${esc(T("Save"))}</button>`
+        : `<button class="btn primary" type="button" data-save="on">${icon("zap")}${esc(T("Save and turn on"))}</button><button class="btn" type="button" data-save="1">${esc(T("Save, keep off"))}</button>`}
+      <button class="btn ghost" type="button" data-close>${esc(T("Cancel"))}</button></div>`;
+}
+function readEditor() {
+  const s = edit.spec; edit.name = $("eName").value;
+  $("sheet").querySelectorAll("[data-t]").forEach(el => { s.trigger[el.dataset.t] = el.type === "checkbox" ? el.checked : el.type === "number" ? +el.value : el.value; });
+  if (s.ai) $("sheet").querySelectorAll("[data-ai]").forEach(el => { s.ai[el.dataset.ai] = el.value; });
+  $("sheet").querySelectorAll(".act").forEach(box => { const a = s.actions[+box.dataset.i];
+    box.querySelectorAll("[data-a]").forEach(el => { const k = el.dataset.a; a[k] = k === "to" ? el.value.split(/[,;]/).map(x => x.trim()).filter(Boolean) : el.value; }); });
+}
+$("sheet").addEventListener("change", e => {
+  const el = e.target;
+  if (el.id === "aiOn") { readEditor(); edit.spec.ai = el.checked ? { condition: "", instruction: "" } : null; return drawEditor(); }
+  if (el.dataset.t === "every" || el.dataset.a === "type") { readEditor(); if (el.dataset.a === "type") { const a = edit.spec.actions[+el.closest(".act").dataset.i]; Object.keys(a).forEach(k => k !== "type" && delete a[k]); } drawEditor(); }
+});
+$("sheet").addEventListener("click", async e => {
+  const t = e.target;
+  if (t.closest("[data-close]")) return closeSheet();
+  const k = t.closest("#tKind [data-k]");
+  if (k) { readEditor(); const kind = k.dataset.k; const s = edit.spec;
+    s.trigger = kind === "schedule" ? { type: "schedule", every: "weekdays", time: "08:00", gather: "unread_mail" } : kind === "email" ? { type: "email" } : { type: "file", folder: "" };
+    if (kind !== "email") s.actions = s.actions.filter(a => !D.email_only.includes(a.type));
+    if (!s.actions.length) s.actions = [{ type: "notify_me" }]; return drawEditor(); }
+  const m = t.closest("[data-mode] [data-m]");
+  if (m) { readEditor(); edit.spec.actions[+m.closest("[data-mode]").dataset.mode].mode = m.dataset.m; return drawEditor(); }
+  if (t.closest("#addAct")) { readEditor(); edit.spec.actions.push({ type: "notify_me" }); return drawEditor(); }
+  const rm = t.closest("[data-rm]"); if (rm) { readEditor(); edit.spec.actions.splice(+rm.dataset.rm, 1); return drawEditor(); }
+  const sv = t.closest("[data-save]");
+  if (sv) {
+    readEditor(); const err = $("eErr"); err.hidden = true; sv.disabled = true;
+    const body = { name: edit.name, spec: edit.spec }; if (sv.dataset.save === "on") body.enabled = true;
+    try { const r = await api(`/api/web/automations/${edit.id}`, { method: "PUT", body: JSON.stringify(body) }); replaceItem(r.item); closeSheet(true);
+          toast(T(sv.dataset.save === "on" ? "Turned on. It runs from now." : "Saved.")); }
+    catch (ex) { err.textContent = ex.message; err.hidden = false; sv.disabled = false; err.scrollIntoView({ block: "nearest" }); }
+  }
+});
+function closeSheet(saved) {
+  $("ov").hidden = true; $("sheet").innerHTML = ""; edit = null; asg = null; if (typeof setup !== "undefined") setup = null;
+  const u = new URL(location.href); if (u.searchParams.has("id")) { u.searchParams.delete("id"); history.replaceState(null, "", u); }
+}
+$("ov").addEventListener("click", e => { if (e.target.id === "ov") closeSheet(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("ov").hidden) closeSheet(); });
+
+// ---- history
+async function openHistory(a) {
+  $("sheet").innerHTML = `<h2>${icon("history", "")}<span style="flex:1" data-no-i18n>${esc(a.name)}</span><button class="btn sm ghost" type="button" data-close>${icon("x")}</button></h2>
+    <div class="mode">${esc(a.steps.when)}</div>
+    <div class="row"><button class="btn sm" type="button" id="hRun">${icon("play")}${esc(T("Run now"))}</button></div>
+    <div class="runs" id="runs"><div class="mode">${esc(T("Loading…"))}</div></div>`;
+  $("ov").hidden = false;
+  $("hRun").onclick = async () => { await runNow(a, $("hRun")); openHistory(D.items.find(x => x.id === a.id) || a); };
+  try {
+    const r = await api(`/api/web/automations/${a.id}/runs`);
+    $("runs").innerHTML = r.runs.length ? r.runs.map(run => `<div class="run"><div class="rh"><span class="pill ${esc(run.status)}">${esc(T(STATUS[run.status] || run.status))}</span>
+        ${run.manual ? `<span class="pill">${esc(T("Run now"))}</span>` : ""}<time>${esc(when(run.at))}</time></div>
+        <div>${esc(run.summary || "")}</div>
+        ${run.steps.length ? `<ul>${run.steps.map(s => `<li><span data-no-i18n>${esc(s.item)}</span>: ${s.skipped ? esc(T("skipped")) + " (" + esc(s.skipped) + ")" : s.error ? `<span style="color:var(--no)">${esc(s.error)}</span>`
+            : (s.did || []).map(d => `${d.ok ? "✓" : "✗"} ${esc(d.note)}${d.link ? ` <a href="${esc(d.link)}" target="_blank" rel="noopener">${esc(T("open"))}</a>` : ""}`).join(" · ")}</li>`).join("")}</ul>` : ""}</div>`).join("")
+      : `<div class="empty">${esc(T("It hasn't run yet."))}</div>`;
+  } catch (err) { $("runs").innerHTML = `<div class="err">${esc(err.message)}</div>`; }
+}
+
+// ---- administrators: everyone's automations
+let admTimer = null;
+async function loadAdmin() {
+  loadAssignments();
+  try {
+    const r = await api(`/api/admin/automations?q=${encodeURIComponent($("admQ").value.trim())}`);
+    $("adm").innerHTML = r.items.length ? `<table><thead><tr><th>${esc(T("Automation"))}</th><th>${esc(T("Owner"))}</th><th>${esc(T("Last run"))}</th><th></th></tr></thead><tbody>${r.items.map(a => `<tr>
+        <td><b data-no-i18n>${esc(a.name)}</b>${a.assigned ? ` <span class="pill asg">${esc(T("assigned"))}</span>` : ""}<small>${esc(a.steps.when)}</small></td>
+        <td data-no-i18n>${esc(a.owner.name || a.owner.email)}<small>${esc(a.owner.email)}</small></td>
+        <td>${a.last ? `<span class="pill ${esc(a.last_status)}" title="${esc(a.last_summary || "")}">${esc(T(STATUS[a.last_status] || a.last_status))}</span> <small>${esc(when(a.last))} · ${a.runs} ${esc(T("runs"))}</small>` : `<small>${esc(T("Not yet"))}</small>`}</td>
+        <td style="text-align:right">${a.paused ? `<button class="btn sm" type="button" data-resume="${a.id}">${icon("play")}${esc(T("Resume"))}</button>`
+          : a.enabled ? `<button class="btn sm" type="button" data-pause="${a.id}">${icon("pause")}${esc(T("Pause"))}</button>` : `<small>${esc(T("Off"))}</small>`}</td></tr>`).join("")}</tbody></table>`
+      : `<div class="empty">${esc(T("No automations yet."))}</div>`;
+  } catch (err) { $("adm").innerHTML = `<div class="empty">${esc(err.message)}</div>`; }
+}
+$("admQ").addEventListener("input", () => { clearTimeout(admTimer); admTimer = setTimeout(loadAdmin, 300); });
+$("adm").addEventListener("click", async e => {
+  const p = e.target.closest("[data-pause]"), r = e.target.closest("[data-resume]"); if (!p && !r) return;
+  try {
+    if (p) { const reason = prompt(T("Why are you pausing it? The owner gets an email with this reason.")); if (reason === null) return;
+             const x = await api(`/api/admin/automations/${p.dataset.pause}/pause`, { method: "POST", body: JSON.stringify({ reason }) });
+             toast(x.emailed === "sent" ? T("Paused. The owner was emailed.") : `${T("Paused, but the email wasn't sent")}: ${x.emailed}`); }
+    else { const x = await api(`/api/admin/automations/${r.dataset.resume}/resume`, { method: "POST", body: "{}" });
+           toast(x.emailed === "sent" ? T("Resumed. The owner was emailed.") : `${T("Resumed, but the email wasn't sent")}: ${x.emailed}`); }
+    loadAdmin(); D = await api("/api/web/automations"); render();
+  } catch (err) { toast(err.message); }
+});
+
+// ---- administrators: give automations to people, groups and departments
+const KIND = { user: ["People", "user"], group: ["Groups", "users"], department: ["Departments", "building-2"] };
+let asg = null, findTimer = null;
+async function loadAssignments() {
+  try {
+    const r = await api("/api/admin/automations/assignments");
+    $("asgWrap").hidden = !r.items.length;
+    $("asg").innerHTML = `<table><thead><tr><th>${esc(T("Automation"))}</th><th>${esc(T("Assigned to"))}</th><th>${esc(T("People"))}</th><th></th></tr></thead><tbody>${r.items.map(x => `<tr>
+        <td><b data-no-i18n>${esc(x.name)}</b><small>${esc(x.steps.when)}</small><small>${esc(T("by"))} <span data-no-i18n>${esc(x.by)}</span> · ${esc(when(x.created))}</small></td>
+        <td><div class="chips">${x.targets.map(t => `<span class="chip" style="padding-right:10px">${icon(KIND[t.type][1])}<span data-no-i18n>${esc(t.name)}</span></span>`).join("")}</div>
+          ${x.note ? `<small style="color:var(--warn)">${esc(x.note)}</small>` : x.synced ? `<small>${esc(T("Checked"))} ${esc(when(x.synced))}</small>` : ""}</td>
+        <td><b>${x.members}</b><small>${x.running} ${esc(T("turned on"))}</small></td>
+        <td style="text-align:right;white-space:nowrap"><button class="btn sm ghost" type="button" data-async="${x.id}" title="${esc(T("Check the groups and departments now"))}">${icon("rotate-ccw")}</button>
+          <button class="btn sm ghost" type="button" data-adel="${x.id}" data-name="${esc(x.name)}" data-n="${x.members}" title="${esc(T("Remove from everyone"))}">${icon("trash-2")}</button></td></tr>`).join("")}</tbody></table>`;
+  } catch (err) { $("asgWrap").hidden = false; $("asg").innerHTML = `<div class="empty">${esc(err.message)}</div>`; }
+}
+$("asg").addEventListener("click", async e => {
+  const sy = e.target.closest("[data-async]"), del = e.target.closest("[data-adel]");
+  try {
+    if (sy) { sy.disabled = true; const r = await api(`/api/admin/automations/assignments/${sy.dataset.async}/sync`, { method: "POST", body: "{}" });
+              toast(`${T("Checked")}: ${r.added} ${T("added")}, ${r.removed} ${T("removed")}.`); loadAdmin(); }
+    if (del) { if (!confirm(`${T("Remove")} “${del.dataset.name}” ${T("from")} ${del.dataset.n} ${T("people? Their copies and history are deleted.")}`)) return;
+               const r = await api(`/api/admin/automations/assignments/${del.dataset.adel}`, { method: "DELETE" }); toast(`${T("Removed from")} ${r.removed} ${T("people")}.`); loadAdmin(); }
+  } catch (err) { toast(err.message); if (sy) sy.disabled = false; }
+});
+$("assignBtn").addEventListener("click", () => {
+  const first = D.templates[0];
+  asg = { source: "t:" + first.key, name: first.name, targets: [], kind: "group", on: true, finds: [] };
+  drawAssign(); $("ov").hidden = false; setTimeout(() => $("aQ") && $("aQ").focus(), 60);
+});
+function drawAssign() {
+  const mine = D.items.filter(a => !a.assigned);
+  $("sheet").innerHTML = `<h2>${icon("users", "")}<span style="flex:1">${esc(T("Assign an automation"))}</span><button class="btn sm ghost" type="button" data-close title="${esc(T("Close"))}">${icon("x")}</button></h2>
+    <label class="fld wide">${esc(T("Automation"))}<select id="aSrc">
+      <optgroup label="${esc(T("Templates"))}">${D.templates.map(t => `<option value="t:${esc(t.key)}" ${asg.source === "t:" + t.key ? "selected" : ""}>${esc(T(t.name))}</option>`).join("")}</optgroup>
+      ${mine.length ? `<optgroup label="${esc(T("Your automations"))}">${mine.map(a => `<option value="a:${a.id}" ${asg.source === "a:" + a.id ? "selected" : ""} data-no-i18n>${esc(a.name)}</option>`).join("")}</optgroup>` : ""}</select></label>
+    <label class="fld wide">${esc(T("Name people see"))}<input id="aName" value="${esc(asg.name)}" maxlength="120" data-no-i18n></label>
+    <div class="blk"><div class="hd">${icon("users")}${esc(T("Assign to"))}</div>
+      <div class="seg" id="aKind">${Object.entries(KIND).map(([k, [l, ic]]) => `<button type="button" data-k="${k}" class="${asg.kind === k ? "on" : ""}">${icon(ic)}${esc(T(l))}</button>`).join("")}</div>
+      <input type="search" id="aQ" placeholder="${esc(T(asg.kind === "user" ? "Search a name or email" : asg.kind === "group" ? "Search a group" : "Search a department"))}" autocomplete="off">
+      <div class="finds" id="aFinds" ${asg.finds.length ? "" : "hidden"}>${asg.finds.map((f, i) => `<button type="button" data-f="${i}">${icon(KIND[asg.kind][1])}<span><span data-no-i18n>${esc(f.name)}</span><small data-no-i18n>${esc(f.detail || "")}</small></span></button>`).join("")}</div>
+      <div class="chips" id="aChips">${asg.targets.length ? asg.targets.map((t, i) => `<span class="chip">${icon(KIND[t.type][1])}<span data-no-i18n>${esc(t.name)}</span><small>${esc(T(KIND[t.type][0]).toLowerCase())}</small><button type="button" data-rmt="${i}" title="${esc(T("Remove"))}">${icon("x")}</button></span>`).join("")
+        : `<span class="mode">${esc(T("No one yet."))}</span>`}</div></div>
+    <div class="blk"><div class="hd">${icon("zap")}${esc(T("Start"))}</div>
+      <div class="seg" id="aOn"><button type="button" data-on="1" class="${asg.on ? "on" : ""}">${esc(T("Turned on"))}</button><button type="button" data-on="0" class="${asg.on ? "" : "on"}">${esc(T("Off until they turn it on"))}</button></div>
+      <div class="aihelp"><span>${esc(T("Each person gets their own copy, working with their own mailbox, calendar and OneDrive. Anything it writes to other people is saved as a draft."))}</span>
+        <span>${esc(T("They get an email about it, can turn it off, but can't change or delete it."))}</span>
+        <span>${esc(T("Groups and departments are checked every few hours: newcomers get it, people who leave lose it."))}</span></div></div>
+    <div class="err" id="aErr" hidden></div>
+    <div class="sfoot"><button class="btn primary" type="button" id="aGo">${icon("users")}${esc(T("Assign"))}</button><button class="btn ghost" type="button" data-close>${esc(T("Cancel"))}</button></div>`;
+}
+$("sheet").addEventListener("input", e => {
+  if (!asg || e.target.id !== "aQ") return;
+  clearTimeout(findTimer); const q = e.target.value.trim();
+  findTimer = setTimeout(async () => {
+    if (q.length < 2) { asg.finds = []; $("aFinds").hidden = true; return; }
+    try { asg.finds = (await api(`/api/admin/directory?type=${asg.kind}&q=${encodeURIComponent(q)}`)) || []; } catch (err) { asg.finds = []; toast(err.message); }
+    const box = $("aFinds"); if (!box) return;
+    box.innerHTML = asg.finds.length ? asg.finds.map((f, i) => `<button type="button" data-f="${i}">${icon(KIND[asg.kind][1])}<span><span data-no-i18n>${esc(f.name)}</span><small data-no-i18n>${esc(f.detail || "")}</small></span></button>`).join("")
+      : `<div class="mode" style="padding:8px 11px">${esc(T("No matches."))}</div>`;
+    box.hidden = false;
+  }, 250);
+});
+$("sheet").addEventListener("change", e => {
+  if (!asg || e.target.id !== "aSrc") return;
+  asg.source = e.target.value; const [k, v] = asg.source.split(":");
+  asg.name = k === "t" ? (D.templates.find(t => t.key === v) || {}).name : (D.items.find(a => String(a.id) === v) || {}).name; $("aName").value = asg.name || "";
+});
+$("sheet").addEventListener("click", async e => {
+  if (!asg) return;
+  const t = e.target, kind = t.closest("#aKind [data-k]"), f = t.closest("[data-f]"), rm = t.closest("[data-rmt]"), on = t.closest("#aOn [data-on]");
+  if (kind) { asg.name = $("aName").value; asg.kind = kind.dataset.k; asg.finds = []; drawAssign(); $("aQ").focus(); return; }
+  if (f) { const x = asg.finds[+f.dataset.f]; asg.name = $("aName").value;
+    if (!asg.targets.some(y => y.type === asg.kind && y.key === x.key)) asg.targets.push({ type: asg.kind, key: x.key, name: x.name });
+    asg.finds = []; drawAssign(); $("aQ").focus(); return; }
+  if (rm) { asg.name = $("aName").value; asg.targets.splice(+rm.dataset.rmt, 1); drawAssign(); return; }
+  if (on) { asg.name = $("aName").value; asg.on = on.dataset.on === "1"; drawAssign(); return; }
+  if (t.closest("#aGo")) {
+    const go = t.closest("#aGo"), err = $("aErr"); err.hidden = true; asg.name = $("aName").value;
+    const [k, v] = asg.source.split(":");
+    go.disabled = true; go.innerHTML = `<span class="spin"></span>${esc(T("Assigning…"))}`;
+    try {
+      const r = await api("/api/admin/automations/assignments", { method: "POST", body: JSON.stringify({ ...(k === "t" ? { template: v } : { automation: +v }), name: asg.name, targets: asg.targets, on: asg.on }) });
+      closeSheet(); toast(`${T("Given to")} ${r.added} ${T(r.added === 1 ? "person" : "people")}. ${T("They were emailed.")}`); loadAdmin(); D = await api("/api/web/automations"); render();
+    } catch (ex) { err.textContent = ex.message; err.hidden = false; go.disabled = false; go.innerHTML = `${icon("users")}${esc(T("Assign"))}`; }
+  }
+});
+
+load().then(() => {
+  const id = +new URLSearchParams(location.search).get("id"); const a = id && D.items.find(x => x.id === id);
+  if (a) openEditor(a, a.draft);
+}).catch(err => { $("list").innerHTML = `<div class="empty" style="grid-column:1/-1">${esc(err.message)}</div>`; });
+
+// ---- Microsoft 365 flows and their templates, all inside VIRA
+let PA = null, FL = [], FLOWS = {}, setup = null;
+const NOTICE = { powerautomate_consent: "Your Microsoft flows weren't connected. If Microsoft asked for an administrator's approval, please ask IT to approve VIRA." };
+const conIcon = (k, cls = "con") => { const c = (PA && PA.connectors[k]) || { icon: "zap", color: "#64748b", name: k }; return `<span class="${cls}" style="background:${esc(c.color)}" title="${esc(c.name)}">${icon(c.icon, "")}</span>`; };
+const conByName = n => { const k = PA && Object.keys(PA.connectors).find(k => String(n).toLowerCase().includes(PA.connectors[k].name.toLowerCase())); return k ? conIcon(k) : `<span class="con" style="background:#64748b" title="${esc(n)}">${icon("plug", "")}</span>`; };
+function drawTemplates() {
+  const q = ($("tQ").value || "").trim().toLowerCase();
+  const groups = { ...D.groups, ...((PA && PA.categories) || {}) };
+  const all = D.templates.map(t => ({ ...t, vira: true, cats: [t.group], text: `${t.name} ${t.about}` }))
+    .concat(PA ? PA.templates.map(t => ({ ...t, name: t.title, cats: t.categories, text: `${t.title} ${t.about} ${t.connectors.map(c => (PA.connectors[c] || {}).name).join(" ")}` })) : []);
+  const used = Object.keys(groups).filter(g => all.some(t => t.cats.includes(g)));
+  if (tGroup && !used.includes(tGroup)) tGroup = "";
+  $("tchips").innerHTML = [["", "All"]].concat(used.map(g => [g, groups[g]])).map(([g, l]) => `<button type="button" data-g="${esc(g)}" class="${g === tGroup ? "on" : ""}" aria-pressed="${g === tGroup}">${esc(T(l))}</button>`).join("");
+  const list = all.filter(t => (!tGroup || t.cats.includes(tGroup)) && (!q || t.text.toLowerCase().includes(q)));
+  $("tpls").innerHTML = list.length ? list.map(t => t.vira
+      ? `<button type="button" class="tpl" data-tpl="${esc(t.key)}"><span class="ic">${icon(t.icon, "")}</span><span><b>${esc(T(t.name))}</b><small>${esc(T(t.about))}</small>${t.ai ? `<span class="tag ai">${icon("sparkles")}${esc(T("AI"))}</span>` : ""}</span></button>`
+      : `<button type="button" class="tpl" data-ms="${esc(t.key)}">${conIcon(t.connectors[0], "ic con")}<span><b>${esc(T(t.title))}</b><small>${esc(T(t.about))}</small><span class="tag">${t.connectors.map(c => esc((PA.connectors[c] || {}).name)).join(" · ")}</span></span></button>`).join("")
+    : `<div class="empty" style="grid-column:1/-1">${esc(T("No templates match. Try another word, or describe what you want above."))}</div>`;
+}
+$("tQ").addEventListener("input", drawTemplates);
+$("tpls").addEventListener("click", e => {
+  const b = e.target.closest("[data-ms]"); if (!b) return;
+  if (!PA.connected) { toast(T("Connect your Microsoft flows first (below My automations).")); $("flowBar").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+  const t = PA.templates.find(x => x.key === b.dataset.ms); setup = { t, name: t.title, values: {}, on: true, connect: null }; drawSetup(); $("ov").hidden = false;
+});
+function drawSetup() {
+  const { t } = setup;
+  $("sheet").innerHTML = `<h2>${icon("zap", "")}<span style="flex:1">${esc(T("Set up"))}</span><button class="btn sm ghost" type="button" data-close title="${esc(T("Close"))}">${icon("x")}</button></h2>
+    <div class="blk"><div class="chain">${t.connectors.map(c => conIcon(c)).join(`<span class="arr">${icon("chevron-right")}</span>`)}</div>
+      <b>${esc(T(t.title))}</b><span class="mode">${esc(T(t.about))}</span></div>
+    <label class="fld wide">${esc(T("Name"))}<input id="sName" value="${esc(setup.name)}" maxlength="120" data-no-i18n></label>
+    <div class="blk">${t.fields.map(f => `<label class="fld wide">${esc(T(f.label))}${f.required ? "" : ""}
+        <input data-sf="${esc(f.key)}" value="${esc(setup.values[f.key] || "")}" placeholder="${esc(T(f.placeholder || (["list", "library", "channel", "team", "plan", "form"].includes(f.type) ? "Paste the link here" : "")))}" ${f.type === "people" ? 'autocomplete="off"' : ""} data-no-i18n>
+        ${f.hint ? `<span class="mode" style="font-weight:400">${esc(T(f.hint))}</span>` : ""}</label>`).join("")}</div>
+    ${setup.connect ? `<div class="blk"><div class="hd">${icon("plug")}${esc(T("Sign in to these apps once"))}</div>
+        <span class="mode">${esc(T("Microsoft asks you to sign in to each app this automation uses. A small Microsoft sign-in window opens; VIRA continues when you're done."))}</span>
+        ${setup.connect.map((c, i) => `<div class="row">${conIcon(c.app)}<b style="flex:1">${esc(c.label)}</b>${c.done ? `<span class="pill done">${icon("check")}${esc(T("Signed in"))}</span>`
+          : `<button class="btn sm primary" type="button" data-signin="${i}">${esc(T("Sign in"))}</button>`}</div>`).join("")}</div>` : ""}
+    <div class="err" id="sErr" hidden></div>
+    <div class="sfoot"><button class="btn primary" type="button" data-create="on">${icon("zap")}${esc(T("Create and turn on"))}</button>
+      <button class="btn" type="button" data-create="off">${esc(T("Create, keep off"))}</button>
+      <button class="btn ghost" type="button" data-close>${esc(T("Cancel"))}</button></div>`;
+}
+function readSetup() { setup.name = $("sName").value; $("sheet").querySelectorAll("[data-sf]").forEach(el => { setup.values[el.dataset.sf] = el.value; }); }
+async function createFlow(btn) {
+  readSetup(); const err = $("sErr"); err.hidden = true; if (btn) btn.disabled = true;
+  try {
+    const r = await api("/api/web/powerautomate/create", { method: "POST", body: JSON.stringify({ template: setup.t.key, name: setup.name, values: setup.values, on: setup.on }) });
+    if (r.connect) { setup.connect = r.connect; drawSetup(); return; }
+    const on = setup.on; closeSheet(true); toast(T(on ? "Created and turned on." : "Created. Turn it on when you're ready.")); loadFlows();
+  } catch (ex) { err.textContent = ex.message; err.hidden = false; err.scrollIntoView({ block: "nearest" }); if (btn) btn.disabled = false; }
+}
+$("sheet").addEventListener("click", e => {
+  if (!setup) return;
+  const c = e.target.closest("[data-create]"); if (c) { setup.on = c.dataset.create === "on"; return createFlow(c); }
+  const s = e.target.closest("[data-signin]"); if (s) { readSetup(); window.open(setup.connect[+s.dataset.signin].link, "vira_signin", "popup,width=520,height=680"); setup.waiting = +s.dataset.signin; }
+});
+window.addEventListener("message", e => {
+  if (e.origin !== location.origin || !e.data || e.data.vira !== "flow-consent" || !setup || !setup.connect) return;
+  if (!e.data.ok) return toast(T("That sign-in didn't work. Please try again."));
+  if (setup.waiting != null) setup.connect[setup.waiting].done = true;
+  setup.waiting = null; drawSetup();
+  if (setup.connect.every(x => x.done)) { setup.connect = null; createFlow(); }
+});
+function flowCard(f) {
+  FLOWS[f.id] = f;
+  const chain = (f.connectors.length ? f.connectors.map(conByName) : [`<span class="con" style="background:#0f6cbd">${icon(f.kind === "Scheduled" ? "clock" : f.kind === "Instant" ? "play" : "zap", "")}</span>`]).join(`<span class="arr">${icon("chevron-right")}</span>`);
+  return `<div class="card ${f.on ? "on" : ""}" data-flow="${esc(f.id)}">
+    <div class="top"><div class="nm" data-no-i18n>${esc(f.name)}</div>
+      <button class="sw" type="button" role="switch" aria-checked="${f.on}" data-fon="${esc(f.id)}" aria-label="${esc(T(f.on ? "Turn off" : "Turn on"))}: ${esc(f.name)}" title="${esc(T(f.on ? "Turn off" : "Turn on"))}"></button></div>
+    <div class="chain">${chain}</div>
+    <div class="when">${esc(T(f.kind === "Scheduled" ? "Runs on a schedule" : f.kind === "Instant" ? "Runs when you press Run" : "Runs when something happens"))}${f.connectors.length ? " · " + esc(f.connectors.join(", ")) : ""}</div>
+    <div class="foot"><span class="pill">${icon("plug")}${esc(T("Microsoft 365 flow"))}</span>${f.modified ? `<span>${esc(T("changed"))} ${esc(when(f.modified))}</span>` : ""}
+      <span class="acts">
+        ${f.manual ? `<button class="btn sm ghost" type="button" data-frun="${esc(f.id)}" title="${esc(T("Run now"))}">${icon("play")}</button>` : ""}
+        <button class="btn sm ghost" type="button" data-fhist="${esc(f.id)}" title="${esc(T("History"))}">${icon("history")}</button>
+        <button class="btn sm ghost" type="button" data-fren="${esc(f.id)}" title="${esc(T("Rename"))}">${icon("square-pen")}</button>
+        <button class="btn sm ghost" type="button" data-fdel="${esc(f.id)}" title="${esc(T("Delete"))}">${icon("trash-2")}</button></span></div></div>`;
+}
+function drawFlowBar() {
+  const bar = $("flowBar"); bar.hidden = !PA; if (!PA) return;
+  if (!PA.connected) {
+    bar.innerHTML = `<span class="con" style="background:#0f6cbd;width:34px;height:34px;border-radius:10px">${icon("plug", "")}</span>
+      <span class="txt"><b>${esc(T("Connect your Microsoft flows"))}</b><br>${esc(T("Connect once to manage your Microsoft 365 flows here and to set up the approval, Teams, SharePoint, Forms and Planner templates."))}</span>
+      <a class="btn primary sm" href="/auth/powerautomate?next=${encodeURIComponent(BACK)}" target="_top">${icon("plug")}${esc(T("Connect"))}</a>`;
+    return;
+  }
+  bar.innerHTML = `<span class="con" style="background:#0f6cbd;width:34px;height:34px;border-radius:10px">${icon("plug", "")}</span>
+    <span class="txt"><b>${esc(T("Microsoft flows connected"))}</b> · <span data-no-i18n>${esc(PA.account || "")}</span><span id="flowNote"></span></span>
+    <button class="btn sm ghost" type="button" id="paRefresh" title="${esc(T("Refresh"))}">${icon("rotate-ccw")}</button>
+    <button class="btn sm ghost" type="button" id="paOff">${esc(T("Disconnect"))}</button>`;
+}
+async function loadFlows() {
+  FL = []; FLOWS = {};
+  if (PA && PA.connected) {
+    try { FL = (await api("/api/web/powerautomate/flows")).flows; }
+    catch (err) { drawFlowBar(); $("flowNote").innerHTML = `<br><span style="color:var(--warn)">${esc(err.message)}</span>`; render(); return; }
+  }
+  drawFlowBar(); render();
+}
+async function loadPA() {
+  try { PA = await api("/api/web/powerautomate"); } catch { PA = null; }
+  await loadFlows();
+}
+$("flowBar").addEventListener("click", async e => {
+  if (e.target.closest("#paRefresh")) return loadFlows();
+  if (e.target.closest("#paOff")) { if (!confirm(T("Disconnect your Microsoft flows from VIRA? They keep running."))) return;
+    try { await api("/api/web/powerautomate/disconnect", { method: "POST" }); PA.connected = false; loadFlows(); toast(T("Disconnected.")); } catch (err) { toast(err.message); } }
+});
+async function runFlow(f, btn, inputs) {
+  if (btn) btn.disabled = true;
+  try {
+    const r = await api(`/api/web/powerautomate/flows/${encodeURIComponent(f.id)}/run`, { method: "POST", body: JSON.stringify(inputs ? { inputs } : {}) });
+    if (r.ask) {
+      $("sheet").innerHTML = `<h2>${icon("play", "")}<span style="flex:1" data-no-i18n>${esc(f.name)}</span><button class="btn sm ghost" type="button" data-close title="${esc(T("Close"))}">${icon("x")}</button></h2>
+        ${r.ask.map(a => `<label class="fld wide">${esc(a.title)}${a.required ? " *" : ""}<textarea data-in="${esc(a.key)}" rows="3"></textarea></label>`).join("")}
+        <div class="sfoot"><button class="btn primary" type="button" id="runGo">${icon("play")}${esc(T("Run"))}</button><button class="btn ghost" type="button" data-close>${esc(T("Cancel"))}</button></div>`;
+      $("ov").hidden = false;
+      $("runGo").onclick = () => { const v = {}; $("sheet").querySelectorAll("[data-in]").forEach(el => { v[el.dataset.in] = el.value; }); closeSheet(); runFlow(f, null, v); };
+      return;
+    }
+    toast(T(r.note));
+  } catch (err) { toast(err.message); } finally { if (btn) btn.disabled = false; }
+}
+$("list").addEventListener("click", async e => {
+  const el = e.target.closest("[data-fon],[data-frun],[data-fhist],[data-fren],[data-fdel]"); if (!el) return;
+  const d = el.dataset, f = FLOWS[d.fon || d.frun || d.fhist || d.fren || d.fdel]; if (!f) return;
+  const base = `/api/web/powerautomate/flows/${encodeURIComponent(f.id)}`;
+  if (d.fon) { el.disabled = true;
+    try { const r = await api(`${base}/${f.on ? "off" : "on"}`, { method: "POST" }); f.on = !f.on; render(); toast(T(r.note)); }
+    catch (err) { toast(err.message); el.disabled = false; } return; }
+  if (d.frun) return runFlow(f, el);
+  if (d.fren) { const name = prompt(T("New name"), f.name); if (!name || name.trim() === f.name) return;
+    try { await api(base, { method: "PATCH", body: JSON.stringify({ name }) }); f.name = name.trim(); render(); toast(T("Renamed.")); } catch (err) { toast(err.message); } return; }
+  if (d.fdel) { if (!confirm(`${T("Delete")} “${f.name}”? ${T("It stops and is removed for good.")}`)) return;
+    try { await api(base, { method: "DELETE" }); FL = FL.filter(x => x.id !== f.id); render(); toast(T("Deleted.")); } catch (err) { toast(err.message); } return; }
+  $("sheet").innerHTML = `<h2>${icon("history", "")}<span style="flex:1" data-no-i18n>${esc(f.name)}</span><button class="btn sm ghost" type="button" data-close title="${esc(T("Close"))}">${icon("x")}</button></h2><div class="runs" id="fRuns"><div class="mode">${esc(T("Loading…"))}</div></div>`;
+  $("ov").hidden = false;
+  try { const r = await api(`${base}/runs`);
+    $("fRuns").innerHTML = r.runs.length ? r.runs.map(x => `<div class="run"><div class="rh"><b class="${x.status === "Succeeded" ? "st-ok" : x.status === "Failed" ? "st-no" : ""}">${esc(T(x.status))}</b><time>${esc(when(x.start))}</time></div>
+        ${x.error ? `<div class="mode">${esc(x.error)}</div>` : ""}</div>`).join("")
+      : `<div class="empty">${esc(T("It hasn't run yet."))}</div>`;
+  } catch (err) { $("fRuns").innerHTML = `<div class="err">${esc(err.message)}</div>`; }
+});
+loadPA().then(() => { const n = NOTICE[new URLSearchParams(location.search).get("notice")]; if (n) toast(T(n)); });
+</script>
+</body>
+</html>

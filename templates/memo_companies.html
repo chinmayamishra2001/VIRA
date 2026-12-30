@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Memo companies · VIRA</title>
+<script src="/static/js/vira-ui.js?v=5"></script>
+<link rel="icon" href="/static/pwa/favicon-32.png?v=2" sizes="32x32">
+<style>
+  :root { --bg:#f5f6fb; --surface:#ffffff; --surface2:#f1f1f8; --ink:#14122a; --muted:#625f7d; --faint:#9a98b3; --line:#e8e7f3;
+          --accent:#5b5bd6; --ok:#0f9d58; --okbg:#ecfdf5; --no:#dc2626; --nobg:#fef2f2; --warn:#b45309; --warnbg:#fffbeb;
+          --shadow:0 1px 2px rgba(20,18,42,.04), 0 12px 32px -16px rgba(20,18,42,.22); color-scheme: light; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg:#0b0a16; --surface:#15142a; --surface2:#1e1c36; --ink:#efeefb; --muted:#a6a3c8; --faint:#6f6c92; --line:#2a2846;
+    --accent:#8a8ffb; --ok:#34d399; --okbg:#0d2a20; --no:#f87171; --nobg:#2a1214; --warn:#fbbf24; --warnbg:#2a210b; color-scheme: dark; } }
+  :root[data-theme="dark"] { --bg:#0b0a16; --surface:#15142a; --surface2:#1e1c36; --ink:#efeefb; --muted:#a6a3c8; --faint:#6f6c92; --line:#2a2846;
+    --accent:#8a8ffb; --ok:#34d399; --okbg:#0d2a20; --no:#f87171; --nobg:#2a1214; --warn:#fbbf24; --warnbg:#2a210b; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14.5px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; }
+  .i { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .i.sm { width: 14px; height: 14px; }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 24px 24px 60px; display: grid; gap: 16px; }
+  .hero { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .hero .htext { flex: 1; min-width: 220px; }
+  h1 { font-size: 24px; letter-spacing: -.02em; margin: 0; }
+  .lede { color: var(--muted); margin: 2px 0 0; font-size: 13.5px; }
+  .logo { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, #0d9488, #5b5bd6); }
+  .logo .i { width: 24px; height: 24px; }
+  .btn { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+         padding: 8px 14px; border-radius: 10px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; white-space: nowrap; }
+  .btn:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.danger { color: var(--no); }
+  .btn.ghost { background: transparent; border-color: transparent; }
+  .btn.sm { padding: 5px 10px; font-size: 13px; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+  input[type=text], textarea, select { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; width: 100%; }
+  input:focus, textarea:focus, select:focus { outline: 2px solid color-mix(in srgb, var(--accent) 40%, transparent); border-color: var(--accent); }
+  label.f { display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+  label.f input, label.f textarea, label.f select { color: var(--ink); font-weight: 400; font-size: 14px; }
+  .note { color: var(--muted); font-size: 13px; display: flex; gap: 8px; align-items: flex-start; margin: 0; }
+  .err { color: var(--no); font-weight: 600; font-size: 13px; }
+  .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; z-index: 60; font-weight: 600; }
+  .cos { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+  .co { padding: 14px; display: grid; gap: 10px; align-content: start; }
+  .co .top { display: flex; gap: 12px; align-items: center; }
+  .co .lg { width: 64px; height: 44px; border-radius: 8px; border: 1px solid var(--line); background: #fff; display: flex; align-items: center; justify-content: center; overflow: hidden; flex: none; color: var(--faint); }
+  .co .lg img { width: 100%; height: 100%; padding: 3px; box-sizing: border-box; object-fit: contain; }
+  .co .nm { font-weight: 700; } .co .cd { font: 600 12px ui-monospace, Consolas, monospace; color: var(--muted); }
+  .co .who { display: flex; flex-wrap: wrap; gap: 5px; }
+  .tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 99px; background: var(--surface2); font-size: 12px; }
+  .tag.off { background: var(--nobg); color: var(--no); font-weight: 700; }
+  .tag.warn { background: var(--warnbg); color: var(--warn); font-weight: 600; }
+  .co .acts { display: flex; gap: 6px; justify-content: flex-end; }
+  .modal { position: fixed; inset: 0; background: rgba(10,8,30,.4); display: grid; place-items: center; z-index: 50; padding: 16px; overflow: auto; }
+  .dlg { background: var(--surface); border-radius: 16px; width: min(560px, 100%); padding: 18px; display: grid; gap: 12px; max-height: calc(100vh - 32px); overflow: auto; }
+  .dlg h2 { margin: 0; font-size: 17px; display: flex; gap: 8px; align-items: center; }
+  .grid2 { display: grid; grid-template-columns: 1fr 150px; gap: 10px; }
+  .logoedit { display: flex; gap: 12px; align-items: center; }
+  .logoedit .lg { width: 110px; height: 60px; border-radius: 8px; border: 1px dashed var(--line); background: #fff; display: flex; align-items: center; justify-content: center; overflow: hidden; color: var(--faint); font-size: 12px; }
+  .logoedit .lg img { width: 100%; height: 100%; padding: 4px; box-sizing: border-box; object-fit: contain; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; border: 1px solid var(--line); border-radius: 10px; padding: 6px; min-height: 42px; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 4px 3px 9px; border-radius: 99px; background: var(--surface2); font-size: 13px; font-weight: 600; }
+  .chip em { font-style: normal; color: var(--muted); font-weight: 400; font-size: 11.5px; }
+  .chip button { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 15px; line-height: 1; padding: 0 4px; }
+  .find { display: flex; gap: 8px; position: relative; }
+  .find select { width: 130px; flex: none; }
+  .sugg { position: absolute; top: 100%; left: 138px; right: 0; margin-top: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); z-index: 5; max-height: 240px; overflow: auto; }
+  .sugg button { display: block; width: 100%; text-align: left; border: 0; background: none; font: inherit; padding: 8px 12px; cursor: pointer; color: var(--ink); }
+  .sugg button:hover { background: var(--surface2); }
+  .sugg small { display: block; color: var(--muted); font-size: 12px; }
+  .switch { display: flex; gap: 8px; align-items: center; font-weight: 600; font-size: 13.5px; cursor: pointer; }
+  .acts { display: flex; gap: 8px; justify-content: flex-end; align-items: center; }
+  @media (max-width: 600px) { .grid2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+__ICONS__
+<main class="wrap">
+  <header class="hero"><span class="logo"><svg class="i"><use href="#i-building-2"/></svg></span>
+    <div class="htext"><h1>Memo companies</h1><p class="lede">The companies people can issue memos for: their name, logo and details on the memo, and who may issue for each.</p></div>
+    <button class="btn primary" type="button" id="add"><svg class="i sm"><use href="#i-plus"/></svg>Add a company</button></header>
+  <div class="cos" id="cos"></div>
+  <p class="note"><svg class="i sm"><use href="#i-shield-check"/></svg><span>Only the people, groups and departments listed on a company can issue memos for it (administrators can issue for every company). People also need the Memos feature in Roles and permissions. The short code starts each reference number, e.g. SEEPCO/HR/2026/014.</span></p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const T = s => (window.ViraUI && ViraUI.t ? ViraUI.t(s) : s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ic = (name, cls = "sm") => `<svg class="i ${cls}"><use href="#i-${name}"/></svg>`;
+const api = async (url, opt = {}) => {
+  const res = await fetch(url, { credentials: "same-origin", ...opt, headers: opt.body ? { "Content-Type": "application/json" } : {} });
+  const x = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(x.error || res.statusText);
+  return x;
+};
+const toast = msg => { const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 3200); };
+const KIND = { user: ["user", "Person"], group: ["users", "Group"], department: ["building-2", "Department"] };
+let COS = [];
+async function load() {
+  try { COS = await api("/api/admin/memo/companies"); } catch (e) { $("cos").innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  $("cos").innerHTML = COS.map(c => `<div class="card co" data-id="${c.id}"><div class="top"><span class="lg">${c.logo ? `<img src="${esc(c.logo)}" alt="">` : ic("building-2")}</span>
+      <div style="min-width:0"><div class="nm" data-no-i18n>${esc(c.name)}</div><div class="cd" data-no-i18n>${esc(c.code)}</div></div></div>
+      <div class="who">${c.allowed.length ? c.allowed.map(a => `<span class="tag">${ic(KIND[a.type][0])}<span data-no-i18n>${esc(a.name)}</span></span>`).join("")
+        : `<span class="tag warn">${esc(T("Nobody yet: only administrators can issue"))}</span>`}${c.active ? "" : `<span class="tag off">${esc(T("Switched off"))}</span>`}</div>
+      <div class="note" style="font-size:12px">${c.memos} ${esc(T(c.memos === 1 ? "memo" : "memos"))}</div>
+      <div class="acts"><button class="btn sm" type="button" data-edit>${ic("square-pen")}${esc(T("Edit"))}</button>
+        ${c.memos ? "" : `<button class="btn ghost sm danger" type="button" data-del title="${esc(T("Delete"))}">${ic("trash-2")}</button>`}</div></div>`).join("")
+    || `<p class="note">${esc(T("No companies yet."))}</p>`;
+  $("cos").querySelectorAll(".co").forEach(el => {
+    const c = COS.find(x => x.id === +el.dataset.id);
+    el.querySelector("[data-edit]").onclick = () => editor(c);
+    el.querySelector("[data-del]")?.addEventListener("click", async () => {
+      if (!confirm(`${T("Delete")} ${c.name}?`)) return;
+      try { await api(`/api/admin/memo/companies/${c.id}`, { method: "DELETE" }); toast(T("Company deleted")); load(); } catch (e) { toast(e.message); }
+    });
+  });
+}
+function editor(c) {
+  const st = { allowed: c ? c.allowed.slice() : [], logo: null, removeLogo: false };
+  const m = document.createElement("div"); m.className = "modal";
+  m.innerHTML = `<div class="dlg" role="dialog" aria-modal="true"><h2>${ic("building-2")}${esc(T(c ? "Edit company" : "Add a company"))}</h2>
+    <div class="grid2"><label class="f">${esc(T("Name"))}<input type="text" id="cname" maxlength="200" value="${esc(c ? c.name : "")}" data-no-i18n></label>
+      <label class="f">${esc(T("Short code"))}<input type="text" id="ccode" maxlength="12" value="${esc(c ? c.code : "")}" placeholder="SEEPCO" data-no-i18n></label></div>
+    <label class="f">${esc(T("Address (shown under the name on the memo)"))}<textarea id="caddr" rows="3" maxlength="600" data-no-i18n>${esc(c ? c.address : "")}</textarea></label>
+    <label class="f">${esc(T("Footer (optional, on every page)"))}<input type="text" id="cfoot" maxlength="300" value="${esc(c ? c.footer : "")}" placeholder="${esc(T("e.g. Registered in Nigeria, RC 123456"))}" data-no-i18n></label>
+    <div class="f" style="display:grid;gap:6px"><b style="font-size:12.5px;color:var(--muted)">${esc(T("Logo"))}</b>
+      <div class="logoedit"><span class="lg" id="lgprev">${c && c.logo ? `<img src="${esc(c.logo)}" alt="">` : esc(T("No logo"))}</span>
+        <label class="btn sm">${ic("upload")}${esc(T("Choose a picture"))}<input type="file" id="lgfile" accept="image/png,image/jpeg" hidden></label>
+        <button class="btn ghost sm" type="button" id="lgrm"${c && c.logo ? "" : " hidden"}>${esc(T("Remove"))}</button></div>
+      <span class="note" style="font-size:12px">${esc(T("PNG or JPEG, under 1 MB. A wide logo on a white or clear background looks best."))}</span></div>
+    <div class="f" style="display:grid;gap:6px"><b style="font-size:12.5px;color:var(--muted)">${esc(T("Who may issue memos for this company"))}</b>
+      <div class="chips" id="chips"></div>
+      <div class="find"><select id="kind"><option value="user">${esc(T("Person"))}</option><option value="department">${esc(T("Department"))}</option><option value="group">${esc(T("Group"))}</option></select>
+        <input type="text" id="q" placeholder="${esc(T("Search the directory"))}" autocomplete="off"><div class="sugg" id="sugg" hidden></div></div></div>
+    <label class="switch"><input type="checkbox" id="cact"${!c || c.active ? " checked" : ""}>${esc(T("Memos can be issued for this company"))}</label>
+    <span class="err" id="cerr"></span>
+    <div class="acts"><button class="btn" type="button" data-x>${esc(T("Cancel"))}</button><button class="btn primary" type="button" id="csave">${esc(T("Save"))}</button></div></div>`;
+  document.body.appendChild(m);
+  m.querySelector("[data-x]").onclick = () => m.remove();
+  const chips = () => {
+    $("chips").innerHTML = st.allowed.map((a, i) => `<span class="chip">${ic(KIND[a.type][0])}<span data-no-i18n>${esc(a.name)}</span><em>${esc(T(KIND[a.type][1]))}</em><button type="button" data-i="${i}" aria-label="${esc(T("Remove"))}">×</button></span>`).join("")
+      || `<span class="note" style="font-size:12.5px;padding:2px 4px">${esc(T("Nobody yet. Search below to add people, departments or groups."))}</span>`;
+    $("chips").querySelectorAll("button").forEach(b => b.onclick = () => { st.allowed.splice(+b.dataset.i, 1); chips(); });
+  };
+  chips();
+  let tmr = null, seq = 0;
+  $("q").oninput = () => {
+    clearTimeout(tmr); const q = $("q").value.trim(); if (q.length < 2) { $("sugg").hidden = true; return; }
+    tmr = setTimeout(async () => {
+      const my = ++seq, kind = $("kind").value;
+      let hits = []; try { hits = await api(`/api/admin/directory?type=${kind}&q=${encodeURIComponent(q)}`); } catch (e) { hits = []; }
+      if (my !== seq) return;
+      $("sugg").hidden = false;
+      $("sugg").innerHTML = hits.length ? hits.map((h, i) => `<button type="button" data-i="${i}" data-no-i18n>${esc(h.name)}<small>${esc(h.detail || "")}</small></button>`).join("")
+        : `<div class="note" style="padding:8px 12px">${esc(T("Nothing found."))}</div>`;
+      $("sugg").querySelectorAll("button").forEach(b => b.onmousedown = e => {
+        e.preventDefault(); const h = hits[+b.dataset.i];
+        if (!st.allowed.some(a => a.type === kind && a.key.toLowerCase() === String(h.key).toLowerCase())) st.allowed.push({ type: kind, key: h.key, name: h.name });
+        $("q").value = ""; $("sugg").hidden = true; chips();
+      });
+    }, 250);
+  };
+  $("q").onblur = () => setTimeout(() => { $("sugg").hidden = true; }, 150);
+  $("lgfile").onchange = e => {
+    const file = e.target.files[0]; if (!file) return;
+    if (file.size > 1024 * 1024) { $("cerr").textContent = T("The logo must be under 1 MB."); return; }
+    const r = new FileReader();
+    r.onload = () => { st.logo = r.result; st.removeLogo = false; $("lgprev").innerHTML = `<img src="${r.result}" alt="">`; $("lgrm").hidden = false; };
+    r.readAsDataURL(file);
+  };
+  $("lgrm").onclick = () => { st.logo = null; st.removeLogo = true; $("lgprev").textContent = T("No logo"); $("lgrm").hidden = true; };
+  $("csave").onclick = async () => {
+    $("cerr").textContent = ""; $("csave").disabled = true;
+    const body = { name: $("cname").value, code: $("ccode").value, address: $("caddr").value, footer: $("cfoot").value, active: $("cact").checked,
+                   allowed: st.allowed, ...(st.logo ? { logo: st.logo } : {}), ...(st.removeLogo ? { removeLogo: true } : {}) };
+    try { await api(c ? `/api/admin/memo/companies/${c.id}` : "/api/admin/memo/companies", { method: c ? "PUT" : "POST", body: JSON.stringify(body) });
+          m.remove(); toast(T("Saved")); load(); }
+    catch (e) { $("cerr").textContent = e.message; $("csave").disabled = false; }
+  };
+  $("cname").focus();
+}
+$("add").onclick = () => editor(null);
+load();
+</script>
+</body>
+</html>

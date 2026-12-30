@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rate VIRA Web</title>
+<script src="/static/js/vira-ui.js?v=5"></script>
+<link rel="icon" href="/static/pwa/favicon-32.png?v=2" sizes="32x32">
+<style>
+  :root { --bg:#f5f6fb; --surface:#ffffff; --surface2:#f1f1f8; --ink:#14122a; --muted:#625f7d; --faint:#9a98b3; --line:#e8e7f3;
+          --accent:#5b5bd6; --accent2:#8b5cf6; --star:#f59e0b; --ok:#0f9d58; --warn:#d97706; --info:#2563eb; --no:#dc2626;
+          --shadow:0 1px 2px rgba(20,18,42,.04), 0 12px 32px -16px rgba(20,18,42,.22); color-scheme: light; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg:#0b0a16; --surface:#15142a; --surface2:#1e1c36; --ink:#efeefb; --muted:#a6a3c8; --faint:#6f6c92; --line:#2a2846;
+    --accent:#8a8ffb; --accent2:#b892fb; --star:#fbbf24; --ok:#34d399; --warn:#fbbf24; --info:#60a5fa; --no:#f87171;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 14px 34px -16px rgba(0,0,0,.75); color-scheme: dark; } }
+  :root[data-theme="dark"] { --bg:#0b0a16; --surface:#15142a; --surface2:#1e1c36; --ink:#efeefb; --muted:#a6a3c8; --faint:#6f6c92; --line:#2a2846;
+    --accent:#8a8ffb; --accent2:#b892fb; --star:#fbbf24; --ok:#34d399; --warn:#fbbf24; --info:#60a5fa; --no:#f87171;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 14px 34px -16px rgba(0,0,0,.75); color-scheme: dark; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; }
+  .i { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .i.sm { width: 14px; height: 14px; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 22px 16px 60px; }
+  .hero { position: relative; overflow: hidden; display: flex; align-items: center; gap: 18px; padding: 22px 26px; border-radius: 24px; color: #fff;
+          background: radial-gradient(circle at 85% 20%, rgba(255,255,255,.18), transparent 40%), linear-gradient(135deg, #4f46e5, #8b5cf6 60%, #c026d3); box-shadow: 0 20px 40px -22px #6d28d9; }
+  .hero::after { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.16) 1px, transparent 1px); background-size: 16px 16px; mask-image: linear-gradient(90deg, transparent, #000); pointer-events: none; }
+  .hero img { width: 92px; height: 92px; object-fit: contain; flex: none; filter: drop-shadow(0 10px 14px rgba(0,0,0,.25)); transition: transform .3s cubic-bezier(.2,.9,.3,1.4); }
+  .hero img.bump { transform: scale(1.12) rotate(-4deg); }
+  .hero h1 { margin: 0; font-size: 23px; letter-spacing: -.02em; line-height: 1.2; } .hero p { margin: 4px 0 0; opacity: .9; }
+  .tabs { display: inline-flex; gap: 4px; padding: 4px; margin: 18px 0 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+  .tabs button { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border: 0; border-radius: 10px; background: none; color: var(--muted); font: inherit; font-size: 14px; cursor: pointer; }
+  .tabs button.on { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; font-weight: 650; }
+  .tabs em { font-style: normal; font-size: 11.5px; font-weight: 700; padding: 0 7px; border-radius: 99px; background: rgba(127,127,160,.18); }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); padding: 24px; }
+  .q { margin: 0 0 22px; } .q:last-of-type { margin-bottom: 8px; }
+  .q > label, .q > .lab { display: block; font-weight: 650; margin-bottom: 9px; } .q .hint { font-weight: 400; color: var(--muted); font-size: 13px; }
+  .stars { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .stars button { width: 54px; height: 54px; border: 0; background: none; padding: 4px; cursor: pointer; color: var(--line); border-radius: 14px; transition: transform .15s, color .15s; }
+  .stars button:hover { transform: translateY(-3px) scale(1.06); } .stars button:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 40%, transparent); }
+  .stars button.on { color: var(--star); } .stars button.on .i { fill: currentColor; }
+  .stars button .i { width: 100%; height: 100%; stroke-width: 1.6; }
+  .stars button.pop { animation: pop .35s cubic-bezier(.2,.9,.3,1.5); }
+  @keyframes pop { 40% { transform: scale(1.3); } }
+  .mood { margin-left: 10px; font-weight: 700; font-size: 17px; min-width: 90px; }
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .seg button { display: flex; align-items: center; gap: 10px; padding: 12px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: border-color .15s, background .15s; }
+  .seg button .ic { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; flex: none; color: var(--c); background: color-mix(in srgb, var(--c) 13%, transparent); }
+  .seg button b { display: block; font-size: 14px; } .seg button small { display: block; color: var(--muted); font-size: 12px; line-height: 1.3; }
+  .seg button.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 7%, var(--surface)); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips button { padding: 7px 13px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 13.5px; cursor: pointer; transition: all .15s; }
+  .chips button.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 11%, var(--surface)); color: var(--accent); font-weight: 600; }
+  .chips button.on::before { content: "✓ "; }
+  select, textarea { width: 100%; padding: 11px 13px; border-radius: 13px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; outline: none; }
+  textarea { resize: vertical; min-height: 92px; }
+  select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent); }
+  .count { text-align: right; font-size: 12px; color: var(--faint); margin-top: 4px; }
+  .rec { position: relative; } .rec .i.bulb { position: absolute; left: 13px; top: 13px; color: var(--warn); }
+  .rec textarea { padding-left: 38px; }
+  .foot { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 18px; padding-top: 18px; border-top: 1px dashed var(--line); }
+  .foot small { flex: 1; min-width: 200px; color: var(--muted); font-size: 12.5px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 20px; border-radius: 13px; border: 0; cursor: pointer; font: inherit; font-weight: 650;
+         color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent2)); box-shadow: 0 10px 22px -12px var(--accent); transition: transform .15s, filter .15s; }
+  .btn:hover { transform: translateY(-1px); filter: brightness(1.06); } .btn:disabled { opacity: .45; cursor: default; transform: none; }
+  .btn.ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--line); box-shadow: none; }
+  .err { color: var(--no); font-size: 13.5px; width: 100%; } .err:empty { display: none; }
+  .thanks { text-align: center; padding: 34px 20px; position: relative; overflow: hidden; }
+  .thanks img { width: 150px; animation: rise .6s cubic-bezier(.2,.9,.3,1.3); } .thanks h2 { margin: 8px 0 4px; font-size: 24px; } .thanks p { color: var(--muted); margin: 0 auto 20px; max-width: 420px; }
+  @keyframes rise { from { transform: translateY(30px) scale(.8); opacity: 0; } }
+  .confetti { position: absolute; top: -10px; width: 8px; height: 14px; border-radius: 2px; animation: fall 1.8s ease-in forwards; }
+  @keyframes fall { to { transform: translateY(420px) rotate(540deg); opacity: 0; } }
+  .list { display: grid; gap: 12px; }
+  .item { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; box-shadow: var(--shadow); }
+  .item .top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .item .st { color: var(--star); letter-spacing: 1px; font-size: 16px; } .item .st span { color: var(--line); }
+  .item .when { color: var(--muted); font-size: 12.5px; margin-left: auto; }
+  .item p { margin: 10px 0 0; } .item .recbox { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--warn) 9%, var(--surface)); display: flex; gap: 8px; }
+  .item .recbox .i { color: var(--warn); margin-top: 3px; }
+  .reply { margin-top: 12px; padding: 12px 14px; border-radius: 0 12px 12px 0; border-left: 3px solid var(--accent); background: var(--surface2); }
+  .reply b { display: block; font-size: 12.5px; color: var(--accent); margin-bottom: 2px; }
+  .badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px; border-radius: 99px; font-size: 12px; font-weight: 650; color: var(--b); background: color-mix(in srgb, var(--b) 12%, transparent); }
+  .tag { display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: 12px; background: var(--surface2); color: var(--muted); margin: 8px 4px 0 0; }
+  .empty { text-align: center; color: var(--muted); padding: 40px 16px; } .empty img { width: 110px; } .empty h3 { color: var(--ink); margin: 6px 0 2px; }
+  .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 11px 18px; border-radius: 14px; font-size: 14px; z-index: 40; }
+  @media (max-width: 600px) {
+    .hero { padding: 18px; gap: 12px; } .hero img { width: 66px; height: 66px; } .hero h1 { font-size: 19px; }
+    .card { padding: 18px; } .seg { grid-template-columns: 1fr; } .stars button { width: 46px; height: 46px; } .mood { width: 100%; margin: 4px 0 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+__ICONS__
+<div class="wrap">
+  <section class="hero"><img id="mascot" src="/static/brand/vira-hello.png" alt="">
+    <div><h1 id="hi">How's VIRA working for you?</h1><p>Your rating, feedback and ideas go straight to the team that builds VIRA.</p></div></section>
+  <nav class="tabs" id="tabs"><button type="button" data-t="rate" class="on"><svg class="i sm"><use href="#i-star"/></svg>Rate VIRA Web</button>
+    <button type="button" data-t="mine"><svg class="i sm"><use href="#i-message-square-heart"/></svg>My feedback <em id="nMine">0</em></button></nav>
+  <main id="main"></main>
+</div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+try { const t = localStorage.getItem("vira_theme"); if (t && t !== "system") document.documentElement.dataset.theme = t; } catch {}
+const MOODS = [null, ["Terrible", "vira-sad"], ["Not great", "vira-thinking"], ["It's okay", "vira-wink"], ["Good", "vira-happy"], ["Love it!", "vira-excited"]];
+const KINDS = { feedback: ["Feedback", "heart", "#ec4899", "What you think of VIRA"], idea: ["Idea", "lightbulb", "#d97706", "Something to add or change"], problem: ["Problem", "bug", "#dc2626", "Something isn't working"] };
+const STATUS = { new: ["var(--info)", "Received"], reviewing: ["var(--accent)", "Being reviewed"], planned: ["var(--warn)", "Planned"], done: ["var(--ok)", "Done"], closed: ["var(--faint)", "Closed"] };
+const embedded = window.parent !== window;
+let O = null, tab = location.hash === "#mine" ? "mine" : "rate";
+const F = { rating: +(new URLSearchParams(location.search).get("rating")) || 0, kind: "feedback", tags: new Set(), area: "general", comment: "", recommendation: "" };
+
+function toast(t) { const e = document.createElement("div"); e.className = "toast"; e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 2800); }
+async function api(path, method = "GET", body) {
+  const r = await fetch(path, { method, credentials: "same-origin", headers: body ? { "Content-Type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined });
+  if (r.status === 401) { location.href = "/auth/login?next=/feedback"; throw new Error("signed out"); }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || d.error) throw new Error(d.error || "Something went wrong. Please try again.");
+  return d;
+}
+const starsText = n => "★".repeat(n) + `<span>${"★".repeat(5 - n)}</span>`;
+const day = iso => new Date(iso).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
+
+async function load() {
+  O = await api("/api/web/feedback");
+  if (O.name) $("hi").textContent = `${O.name.split(/\s+/)[0]}, how's VIRA working for you?`;
+  $("nMine").textContent = O.mine.length;
+  draw();
+}
+function draw() {
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === tab));
+  tab === "rate" ? drawForm() : drawMine();
+}
+$("tabs").onclick = e => { const b = e.target.closest("button"); if (b) { tab = b.dataset.t; draw(); } };
+
+function drawForm() {
+  const low = F.rating && F.rating <= 3, tags = F.rating ? (low ? O.better : O.likes) : [];
+  $("main").innerHTML = `<form class="card" id="form" novalidate>
+    <div class="q"><div class="lab">How would you rate VIRA?</div>
+      <div class="stars" id="stars" role="radiogroup" aria-label="Rating">${[1, 2, 3, 4, 5].map(n => `<button type="button" role="radio" aria-checked="${n === F.rating}" aria-label="${n} star${n > 1 ? "s" : ""}: ${MOODS[n][0]}" data-n="${n}" class="${n <= F.rating ? "on" : ""}"><svg class="i"><use href="#i-star"/></svg></button>`).join("")}
+      <span class="mood" id="mood">${F.rating ? MOODS[F.rating][0] : ""}</span></div></div>
+    <div class="q"><div class="lab">What would you like to share?</div>
+      <div class="seg" id="kind">${Object.entries(KINDS).map(([k, [t, ic, c, d]]) => `<button type="button" data-k="${k}" style="--c:${c}" class="${k === F.kind ? "on" : ""}"><span class="ic"><svg class="i"><use href="#i-${ic}"/></svg></span><span><b>${t}</b><small>${d}</small></span></button>`).join("")}</div></div>
+    ${tags.length ? `<div class="q"><div class="lab">${low ? "What should be better?" : "What do you like most?"} <span class="hint">Pick any</span></div>
+      <div class="chips" id="tags">${tags.map(t => `<button type="button" data-tag="${esc(t)}" class="${F.tags.has(t) ? "on" : ""}">${esc(t)}</button>`).join("")}</div></div>` : ""}
+    <div class="q"><label for="area">It's about</label><select id="area">${O.areas.map(a => `<option value="${a.key}" ${a.key === F.area ? "selected" : ""}>${esc(a.label)}</option>`).join("")}</select></div>
+    <div class="q"><label for="comment">${F.kind === "problem" ? "What happened?" : "Tell us more"} <span class="hint">${low ? "Helps us fix it" : "Optional"}</span></label>
+      <textarea id="comment" maxlength="2000" placeholder="${F.kind === "problem" ? "What were you doing, and what went wrong?" : "What works well, what doesn't, how it fits into your day…"}">${esc(F.comment)}</textarea><div class="count" id="cc"></div></div>
+    <div class="q"><label for="rec">Your recommendation <span class="hint">One thing you'd add or change</span></label>
+      <div class="rec"><svg class="i bulb"><use href="#i-lightbulb"/></svg><textarea id="rec" maxlength="2000" placeholder="e.g. Let me book a meeting room from the chat.">${esc(F.recommendation)}</textarea></div><div class="count" id="rc"></div></div>
+    <div class="foot"><small>Sent with your name so the team can reply. You'll get a copy by email, and an email whenever the team replies or updates it.</small>
+      <button class="btn" type="submit" id="send" ${F.rating ? "" : "disabled"}><svg class="i sm"><use href="#i-send"/></svg>Send feedback</button><div class="err" id="err" role="alert"></div></div></form>`;
+  const counts = () => { $("cc").textContent = F.comment.length ? `${F.comment.length}/2000` : ""; $("rc").textContent = F.recommendation.length ? `${F.recommendation.length}/2000` : ""; };
+  counts();
+  $("stars").onclick = e => { const b = e.target.closest("button"); if (!b) return; const was = F.rating && F.rating <= 3; F.rating = +b.dataset.n;
+    if (was !== (F.rating <= 3)) F.tags.clear();
+    const m = $("mascot"); m.src = `/static/brand/${MOODS[F.rating][1]}.png`; m.classList.add("bump"); setTimeout(() => m.classList.remove("bump"), 300);
+    drawForm(); document.querySelector(`#stars [data-n="${F.rating}"]`).classList.add("pop"); document.querySelector(`#stars [data-n="${F.rating}"]`).focus(); };
+  $("stars").onmouseover = e => { const b = e.target.closest("button"); if (!b) return; const n = +b.dataset.n;
+    document.querySelectorAll("#stars button").forEach(x => x.classList.toggle("on", +x.dataset.n <= n)); $("mood").textContent = MOODS[n][0]; };
+  $("stars").onmouseleave = () => { document.querySelectorAll("#stars button").forEach(x => x.classList.toggle("on", +x.dataset.n <= F.rating)); $("mood").textContent = F.rating ? MOODS[F.rating][0] : ""; };
+  $("kind").onclick = e => { const b = e.target.closest("button"); if (b) { F.kind = b.dataset.k; drawForm(); } };
+  if ($("tags")) $("tags").onclick = e => { const b = e.target.closest("button"); if (!b) return; const t = b.dataset.tag; F.tags.has(t) ? F.tags.delete(t) : F.tags.add(t); b.classList.toggle("on"); };
+  $("area").onchange = e => F.area = e.target.value;
+  $("comment").oninput = e => { F.comment = e.target.value; counts(); };
+  $("rec").oninput = e => { F.recommendation = e.target.value; counts(); };
+  $("form").onsubmit = async e => {
+    e.preventDefault(); $("send").disabled = true; $("err").textContent = "";
+    try {
+      const r = await api("/api/web/feedback", "POST", { rating: F.rating, kind: F.kind, tags: [...F.tags], area: F.area, comment: F.comment, recommendation: F.recommendation });
+      thanks(r);
+    } catch (ex) { $("err").textContent = ex.message; $("send").disabled = false; }
+  };
+}
+function thanks(sent = {}) {
+  const good = F.rating >= 4;
+  $("main").innerHTML = `<div class="card thanks"><img src="/static/brand/${good ? "vira-pose-thumbsup" : "vira-pose-present"}.png" alt="">
+    <h2>Thank you${O.name ? ", " + esc(O.name.split(/\s+/)[0]) : ""}!</h2>
+    <p>${good ? "We're so glad VIRA helps. Your ideas shape what we build next." : "Thanks for telling us. The team will look at this, and you'll see their reply under My feedback."}
+      ${sent.email === "sent" ? `<br><span style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;color:var(--ok);font-weight:600"><svg class="i sm"><use href="#i-mail"/></svg>We've emailed you a copy (reference #${sent.id}).</span>` : sent.id ? `<br><small>Reference #${sent.id}</small>` : ""}</p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn ghost" type="button" id="more">Send more</button>
+      <button class="btn" type="button" id="done">${embedded ? "Close" : "Back to VIRA"}</button></div></div>`;
+  if (good) for (let i = 0; i < 36; i++) { const c = document.createElement("i"); c.className = "confetti";
+    c.style.cssText = `left:${Math.random() * 100}%;background:${["#6366f1", "#f59e0b", "#ec4899", "#10b981", "#8b5cf6"][i % 5]};animation-delay:${Math.random() * .5}s`; document.querySelector(".thanks").appendChild(c); }
+  Object.assign(F, { rating: 0, kind: "feedback", area: "general", comment: "", recommendation: "" }); F.tags.clear();
+  $("more").onclick = () => { $("mascot").src = "/static/brand/vira-hello.png"; drawForm(); };
+  $("done").onclick = () => embedded ? window.parent.postMessage({ type: "vira-close" }, location.origin) : location.href = "/app";
+  try { window.parent.postMessage({ type: "vira-rated" }, location.origin); } catch {}
+  api("/api/web/feedback").then(d => { O = d; $("nMine").textContent = O.mine.length; }).catch(() => {});
+}
+function drawMine() {
+  $("main").innerHTML = O.mine.length ? `<div class="list">${O.mine.map(m => { const [b, t] = STATUS[m.status] || STATUS.new, [kt, kic, kc] = KINDS[m.kind] || KINDS.feedback;
+    return `<article class="item"><div class="top"><span class="st" aria-label="${m.rating} of 5 stars">${starsText(m.rating)}</span>
+        <span class="badge" style="--b:${kc}"><svg class="i sm"><use href="#i-${kic}"/></svg>${kt}</span><span class="badge" style="--b:${b}">${t}</span><span class="when">${esc(m.areaLabel)} · ${esc(day(m.at))}</span></div>
+      <div data-no-i18n>${m.comment ? `<p>${esc(m.comment)}</p>` : ""}${m.recommendation ? `<div class="recbox"><svg class="i sm"><use href="#i-lightbulb"/></svg><span>${esc(m.recommendation)}</span></div>` : ""}
+      ${m.tags.map(x => `<span class="tag">${esc(x)}</span>`).join("")}
+      ${m.reply ? `<div class="reply"><b>Reply from ${esc(m.repliedBy || "the VIRA team")} · ${esc(day(m.repliedAt))}</b>${esc(m.reply)}</div>` : ""}</div></article>`; }).join("")}</div>`
+    : `<div class="card empty"><img src="/static/brand/vira-thinking.png" alt=""><h3>Nothing sent yet</h3><p>Rate VIRA Web and share your ideas. You'll see the team's replies here.</p></div>`;
+}
+load().catch(ex => $("main").innerHTML = `<div class="card empty"><h3>Couldn't load this page</h3><p>${esc(ex.message)}</p></div>`);
+</script>
+</body>
+</html>

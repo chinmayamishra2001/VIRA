@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tasks · VIRA</title>
+<script src="/static/js/vira-ui.js?v=5"></script>
+<link rel="icon" href="/static/pwa/favicon-32.png?v=2" sizes="32x32">
+<style>
+  :root { --bg:#f5f6fb; --surface:#ffffff; --surface2:#f1f1f8; --ink:#14122a; --muted:#625f7d; --faint:#9a98b3; --line:#e8e7f3;
+          --accent:#5b5bd6; --ok:#0f9d58; --okbg:#ecfdf5; --no:#dc2626; --nobg:#fef2f2; --warn:#d97706; --info:#0284c7;
+          --shadow:0 1px 2px rgba(20,18,42,.04), 0 12px 32px -16px rgba(20,18,42,.22); color-scheme: light; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg:#0b0a16; --surface:#15142a; --surface2:#1e1c36; --ink:#efeefb; --muted:#a6a3c8; --faint:#6f6c92; --line:#2a2846;
+    --accent:#8a8ffb; --ok:#34d399; --okbg:#0d2a20; --no:#f87171; --nobg:#2c1215; --warn:#fbbf24; --info:#38bdf8;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 14px 34px -16px rgba(0,0,0,.75); color-scheme: dark; } }
+  :root[data-theme="dark"] { --bg:#0b0a16; --surface:#15142a; --surface2:#1e1c36; --ink:#efeefb; --muted:#a6a3c8; --faint:#6f6c92; --line:#2a2846;
+    --accent:#8a8ffb; --ok:#34d399; --okbg:#0d2a20; --no:#f87171; --nobg:#2c1215; --warn:#fbbf24; --info:#38bdf8;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 14px 34px -16px rgba(0,0,0,.75); color-scheme: dark; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14.5px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; }
+  .i { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .i.sm { width: 14px; height: 14px; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 20px 20px 60px; display: grid; gap: 18px; }
+  .wrap > * { min-width: 0; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  input, select, textarea { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; outline: none; min-width: 0; }
+  input:focus, select:focus, textarea:focus, button:focus-visible, .tcard:focus-visible, tr:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); outline: none; }
+  textarea { resize: vertical; min-height: 64px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 14px; border-radius: 11px; border: 1px solid var(--line); background: var(--surface);
+         color: var(--ink); cursor: pointer; font-weight: 600; text-decoration: none; white-space: nowrap; }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; } .btn.primary:hover { filter: brightness(1.07); color: #fff; }
+  .btn.danger { color: var(--no); } .btn.ok { color: var(--ok); }
+  .btn.sm { padding: 5px 10px; font-size: 13px; border-radius: 9px; }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .hero { position: relative; overflow: hidden; border-radius: 22px; padding: 22px 24px 18px; color: #fff; isolation: isolate;
+          background: linear-gradient(135deg, #4f46e5, #7c3aed 55%, #db2777); box-shadow: var(--shadow); }
+  .hero::after { content: ""; position: absolute; inset: auto -60px -80px auto; width: 260px; height: 260px; border-radius: 50%; background: rgba(255,255,255,.1); z-index: -1; }
+  .hero h1 { margin: 0; font-size: 24px; letter-spacing: -.02em; display: flex; align-items: center; gap: 10px; }
+  .hero p { margin: 4px 0 14px; opacity: .9; max-width: 760px; }
+  .ask { display: flex; gap: 8px; background: rgba(255,255,255,.96); border-radius: 15px; padding: 6px; box-shadow: 0 14px 30px -18px rgba(0,0,0,.5); }
+  .ask textarea { flex: 1; border: 0; background: transparent; color: #14122a; resize: none; min-height: 44px; max-height: 140px; box-shadow: none; padding: 10px; }
+  .ask .btn { align-self: flex-end; }
+  .ask .btn.ghost { background: transparent; color: #4f46e5; border-color: #ddd; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .seg { display: inline-flex; padding: 3px; border-radius: 12px; background: var(--surface2); gap: 2px; flex-wrap: wrap; }
+  .seg button { border: 0; background: transparent; color: var(--muted); padding: 7px 12px; border-radius: 9px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 13.5px; }
+  .seg button[aria-selected="true"], .seg button.on { background: var(--surface); color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .count { min-width: 20px; padding: 0 6px; border-radius: 99px; background: var(--no); color: #fff; font-size: 11.5px; line-height: 18px; text-align: center; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .filters input[type=search] { flex: 1 1 220px; }
+  .filters select, .filters input { font-size: 13px; }
+  .note { border-radius: 14px; padding: 10px 14px; background: color-mix(in srgb, var(--warn) 10%, var(--surface)); border: 1px solid color-mix(in srgb, var(--warn) 40%, var(--line)); font-size: 13.5px; }
+  /* board */
+  .board { display: grid; grid-template-columns: repeat(4, minmax(230px, 1fr)); gap: 12px; align-items: start; }
+  .col { background: var(--surface2); border-radius: 16px; padding: 10px; min-height: 140px; display: grid; gap: 8px; align-content: start; border: 2px solid transparent; }
+  .col.drop { border-color: var(--accent); }
+  .col h3 { margin: 2px 4px 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+  .col h3 small { margin-left: auto; color: var(--faint); }
+  .tcard { background: var(--surface); border: 1px solid var(--line); border-radius: 13px; padding: 10px 11px; display: grid; gap: 6px; cursor: pointer; box-shadow: var(--shadow); }
+  .tcard:hover { border-color: var(--accent); }
+  .tcard[draggable="true"] { cursor: grab; }
+  .tcard .k { font-size: 12px; color: var(--faint); font-weight: 700; display: flex; gap: 6px; align-items: center; }
+  .tcard .t { font-weight: 600; overflow-wrap: anywhere; }
+  .tcard .m { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 12px; color: var(--muted); }
+  .tcard select { font-size: 12px; padding: 3px 6px; border-radius: 8px; margin-left: auto; }
+  .pill { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 99px; font-size: 11.5px; font-weight: 700; background: var(--surface2); color: var(--muted); white-space: nowrap; }
+  .pill.urgent, .pill.overdue, .pill.rejected { background: var(--nobg); color: var(--no); }
+  .pill.high, .pill.blocked, .pill.stage { background: color-mix(in srgb, var(--warn) 15%, transparent); color: var(--warn); }
+  .pill.done { background: var(--okbg); color: var(--ok); }
+  .pill.in_progress { background: color-mix(in srgb, var(--info) 14%, transparent); color: var(--info); }
+  .pill.pending_approval { background: color-mix(in srgb, #a855f7 15%, transparent); color: #9333ea; }
+  .bar.prog { height: 5px; border-radius: 99px; background: var(--line); overflow: hidden; display: block; }
+  .bar.prog > i { display: block; height: 100%; background: var(--accent); }
+  /* list */
+  .tbl { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); overflow-x: auto; }
+  .tbl table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .tbl th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--faint); padding: 9px 12px; white-space: nowrap; }
+  .tbl th button { border: 0; background: none; color: inherit; font: inherit; text-transform: inherit; letter-spacing: inherit; cursor: pointer; padding: 0; }
+  .tbl td { padding: 9px 12px; border-top: 1px solid var(--line); vertical-align: top; }
+  .tbl tbody tr { cursor: pointer; } .tbl tbody tr:hover { background: var(--surface2); }
+  .pager { display: flex; gap: 8px; align-items: center; justify-content: flex-end; color: var(--muted); font-size: 13px; padding-top: 8px; }
+  .empty { text-align: center; color: var(--muted); padding: 26px; border: 1px dashed var(--line); border-radius: 16px; }
+  /* approvals */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+  .card { border: 1px solid var(--line); border-radius: 18px; padding: 14px; background: var(--surface); box-shadow: var(--shadow); display: grid; gap: 8px; align-content: start; }
+  .card h4 { margin: 0; font-size: 15px; overflow-wrap: anywhere; }
+  .kv { display: grid; grid-template-columns: max-content 1fr; gap: 3px 12px; font-size: 13px; } .kv dt { color: var(--muted); } .kv dd { margin: 0; overflow-wrap: anywhere; }
+  /* reports */
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .tile { border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; background: var(--surface); }
+  .tile b { display: block; font-size: 26px; letter-spacing: -.02em; } .tile span { color: var(--muted); font-size: 12.5px; }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  /* sheet */
+  .overlay { position: fixed; inset: 0; background: rgba(10,8,30,.45); z-index: 30; display: flex; justify-content: flex-end; }
+  .sheet { width: min(640px, 100%); height: 100%; background: var(--bg); overflow-y: auto; padding: 20px; display: grid; gap: 12px; align-content: start; animation: slide .2s ease; box-shadow: -20px 0 40px -20px rgba(0,0,0,.4); }
+  @keyframes slide { from { transform: translateX(30px); opacity: 0; } }
+  .sheet h2 { margin: 0; font-size: 19px; display: flex; gap: 9px; align-items: flex-start; overflow-wrap: anywhere; }
+  .sheet h2 .x { margin-left: auto; }
+  .blk { border: 1px solid var(--line); border-radius: 15px; background: var(--surface); padding: 12px; display: grid; gap: 9px; min-width: 0; }
+  .blk > .hd { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 12px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .fld { display: grid; gap: 3px; font-size: 12.5px; color: var(--muted); font-weight: 600; flex: 1 1 160px; min-width: 0; }
+  .fld.wide { flex-basis: 100%; }
+  .fld > input, .fld > select, .fld > textarea { width: 100%; color: var(--ink); font-weight: 400; font-size: 14px; }
+  .desc { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .feed { display: grid; gap: 8px; }
+  .ev { font-size: 13px; border-left: 3px solid var(--line); padding: 2px 0 2px 10px; overflow-wrap: anywhere; }
+  .ev time { color: var(--faint); font-size: 12px; margin-left: 6px; }
+  .ev.c { border-left-color: var(--accent); }
+  .sug { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; }
+  .sug button { display: block; width: 100%; text-align: left; border: 0; border-top: 1px solid var(--line); background: transparent; padding: 8px 11px; cursor: pointer; }
+  .sug button:first-child { border-top: 0; } .sug button:hover, .sug button:focus-visible { background: var(--surface2); }
+  .sug small { color: var(--muted); display: block; font-size: 12px; }
+  .err { color: var(--no); font-size: 13px; }
+  .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; z-index: 60; box-shadow: var(--shadow); max-width: 90vw; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  @media (max-width: 900px) { .board { grid-template-columns: repeat(4, minmax(240px, 80vw)); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; } .col { scroll-snap-align: start; } }
+  @media (max-width: 640px) {
+    .wrap { padding: 12px 12px 50px; gap: 14px; } .hero { padding: 18px 16px 16px; } .hero h1 { font-size: 21px; }
+    .ask { flex-wrap: wrap; } .ask textarea { flex-basis: 100%; min-height: 72px; }
+    .sheet { padding: 16px; } .grid { grid-template-columns: 1fr; }
+    .tbl .hide-s { display: none; }
+  }
+</style>
+</head>
+<body>
+__ICONS__
+<div class="wrap">
+  <section class="hero">
+    <h1><svg class="i"><use href="#i-circle-check"/></svg>VIRA Tasks</h1>
+    <p>Give work to a colleague or yourself and follow it to the end. VIRA checks the reporting line, gets the manager's approval when it's needed, and reminds people before things are late.</p>
+    <form class="ask" id="askForm" autocomplete="off" hidden>
+      <textarea id="ask" rows="1" maxlength="2000" placeholder="Type a task in plain words… e.g. Ask Tunde to prepare the vendor payment list by Friday, high priority" aria-label="New task in plain words"></textarea>
+      <button class="btn ghost" type="button" id="formBtn"><svg class="i sm"><use href="#i-plus"/></svg>Form</button>
+      <button class="btn primary" type="submit" id="askGo"><svg class="i sm"><use href="#i-sparkles"/></svg>Create</button>
+    </form>
+  </section>
+
+  <div class="bar">
+    <div class="seg" role="tablist" id="tabs" aria-label="Tasks">
+      <button role="tab" data-tab="mine" aria-selected="true"><svg class="i sm"><use href="#i-user"/></svg>My tasks</button>
+      <button role="tab" data-tab="assigned_by_me" aria-selected="false"><svg class="i sm"><use href="#i-send"/></svg>Assigned by me</button>
+      <button role="tab" data-tab="team" aria-selected="false" hidden id="teamTab"><svg class="i sm"><use href="#i-users"/></svg>My team</button>
+      <button role="tab" data-tab="waiting_for_my_approval" aria-selected="false"><svg class="i sm"><use href="#i-user-check"/></svg>To approve <span class="count" id="approveCount" hidden></span></button>
+      <button role="tab" data-tab="reports" aria-selected="false"><svg class="i sm"><use href="#i-chart-column"/></svg>Reports</button>
+    </div>
+    <span style="flex:1"></span>
+    <div class="seg" id="views" aria-label="View">
+      <button type="button" data-view="board" class="on"><svg class="i sm"><use href="#i-layout-dashboard"/></svg>Board</button>
+      <button type="button" data-view="list"><svg class="i sm"><use href="#i-list"/></svg>List</button>
+    </div>
+  </div>
+
+  <section id="taskSec">
+    <form class="filters" id="filters" autocomplete="off" role="search">
+      <input type="search" id="fQ" placeholder="Search titles, descriptions or VT-number" aria-label="Search">
+      <input type="text" id="fPerson" placeholder="Person" aria-label="Person" style="flex:0 1 150px">
+      <select id="fStatus" aria-label="Status"><option value="">Any status</option><option value="open">Open</option><option value="pending_approval">Waiting for approval</option><option value="todo">To do</option><option value="in_progress">In progress</option><option value="blocked">Blocked</option><option value="done">Done</option><option value="rejected">Not approved</option><option value="cancelled">Cancelled</option></select>
+      <select id="fPriority" aria-label="Priority"><option value="">Any priority</option><option value="urgent">Urgent</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select>
+      <input type="text" id="fLabel" placeholder="Label" aria-label="Label" style="flex:0 1 110px">
+      <label class="sr" for="fFrom">Due from</label><input type="date" id="fFrom" title="Due from">
+      <label class="sr" for="fTo">Due to</label><input type="date" id="fTo" title="Due to">
+      <button class="btn sm" type="button" id="fClear">Clear</button>
+    </form>
+    <div class="note" id="capNote" hidden style="margin-top:10px">The search looked at the latest 2,000 tasks only. Add a filter to narrow it.</div>
+    <div class="note" id="offBoard" hidden style="margin-top:10px"></div>
+    <div id="board" class="board" style="margin-top:12px"></div>
+    <div id="list" class="tbl" style="margin-top:12px" hidden></div>
+    <div class="pager" id="pager" hidden></div>
+  </section>
+
+  <section id="approveSec" hidden>
+    <div id="approvals" class="grid"></div>
+  </section>
+
+  <section id="reportSec" hidden>
+    <div class="bar" style="margin-bottom:12px">
+      <div class="seg" id="rScope"><button type="button" data-scope="mine" class="on">Mine</button><button type="button" data-scope="team" id="rTeam" hidden>My team</button></div>
+      <select id="rPeriod" aria-label="Period"><option value="this_week">This week</option><option value="last_week">Last week</option><option value="this_month">This month</option><option value="custom">Custom</option></select>
+      <span id="rCustom" hidden><input type="date" id="rStart" aria-label="From"> – <input type="date" id="rEnd" aria-label="To"></span>
+      <span style="flex:1"></span>
+      <a class="btn sm" id="rExport" href="#"><svg class="i sm"><use href="#i-download"/></svg>Export to Excel</a>
+    </div>
+    <div id="report"></div>
+  </section>
+</div>
+
+<div class="overlay" id="ov" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"></div></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const T = s => (window.ViraUI && ViraUI.t ? ViraUI.t(s) : s);
+const EMBEDDED = window.parent !== window;
+function toast(text) { const t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); t.textContent = text; document.body.appendChild(t); setTimeout(() => t.remove(), 3600); }
+async function api(path, opts = {}) {
+  const r = await fetch(path, { credentials: "same-origin", ...opts, headers: opts.body ? { "Content-Type": "application/json" } : {} });
+  if (r.status === 401) { (EMBEDDED ? window.top : window).location.href = "/auth/login?next=" + encodeURIComponent(EMBEDDED ? "/app?open=tasks" : location.pathname + location.search); throw new Error("signed out"); }
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(data.error || "Something went wrong. Please try again."); e.status = r.status; e.data = data; throw e; }
+  return data;
+}
+const send = (path, body, method = "POST") => api(path, { method, body: JSON.stringify(body || {}) });
+const ICON = n => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("class", "i sm"); const u = document.createElementNS("http://www.w3.org/2000/svg", "use"); u.setAttribute("href", "#i-" + n); s.appendChild(u); return s; };
+// every piece of task text goes in as text (textContent), never as HTML
+function el(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === "class") e.className = v; else if (k === "text") e.textContent = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else if (k in e && typeof v !== "string") e[k] = v; else e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat()) if (c !== null && c !== undefined && c !== false) e.appendChild(typeof c === "string" || typeof c === "number" ? document.createTextNode(String(c)) : c);
+  return e;
+}
+const STATUS = { pending_approval: "Waiting for approval", todo: "To do", in_progress: "In progress", blocked: "Blocked", done: "Done", rejected: "Not approved", cancelled: "Cancelled" };
+const COLS = ["todo", "in_progress", "blocked", "done"];
+const STAGE = { 1: "Due tomorrow", 2: "Due today", 3: "Escalated", 4: "Escalated to HOD" };
+const pill = (cls, text) => el("span", { class: "pill " + cls, text });
+function when(iso) { if (!iso) return ""; const d = new Date(iso); return isNaN(d) ? iso : d.toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); }
+const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
+
+let S = { tab: "mine", view: "board", page: 0, sort: "due", dir: 1, data: null, me: {}, counts: {} };
+
+// ---------------------------------------------------------------- lists
+function query() {
+  const p = new URLSearchParams({ view: S.tab, page: S.page });
+  for (const [k, id] of [["q", "fQ"], ["person", "fPerson"], ["status", "fStatus"], ["priority", "fPriority"], ["label", "fLabel"], ["due_from", "fFrom"], ["due_to", "fTo"]])
+    if ($(id).value.trim()) p.set(k, $(id).value.trim());
+  return p;
+}
+async function load() {
+  if (S.tab === "reports") return loadReport();
+  let d;
+  try { d = await api("/api/web/tasks?" + query()); } catch (e) { toast(e.message); return; }
+  S.data = d; S.me = d.me || {}; S.counts = d.counts || {};
+  $("askForm").hidden = !S.me.can_create;
+  $("teamTab").hidden = !S.counts.manager; $("rTeam").hidden = !S.counts.manager;
+  $("approveCount").hidden = !S.counts.to_approve; $("approveCount").textContent = S.counts.to_approve || "";
+  $("capNote").hidden = !d.capped;
+  const approving = S.tab === "waiting_for_my_approval";
+  $("taskSec").hidden = approving; $("approveSec").hidden = !approving; $("reportSec").hidden = true;
+  $("views").hidden = approving;
+  if (approving) return renderApprovals(d.tasks);
+  renderBoard(d.tasks); renderList(d.tasks); renderPager(d);
+}
+function taskMeta(t) {
+  const m = el("div", { class: "m" });
+  if (t.priority !== "medium") m.appendChild(pill(t.priority, t.priority[0].toUpperCase() + t.priority.slice(1)));
+  if (t.overdue) m.appendChild(pill("overdue", `${t.days_overdue} d overdue`)); else if (t.due) m.appendChild(el("span", { text: "Due " + t.due }));
+  if (t.stage) m.appendChild(pill("stage", STAGE[t.stage]));
+  const who = S.tab === "mine" ? (t.requester.name ? "from " + t.requester.name : "") : (t.assignee.name || "");
+  if (who) m.appendChild(el("span", { text: who }));
+  for (const l of t.labels || []) m.appendChild(pill("", l));
+  return m;
+}
+function renderBoard(tasks) {
+  const board = $("board"); board.replaceChildren();
+  const off = tasks.filter(t => !COLS.includes(t.status));
+  $("offBoard").hidden = !off.length || S.view !== "board";
+  $("offBoard").textContent = off.length ? `${off.length} task${off.length > 1 ? "s" : ""} waiting for approval, not approved or cancelled: see the List view.` : "";
+  for (const c of COLS) {
+    const mine = tasks.filter(t => t.status === c);
+    const col = el("div", { class: "col", "data-status": c, role: "list", "aria-label": STATUS[c] }, el("h3", {}, STATUS[c], el("small", { text: String(mine.length) })));
+    col.addEventListener("dragover", e => { e.preventDefault(); col.classList.add("drop"); });
+    col.addEventListener("dragleave", () => col.classList.remove("drop"));
+    col.addEventListener("drop", e => { e.preventDefault(); col.classList.remove("drop"); const id = +e.dataTransfer.getData("text/plain"); const t = tasks.find(x => x.id === id); if (t && t.status !== c) move(t, c); });
+    for (const t of mine) col.appendChild(taskCard(t));
+    if (!mine.length) col.appendChild(el("div", { class: "empty", style: "padding:14px;font-size:13px", text: "Nothing here" }));
+    board.appendChild(col);
+  }
+  board.hidden = S.view !== "board";
+}
+function canMoveIn(t) { return (t.roles || []).includes("assignee") || (t.self_assigned && (t.roles || []).includes("requester")); }
+function taskCard(t) {
+  const card = el("div", { class: "tcard", tabindex: "0", role: "listitem", draggable: canMoveIn(t) ? "true" : null,
+    onclick: e => { if (!e.target.closest("select")) openTask(t.id); }, onkeydown: e => { if (e.key === "Enter" && e.target === card) openTask(t.id); } },
+    el("div", { class: "k" }, t.key, t.parent_id ? el("span", { text: "· sub-task" }) : null),
+    el("div", { class: "t", text: t.title }), taskMeta(t));
+  if (t.progress && t.status !== "done") card.appendChild(el("span", { class: "bar prog", title: t.progress + "%" }, el("i", { style: `width:${Math.max(0, Math.min(100, t.progress))}%` })));
+  if (canMoveIn(t) && !["done", "cancelled", "rejected", "pending_approval"].includes(t.status)) {
+    const sel = el("select", { "aria-label": `Move ${t.key} to`, onchange: e => { if (e.target.value) move(t, e.target.value); e.target.value = ""; } },
+      el("option", { value: "", text: "Move to…" }), ...COLS.filter(c => c !== t.status).map(c => el("option", { value: c, text: STATUS[c] })));
+    card.querySelector(".m").appendChild(sel);
+  }
+  card.addEventListener("dragstart", e => e.dataTransfer.setData("text/plain", String(t.id)));
+  return card;
+}
+function renderList(tasks) {
+  const box = $("list"); box.replaceChildren();
+  if (!tasks.length) { box.appendChild(el("div", { class: "empty", text: "No tasks match." })); box.hidden = S.view !== "list"; return; }
+  const keyOf = { key: t => t.id, title: t => (t.title || "").toLowerCase(), status: t => t.status, priority: t => ["low", "medium", "high", "urgent"].indexOf(t.priority),
+                  due: t => t.due || "9999", assignee: t => (t.assignee.name || "").toLowerCase() };
+  const rows = [...tasks].sort((a, b) => { const x = keyOf[S.sort](a), y = keyOf[S.sort](b); return (x > y ? 1 : x < y ? -1 : 0) * S.dir; });
+  const th = (k, label, cls) => el("th", { class: cls, "aria-sort": S.sort === k ? (S.dir > 0 ? "ascending" : "descending") : "none" },
+    el("button", { type: "button", onclick: () => { S.dir = S.sort === k ? -S.dir : 1; S.sort = k; renderList(tasks); }, text: label + (S.sort === k ? (S.dir > 0 ? " ↑" : " ↓") : "") }));
+  const table = el("table", {}, el("thead", {}, el("tr", {}, th("key", "Task"), th("title", "Title"), th("status", "Status"), th("priority", "Priority", "hide-s"), th("due", "Due"), th("assignee", "Assignee", "hide-s"))),
+    el("tbody", {}, rows.map(t => el("tr", { tabindex: "0", onclick: () => openTask(t.id), onkeydown: e => { if (e.key === "Enter") openTask(t.id); } },
+      el("td", { text: t.key }), el("td", {}, el("b", { text: t.title })), el("td", {}, pill(t.status, STATUS[t.status])),
+      el("td", { class: "hide-s" }, pill(t.priority, t.priority)), el("td", {}, t.overdue ? pill("overdue", `${t.due} · ${t.days_overdue} d`) : (t.due || "–")),
+      el("td", { class: "hide-s", text: t.assignee.name || t.assignee.email || "" })))));
+  box.appendChild(table); box.hidden = S.view !== "list";
+}
+function renderPager(d) {
+  const pages = Math.ceil(d.total / d.page_size), p = $("pager"); p.replaceChildren();
+  p.hidden = pages <= 1;
+  if (pages <= 1) return;
+  p.append(el("span", { text: `${d.page * d.page_size + 1}–${Math.min(d.total, (d.page + 1) * d.page_size)} of ${d.total}` }),
+    el("button", { class: "btn sm", type: "button", disabled: d.page === 0, onclick: () => { S.page--; load(); }, text: "Previous" }),
+    el("button", { class: "btn sm", type: "button", disabled: d.page + 1 >= pages, onclick: () => { S.page++; load(); }, text: "Next" }));
+}
+async function move(t, to) {
+  if (to === "done" && !t.self_assigned) return openTask(t.id, { ask: "done" });           // a completion note first
+  if (to === "blocked") return openTask(t.id, { ask: "blocked" });
+  try { await send(`/api/web/tasks/${t.id}`, { status: to, version: t.version }, "PATCH"); toast(`${t.key}: ${STATUS[to]}`); }
+  catch (e) { toast(e.status === 409 ? "Someone changed this task a moment ago. Reloaded." : e.message); }
+  load();
+}
+
+// ---------------------------------------------------------------- approvals
+function renderApprovals(tasks) {
+  const box = $("approvals"); box.replaceChildren();
+  const mine = tasks.filter(t => t.approval && t.approval.can_decide);
+  if (!mine.length) { box.appendChild(el("div", { class: "empty", text: "Nothing is waiting for your approval." })); return; }
+  for (const t of mine) {
+    const reason = el("textarea", { placeholder: "Reason (needed to reject)", maxlength: "2000", "aria-label": "Reason" });
+    const decide = async yes => {
+      if (!yes && !reason.value.trim()) { reason.focus(); toast("Type a reason to reject it."); return; }
+      try { await send(`/api/web/tasks/approvals/${t.approval.id}`, { decision: yes ? "approve" : "reject", reason: reason.value }); toast(yes ? "Approved." : "Rejected."); }
+      catch (e) { toast(e.message); }
+      load();
+    };
+    box.appendChild(el("div", { class: "card" },
+      el("div", { class: "k", style: "font-size:12px;color:var(--faint);font-weight:700", text: t.key + (t.approval.kind === "delegate" ? " · delegation" : "") }),
+      el("h4", { text: t.title }),
+      el("dl", { class: "kv" }, el("dt", { text: "From" }), el("dd", { text: t.requester.name || "" }), el("dt", { text: "For" }), el("dd", { text: t.approval.to || t.assignee.name || "" }),
+        el("dt", { text: "Due" }), el("dd", { text: t.due || "No due date" }), el("dt", { text: "Priority" }), el("dd", { text: t.priority })),
+      reason,
+      el("div", { class: "row" }, el("button", { class: "btn primary sm", type: "button", onclick: () => decide(true) }, ICON("check"), "Approve"),
+        el("button", { class: "btn sm danger", type: "button", onclick: () => decide(false) }, ICON("x"), "Reject"),
+        el("button", { class: "btn sm", type: "button", onclick: () => openTask(t.id) }, "Details"))));
+  }
+}
+
+// ---------------------------------------------------------------- reports
+function reportQuery() {
+  const p = new URLSearchParams({ scope: document.querySelector("#rScope .on").dataset.scope, period: $("rPeriod").value });
+  if ($("rPeriod").value === "custom") { p.set("start", $("rStart").value); p.set("end", $("rEnd").value); }
+  return p;
+}
+async function loadReport() {
+  $("taskSec").hidden = true; $("approveSec").hidden = true; $("reportSec").hidden = false; $("views").hidden = true;
+  $("rCustom").hidden = $("rPeriod").value !== "custom";
+  $("rExport").href = "/api/web/tasks/export?" + reportQuery();
+  let r; try { r = await api("/api/web/tasks/report?" + reportQuery()); } catch (e) { toast(e.message); return; }
+  const box = $("report"); box.replaceChildren();
+  const tile = (n, label) => el("div", { class: "tile" }, el("b", { text: String(n) }), el("span", { text: label }));
+  box.appendChild(el("div", { class: "tiles" }, tile(r.open, "Open"), tile(r.overdue, "Overdue"), tile(r.completed, "Completed"), tile(r.on_time_text, "On time"),
+    tile(r.avg_days_to_finish === null ? "–" : r.avg_days_to_finish, "Average days to finish"), tile(r.waiting_for_approval, r.scope === "team" ? "Waiting for your approval" : "Your requests waiting for approval")));
+  const table = (title, obj, cols) => {
+    const keys = Object.keys(obj).sort((a, b) => a.localeCompare(b));                // alphabetical: no ranking
+    return el("div", { class: "blk" }, el("div", { class: "hd", text: title }), keys.length ? el("div", { class: "tbl" }, el("table", {},
+      el("thead", {}, el("tr", {}, el("th", { text: cols[0] }), ...cols.slice(1).map(c => el("th", { text: c })))),
+      el("tbody", {}, keys.map(k => el("tr", {}, el("td", { text: STATUS[k] || k }), ...(typeof obj[k] === "object" ? ["open", "overdue", "completed"].map(x => el("td", { text: String(obj[k][x]) })) : [el("td", { text: String(obj[k]) })])))))) : el("div", { class: "empty", text: "Nothing yet" }));
+  };
+  box.appendChild(el("div", { class: "two", style: "margin-top:12px" }, table("By status", r.by_status, ["Status", "Tasks"]), table("By priority", r.by_priority, ["Priority", "Tasks"])));
+  if (r.scope === "team") box.appendChild(el("div", { style: "margin-top:12px" }, table("By person", r.by_person, ["Person", "Open", "Overdue", "Completed"])));
+  const od = el("div", { class: "blk", style: "margin-top:12px" }, el("div", { class: "hd", text: "Overdue tasks" }));
+  if (!r.overdue_tasks.length) od.appendChild(el("div", { class: "empty", text: "Nothing is overdue." }));
+  for (const o of r.overdue_tasks) od.appendChild(el("div", { class: "ev", style: "cursor:pointer", tabindex: "0", onclick: () => openTask(o.id), onkeydown: e => { if (e.key === "Enter") openTask(o.id); } },
+    el("b", { text: o.key + " " }), o.title || "", el("time", { text: `${o.assignee || ""} · due ${o.due} · ${o.days_overdue} d` })));
+  box.appendChild(od);
+}
+
+// ---------------------------------------------------------------- the task panel
+const sheet = $("sheet");
+function closeSheet() { $("ov").hidden = true; sheet.replaceChildren(); if (new URLSearchParams(location.search).get("id")) history.replaceState(null, "", location.pathname); }
+$("ov").addEventListener("click", e => { if (e.target === $("ov")) closeSheet(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("ov").hidden) closeSheet(); });
+
+function peopleBox(input, onPick) {
+  const sug = el("div", { class: "sug", hidden: true });
+  let timer;
+  input.addEventListener("input", () => {
+    clearTimeout(timer); input.dataset.email = "";
+    const q = input.value.trim(); if (q.length < 2 || q.includes("@")) { sug.hidden = true; return; }
+    timer = setTimeout(async () => {
+      try {
+        const r = await api("/api/web/tasks/people?q=" + encodeURIComponent(q)); sug.replaceChildren();
+        for (const p of r.people) sug.appendChild(el("button", { type: "button", onclick: () => { input.value = p.name; input.dataset.email = p.email; sug.hidden = true; onPick && onPick(p); } },
+          p.name, el("small", { text: [p.job, p.department].filter(Boolean).join(" · ") })));
+        sug.hidden = !r.people.length;
+      } catch {}
+    }, 250);
+  });
+  return sug;
+}
+const who = input => input.dataset.email || input.value.trim();
+function pickPeople(list, onPick) {
+  const box = el("div", { class: "blk" }, el("div", { class: "hd", text: "Several people match: pick one" }));
+  for (const p of list) box.appendChild(el("button", { class: "btn sm", type: "button", style: "justify-content:flex-start", onclick: () => onPick(p.email) }, p.name, el("span", { style: "color:var(--muted);font-weight:400", text: " · " + [p.job, p.department].filter(Boolean).join(" · ") })));
+  return box;
+}
+
+async function openTask(id, opts = {}) {
+  let t;
+  try { t = await api(`/api/web/tasks/${id}`); } catch (e) { toast(e.status === 404 ? "Task not found." : e.message); return; }
+  history.replaceState(null, "", location.pathname + "?id=" + t.id);
+  $("ov").hidden = false; sheet.replaceChildren();
+  const A = t.actions || {};
+  const patch = async (changes, okText) => {
+    try { await send(`/api/web/tasks/${t.id}`, { ...changes, version: t.version }, "PATCH"); toast(okText || "Saved."); openTask(t.id); load(); }
+    catch (e) { if (e.status === 409) { toast("Someone changed this task a moment ago. Reloaded."); openTask(t.id); } else toast(e.message); }
+  };
+  sheet.appendChild(el("h2", { id: "sheetTitle" }, el("span", { style: "color:var(--faint);white-space:nowrap;flex:none", text: t.key }), el("span", { text: t.title }),
+    el("button", { class: "btn sm x", type: "button", "aria-label": "Close", onclick: closeSheet }, ICON("x"))));
+  const tags = el("div", { class: "row" }, pill(t.status, STATUS[t.status]), t.priority !== "medium" ? pill(t.priority, t.priority) : null,
+    t.overdue ? pill("overdue", `${t.days_overdue} d overdue`) : null, t.stage ? pill("stage", STAGE[t.stage]) : null,
+    t.parent ? el("button", { class: "btn sm", type: "button", onclick: () => openTask(t.parent.id), text: "Part of " + t.parent.key }) : null);
+  sheet.appendChild(tags);
+
+  if (t.approval && t.approval.can_decide) {                       // the approver confirms here (email links only open this page)
+    const reason = el("textarea", { placeholder: "Reason (needed to reject)", maxlength: "2000", "aria-label": "Reason" });
+    const decide = async yes => {
+      if (!yes && !reason.value.trim()) { reason.focus(); toast("Type a reason to reject it."); return; }
+      try { await send(`/api/web/tasks/approvals/${t.approval.id}`, { decision: yes ? "approve" : "reject", reason: reason.value }); toast(yes ? "Approved." : "Rejected."); openTask(t.id); load(); }
+      catch (e) { toast(e.message); }
+    };
+    sheet.appendChild(el("div", { class: "blk", style: "border-color:var(--accent)" }, el("div", { class: "hd" }, ICON("user-check"), t.approval.kind === "delegate" ? "Approve this delegation?" : "Approve this task?"),
+      el("div", { text: `${t.requester.name || "Someone"} asked for ${t.approval.to || "them"} to do it.` }), reason,
+      el("div", { class: "row" }, el("button", { class: "btn primary sm", type: "button", onclick: () => decide(true) }, ICON("check"), "Approve"),
+        el("button", { class: "btn sm danger", type: "button", onclick: () => decide(false) }, ICON("x"), "Reject"))));
+  } else if (t.approval) {
+    sheet.appendChild(el("div", { class: "note", text: `Waiting for approval${t.approval.approver ? " from " + t.approval.approver : ""}${t.approval.to ? " (for " + t.approval.to + ")" : ""}.` }));
+  }
+
+  // status buttons: only the moves this person may make
+  if ((A.status || []).length) {
+    const box = el("div", { class: "blk" }, el("div", { class: "hd", text: "Status" }));
+    const row = el("div", { class: "row" }); box.appendChild(row);
+    const extra = el("div", { class: "row" }); box.appendChild(extra);
+    const ask = (to, label, needs) => {
+      extra.replaceChildren();
+      const input = el("textarea", { placeholder: needs === "note" ? "Completion note: what was done?" : "Reason", maxlength: "2000", "aria-label": needs === "note" ? "Completion note" : "Reason", style: "flex:1 1 100%" });
+      const due = to === "in_progress" && t.status === "done" && t.overdue ? el("input", { type: "date", "aria-label": "New due date" }) : null;
+      extra.append(input, due || "", el("button", { class: "btn primary sm", type: "button", onclick: () => {
+        if (!input.value.trim() && !(needs === "note" && t.self_assigned)) { input.focus(); toast(needs === "note" ? "Add a completion note first." : "Add a reason first."); return; }
+        const body = { status: to }; if (needs === "note") body.completion_note = input.value; else body.reason = input.value; if (due && due.value) body.due = due.value;
+        patch(body, `${t.key}: ${STATUS[to]}`);
+      }, text: label }));
+      input.focus();
+    };
+    for (const to of A.status) {
+      const reopen = t.status === "done" && to === "in_progress";
+      const label = reopen ? "Reopen" : to === "cancelled" ? "Cancel task" : STATUS[to];
+      const needs = to === "done" ? "note" : (to === "blocked" || reopen) ? "reason" : "";
+      row.appendChild(el("button", { class: "btn sm" + (to === "cancelled" ? " danger" : to === "done" ? " ok" : ""), type: "button",
+        onclick: () => needs ? ask(to, label, needs) : to === "cancelled" ? (confirm("Cancel this task?") && patch({ status: to }, "Cancelled.")) : patch({ status: to }, `${t.key}: ${STATUS[to]}`), text: label }));
+    }
+    sheet.appendChild(box);
+    if (opts.ask === "done" && A.status.includes("done")) ask("done", "Done", "note");
+    if (opts.ask === "blocked" && A.status.includes("blocked")) ask("blocked", "Blocked", "reason");
+  }
+
+  // details
+  const E = new Set(A.edit || []);
+  const det = el("div", { class: "blk" }, el("div", { class: "hd", text: "Details" }));
+  const fields = el("div", { class: "row" });
+  const fTitle = E.has("title") ? el("input", { value: t.title, maxlength: "200" }) : null;
+  const fDue = el("input", { type: "date", value: t.due || "", disabled: !E.has("due") });
+  const fPri = el("select", { disabled: !E.has("priority") }, ...["low", "medium", "high", "urgent"].map(p => el("option", { value: p, text: p[0].toUpperCase() + p.slice(1), selected: t.priority === p })));
+  const fProg = el("input", { type: "range", min: "0", max: "100", step: "5", value: String(t.progress || 0), disabled: !E.has("progress"), "aria-label": "Progress" });
+  const progOut = el("span", { text: (t.progress || 0) + "%" }); fProg.addEventListener("input", () => progOut.textContent = fProg.value + "%");
+  const fLabels = el("input", { value: (t.labels || []).join(", "), disabled: !E.has("labels"), placeholder: "Comma separated" });
+  const fDesc = E.has("description") ? el("textarea", { maxlength: "5000" }) : null; if (fDesc) fDesc.value = t.description || "";
+  if (fTitle) fields.appendChild(el("label", { class: "fld wide" }, "Title", fTitle));
+  fields.append(el("label", { class: "fld" }, "Due date", fDue), el("label", { class: "fld" }, "Priority", fPri),
+    el("label", { class: "fld" }, el("span", {}, "Progress ", progOut), fProg), el("label", { class: "fld" }, "Labels", fLabels));
+  if (fDesc) fields.appendChild(el("label", { class: "fld wide" }, "Description", fDesc));
+  det.appendChild(fields);
+  if (!fDesc && t.description) det.appendChild(el("div", { class: "desc", text: t.description }));
+  if (t.completion_note) det.appendChild(el("div", { class: "note", style: "background:var(--okbg);border-color:var(--ok)" }, el("b", { text: "Completion note: " }), t.completion_note));
+  det.appendChild(el("dl", { class: "kv" }, el("dt", { text: "Assignee" }), el("dd", { text: t.assignee.name || t.assignee.email || "" }),
+    el("dt", { text: "Requested by" }), el("dd", { text: t.requester.name || t.requester.email || "" }), el("dt", { text: "Created" }), el("dd", { text: when(t.created_at) }),
+    el("dt", { text: "Last activity" }), el("dd", { text: when(t.last_activity_at) })));
+  if (E.size) det.appendChild(el("div", { class: "row" }, el("button", { class: "btn primary sm", type: "button", onclick: () => {
+    const c = {};
+    if (fTitle && fTitle.value.trim() !== t.title) c.title = fTitle.value;
+    if (fDesc && fDesc.value !== (t.description || "")) c.description = fDesc.value;
+    if (E.has("due") && fDue.value !== (t.due || "")) c.due = fDue.value || null;
+    if (E.has("priority") && fPri.value !== t.priority) c.priority = fPri.value;
+    if (E.has("progress") && +fProg.value !== (t.progress || 0)) c.progress = +fProg.value;
+    if (E.has("labels") && fLabels.value !== (t.labels || []).join(", ")) c.labels = fLabels.value;
+    if (!Object.keys(c).length) { toast("Nothing changed."); return; }
+    patch(c);
+  } }, ICON("check"), "Save changes")));
+  sheet.appendChild(det);
+
+  // delegate / reassign
+  if (A.delegate || A.reassign) {
+    const box = el("div", { class: "blk" }, el("div", { class: "hd", text: A.delegate ? "Delegate" : "Give it to someone else" }));
+    const input = el("input", { placeholder: "Name or email", "aria-label": "Person" });
+    const note = A.delegate ? el("input", { placeholder: "Note (optional)", maxlength: "2000", "aria-label": "Note" }) : null;
+    const out = el("div");
+    const go = async email => {
+      try {
+        const r = await send(`/api/web/tasks/${t.id}/${A.delegate ? "delegate" : "reassign"}`, { assignee: email || who(input), note: note ? note.value : "", version: t.version });
+        if (r.pick) { out.replaceChildren(pickPeople(r.pick, go)); return; }
+        toast(r.message || "Done."); openTask(t.id); load();
+      } catch (e) { toast(e.status === 409 ? "Someone changed this task a moment ago. Reloaded." : e.message); if (e.status === 409) openTask(t.id); }
+    };
+    box.append(el("div", { class: "row" }, el("div", { class: "fld" }, input, peopleBox(input)), note,
+      el("button", { class: "btn sm", type: "button", onclick: () => go() }, ICON("send"), A.delegate ? "Delegate" : "Reassign")), out);
+    sheet.appendChild(box);
+  }
+
+  // sub-tasks
+  if ((t.subtasks || []).length || A.subtask) {
+    const box = el("div", { class: "blk" }, el("div", { class: "hd", text: `Sub-tasks (${(t.subtasks || []).length})` }));
+    for (const s of t.subtasks || []) box.appendChild(el("div", { class: "ev", style: s.id ? "cursor:pointer" : "", tabindex: s.id ? "0" : null,
+      onclick: () => s.id && openTask(s.id), onkeydown: e => { if (e.key === "Enter" && s.id) openTask(s.id); } },
+      el("b", { text: s.key + " " }), s.title || "(not visible to you)", " ", pill(s.status, STATUS[s.status])));
+    if (A.subtask) box.appendChild(el("button", { class: "btn sm", type: "button", onclick: () => newTask({ parent: t }) }, ICON("plus"), "Add a sub-task"));
+    sheet.appendChild(box);
+  }
+
+  // watchers
+  const wbox = el("div", { class: "blk" }, el("div", { class: "hd" }, ICON("eye"), "Watchers"));
+  wbox.appendChild(el("div", { class: "row" }, ...(t.watchers.length ? t.watchers.map(w => pill("", w.name || w.email)) : [el("span", { style: "color:var(--muted);font-size:13px", text: "Nobody yet" })])));
+  if (A.watch) {
+    const input = el("input", { placeholder: "Add a watcher: name or email", "aria-label": "Watcher" });
+    wbox.appendChild(el("div", { class: "row" }, el("div", { class: "fld" }, input, peopleBox(input)), el("button", { class: "btn sm", type: "button", onclick: async () => {
+      try { const r = await send(`/api/web/tasks/${t.id}/watchers`, { person: who(input) }); if (r.pick) { toast("Several people match: pick one from the list."); return; } toast("Watcher added."); openTask(t.id); }
+      catch (e) { toast(e.message); }
+    } }, ICON("plus"), "Add")));
+  }
+  sheet.appendChild(wbox);
+
+  // comments
+  const cbox = el("div", { class: "blk" }, el("div", { class: "hd" }, ICON("message-square"), `Comments (${t.comments.length})`));
+  const feed = el("div", { class: "feed" }, ...t.comments.map(c => el("div", { class: "ev c" }, el("b", { text: c.by }), el("time", { text: when(c.at) }), el("div", { class: "desc", text: (c.detail || {}).text || "" }))));
+  cbox.appendChild(feed);
+  if (A.comment) {
+    const input = el("textarea", { placeholder: "Write a comment", maxlength: "2000", "aria-label": "Comment" });
+    cbox.append(input, el("div", { class: "row" }, el("button", { class: "btn sm primary", type: "button", onclick: async () => {
+      if (!input.value.trim()) return;
+      try { await send(`/api/web/tasks/${t.id}/comments`, { text: input.value }); openTask(t.id); } catch (e) { toast(e.message); }
+    } }, ICON("send"), "Comment")));
+  }
+  sheet.appendChild(cbox);
+
+  // history
+  const hbox = el("div", { class: "blk" }, el("div", { class: "hd" }, ICON("history"), "History"));
+  const say = e => {
+    const d = e.detail || {};
+    switch (e.kind) {
+      case "created": return "created the task" + (d.assignee ? " for " + d.assignee : "");
+      case "approval_requested": return "asked for approval" + (d.to ? " (for " + d.to + ")" : "");
+      case "approved": return "approved it";
+      case "rejected": return "rejected it: " + (d.reason || "");
+      case "status": return `moved it from ${STATUS[d.from] || d.from} to ${STATUS[d.to] || d.to}` + (d.reason ? ": " + d.reason : "") + (d.note ? ". Note: " + d.note : "");
+      case "edit": return `changed ${d.field}` + (["title", "description"].includes(d.field) ? "" : ` from ${d.old ?? "none"} to ${d.new ?? "none"}`);
+      case "delegated": return "delegated it to " + (d.to || "") + (d.note ? ": " + d.note : "");
+      case "delegation_requested": return "asked to delegate it to " + (d.to || "");
+      case "delegation_approved": return "approved the delegation to " + (d.to || "");
+      case "delegation_rejected": return "rejected the delegation: " + (d.reason || "");
+      case "reassigned": return "gave it to " + (d.to || "");
+      case "watcher_added": return "added " + (d.name || "a watcher") + " as a watcher";
+      case "escalation": return "reminder / escalation stage " + d.stage + " (" + (STAGE[d.stage] || "") + ")";
+      case "approval_escalated": return "the approval was escalated to " + (d.to || "the next manager");
+      case "assignee_disabled": return "the assignee's account is disabled";
+      case "message_skipped": return "a message was not sent (protected executive)";
+      default: return e.kind.replace(/_/g, " ");
+    }
+  };
+  for (const e of [...t.history].reverse()) hbox.appendChild(el("div", { class: "ev" }, el("b", { text: e.by + " " }), say(e), el("time", { text: when(e.at) })));
+  sheet.appendChild(hbox);
+}
+
+// ---------------------------------------------------------------- new task
+function newTask(opts = {}) {
+  $("ov").hidden = false; sheet.replaceChildren();
+  const key = uuid();
+  const fTitle = el("input", { maxlength: "200", required: true }), fWho = el("input", { placeholder: "Name, email, or me" }), fDue = el("input", { type: "date" });
+  const fPri = el("select", {}, ...["low", "medium", "high", "urgent"].map(p => el("option", { value: p, text: p[0].toUpperCase() + p.slice(1), selected: p === "medium" })));
+  const fLabels = el("input", { placeholder: "Comma separated" }), fDesc = el("textarea", { maxlength: "5000" }), out = el("div"), err = el("div", { class: "err", role: "alert" });
+  const submit = async email => {
+    err.textContent = "";
+    try {
+      const r = await send("/api/web/tasks", { key, title: fTitle.value, assignee: email || who(fWho), due: fDue.value || null, priority: fPri.value, labels: fLabels.value, description: fDesc.value, parent_id: opts.parent ? opts.parent.id : null });
+      if (r.pick) { out.replaceChildren(pickPeople(r.pick, submit)); return; }
+      toast(`Created ${r.task.key}. ${r.route_text || ""}`); load(); openTask(r.task.id);
+    } catch (e) { err.textContent = e.message; }
+  };
+  sheet.append(el("h2", { id: "sheetTitle" }, ICON("plus"), opts.parent ? "New sub-task of " + opts.parent.key : "New task", el("button", { class: "btn sm x", type: "button", "aria-label": "Close", onclick: closeSheet }, ICON("x"))),
+    el("form", { class: "blk", onsubmit: e => { e.preventDefault(); submit(); } },
+      el("div", { class: "row" }, el("label", { class: "fld wide" }, "Title", fTitle), el("div", { class: "fld wide" }, el("label", { text: "Who should do it?" }), fWho, peopleBox(fWho)),
+        el("label", { class: "fld" }, "Due date", fDue), el("label", { class: "fld" }, "Priority", fPri), el("label", { class: "fld" }, "Labels", fLabels),
+        el("label", { class: "fld wide" }, "Description", fDesc)),
+      el("div", { class: "note", text: "VIRA checks the reporting line: your own team gets the task at once; anyone else's manager approves it first." }),
+      err, out, el("div", { class: "row" }, el("button", { class: "btn primary", type: "submit" }, ICON("check"), "Create task"))));
+  fTitle.focus();
+}
+$("formBtn").addEventListener("click", () => newTask());
+$("askForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const text = $("ask").value.trim(); if (!text) return;
+  const go = $("askGo"); go.disabled = true;
+  const key = uuid();
+  const create = async email => {
+    try {
+      const r = email ? await send("/api/web/tasks", { key, ...pending, assignee: email }) : await send("/api/web/tasks", { key, text });
+      if (r.pick) { pending = r.draft || {}; $("ov").hidden = false; sheet.replaceChildren(el("h2", { id: "sheetTitle" }, "Who did you mean?", el("button", { class: "btn sm x", type: "button", "aria-label": "Close", onclick: closeSheet }, ICON("x"))), pickPeople(r.pick, create)); return; }
+      $("ask").value = ""; toast(`Created ${r.task.key}. ${r.route_text || ""}`); load(); openTask(r.task.id);
+    } catch (e2) { toast(e2.message); }
+  };
+  let pending = {};
+  await create(); go.disabled = false;
+});
+$("ask").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("askForm").requestSubmit(); } });
+
+// ---------------------------------------------------------------- wiring
+$("tabs").addEventListener("click", e => {
+  const b = e.target.closest("button[data-tab]"); if (!b) return;
+  document.querySelectorAll("#tabs button").forEach(x => x.setAttribute("aria-selected", String(x === b)));
+  S.tab = b.dataset.tab; S.page = 0; load();
+});
+$("views").addEventListener("click", e => {
+  const b = e.target.closest("button[data-view]"); if (!b) return;
+  document.querySelectorAll("#views button").forEach(x => x.classList.toggle("on", x === b));
+  S.view = b.dataset.view; if (S.data) { renderBoard(S.data.tasks); renderList(S.data.tasks); }
+});
+let ft; const refilter = () => { clearTimeout(ft); ft = setTimeout(() => { S.page = 0; load(); }, 300); };
+["fQ", "fPerson", "fLabel"].forEach(id => $(id).addEventListener("input", refilter));
+["fStatus", "fPriority", "fFrom", "fTo"].forEach(id => $(id).addEventListener("change", refilter));
+$("filters").addEventListener("submit", e => e.preventDefault());
+$("fClear").addEventListener("click", () => { $("filters").reset(); S.page = 0; load(); });
+$("rScope").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; document.querySelectorAll("#rScope button").forEach(x => x.classList.toggle("on", x === b)); loadReport(); });
+["rPeriod", "rStart", "rEnd"].forEach(id => $(id).addEventListener("change", loadReport));
+if (location.hash === "#reports") { document.querySelector('#tabs [data-tab="reports"]').click(); }
+load().then(() => { const id = new URLSearchParams(location.search).get("id"); if (/^\d+$/.test(id || "")) openTask(+id); });
+</script>
+</body>
+</html>

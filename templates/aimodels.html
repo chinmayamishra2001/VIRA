@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI models · VIRA</title>
+<script src="/static/js/vira-ui.js?v=5"></script>
+<link rel="icon" href="/static/pwa/favicon-32.png?v=2" sizes="32x32">
+<style>
+  :root { --bg:#f4f5fb; --surface:#ffffff; --surface2:#f3f3fa; --ink:#14122a; --muted:#625f7d; --faint:#9a98b3; --line:#e9e8f4;
+          --accent:#5b5bd6; --accent2:#8b5cf6; --cyan:#06b6d4; --ok:#0f9d58; --warn:#d97706; --info:#2563eb; --no:#dc2626;
+          --c-anthropic:#d97757; --c-openai:#10a37f; --c-gemini:#4285f4; --c-bedrock:#ff9900;
+          --shadow:0 1px 2px rgba(20,18,42,.04), 0 10px 30px -18px rgba(20,18,42,.25); --lift:0 2px 4px rgba(20,18,42,.05), 0 18px 40px -20px rgba(20,18,42,.35);
+          color-scheme: light; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg:#0b0a16; --surface:#15142a; --surface2:#1d1b35; --ink:#efeefb; --muted:#a6a3c8; --faint:#6f6c92; --line:#28264a;
+    --accent:#8a8ffb; --accent2:#b892fb; --ok:#34d399; --warn:#fbbf24; --info:#60a5fa; --no:#f87171;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 14px 34px -18px rgba(0,0,0,.8); --lift:0 2px 4px rgba(0,0,0,.35), 0 22px 44px -18px rgba(0,0,0,.9); color-scheme: dark; } }
+  :root[data-theme="dark"] { --bg:#0b0a16; --surface:#15142a; --surface2:#1d1b35; --ink:#efeefb; --muted:#a6a3c8; --faint:#6f6c92; --line:#28264a;
+    --accent:#8a8ffb; --accent2:#b892fb; --ok:#34d399; --warn:#fbbf24; --info:#60a5fa; --no:#f87171;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 14px 34px -18px rgba(0,0,0,.8); --lift:0 2px 4px rgba(0,0,0,.35), 0 22px 44px -18px rgba(0,0,0,.9); color-scheme: dark; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; color: var(--ink); font: 14.5px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; min-height: 100vh;
+         background: radial-gradient(1100px 500px at 0% -10%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 60%),
+                     radial-gradient(900px 420px at 100% 0%, color-mix(in srgb, var(--cyan) 8%, transparent), transparent 60%), var(--bg); }
+  .i { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .i.sm { width: 14px; height: 14px; } .i.lg { width: 20px; height: 20px; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 22px 24px 64px; }
+  .grow { flex: 1; min-width: 0; }
+  .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12.5px; }
+
+  /* hero */
+  .hero { position: relative; overflow: hidden; border-radius: 24px; padding: 24px 26px 20px; color: #fff; isolation: isolate;
+          background: linear-gradient(125deg, #4338ca 0%, #6d28d9 45%, #0891b2 100%); box-shadow: 0 24px 50px -28px rgba(67,56,202,.75); }
+  .hero::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: .55;
+          background: radial-gradient(420px 220px at 85% 10%, rgba(255,255,255,.28), transparent 70%), radial-gradient(360px 200px at 10% 120%, rgba(34,211,238,.45), transparent 70%); }
+  .hero::after { content: ""; position: absolute; inset: 0; z-index: -1; opacity: .12;
+          background-image: linear-gradient(rgba(255,255,255,.6) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.6) 1px, transparent 1px); background-size: 28px 28px;
+          mask-image: linear-gradient(90deg, transparent 30%, #000 100%); }
+  .hero .row1 { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .hero .logo { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28); backdrop-filter: blur(6px); }
+  .hero h1 { margin: 0; font-size: 27px; letter-spacing: -.025em; line-height: 1.15; }
+  .hero p { margin: 3px 0 0; color: rgba(255,255,255,.82); max-width: 640px; }
+  .glass { display: inline-flex; align-items: center; gap: 7px; font: inherit; font-size: 13.5px; font-weight: 600; color: #fff; cursor: pointer;
+           background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28); border-radius: 12px; padding: 8px 13px; backdrop-filter: blur(6px); }
+  .glass:hover { background: rgba(255,255,255,.22); }
+  select.glass { appearance: none; padding-right: 30px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='white' stroke-width='2.4' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+                 background-repeat: no-repeat; background-position: right 11px center; }
+  select.glass option { color: #14122a; }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+  .pill { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; padding: 5px 11px; border-radius: 99px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.2); }
+  .pill .d { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 3px rgba(74,222,128,.25); }
+  .pill .d.off { background: #fbbf24; box-shadow: 0 0 0 3px rgba(251,191,36,.25); }
+
+  /* tabs */
+  .tabs { position: sticky; top: 0; z-index: 20; margin: 16px -6px 18px; padding: 8px 6px; background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(12px); }
+  .tabbar { display: flex; gap: 4px; padding: 5px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); overflow-x: auto; scrollbar-width: none; }
+  .tabbar::-webkit-scrollbar { display: none; }
+  .tab { display: inline-flex; align-items: center; gap: 8px; border: 0; background: none; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--muted);
+         padding: 9px 15px; border-radius: 12px; cursor: pointer; white-space: nowrap; transition: background .15s, color .15s; }
+  .tab:hover { color: var(--ink); background: var(--surface2); }
+  .tab[aria-selected="true"] { color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent2)); box-shadow: 0 8px 18px -10px var(--accent); }
+  .tab .count.alert, .tab[aria-selected="true"] .count.alert { background: var(--no); color: #fff; }
+  .tab .count { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 99px; background: var(--surface2); color: var(--muted); }
+  .tab[aria-selected="true"] .count { background: rgba(255,255,255,.22); color: #fff; }
+  .pane { display: grid; gap: 16px; animation: rise .25s ease; }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* building blocks */
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); padding: 18px 20px; }
+  .card > h2, .shead h2 { margin: 0; font-size: 16px; letter-spacing: -.01em; display: flex; align-items: center; gap: 9px; }
+  .card .sub, .shead .sub { color: var(--muted); font-size: 13px; margin: 3px 0 14px; }
+  .shead { display: flex; align-items: flex-start; gap: 14px; flex-wrap: wrap; }
+  .hicon { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); flex: none; }
+  .cols { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 15px; border-radius: 12px; border: 0; cursor: pointer; font: inherit; font-size: 13.5px; font-weight: 600;
+         color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent2)); white-space: nowrap; box-shadow: 0 8px 18px -12px var(--accent); transition: transform .1s, box-shadow .15s; }
+  .btn:hover { box-shadow: 0 10px 22px -10px var(--accent); } .btn:active { transform: translateY(1px); }
+  .btn.ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--line); box-shadow: none; } .btn.ghost:hover { background: var(--surface2); }
+  .btn.sm { padding: 6px 11px; font-size: 12.5px; border-radius: 10px; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  a.btn { text-decoration: none; }
+  select, textarea, input[type=text], input[type=number], input[type=password], input[type=search] {
+    font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; transition: border-color .15s, box-shadow .15s; }
+  select:focus, textarea:focus, input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent); }
+  textarea { width: 100%; resize: vertical; min-height: 92px; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 650; padding: 3px 9px; border-radius: 99px; white-space: nowrap;
+          background: color-mix(in srgb, var(--b, var(--muted)) 13%, transparent); color: var(--b, var(--muted)); }
+  .chip.dotc::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .dot { width: 38px; height: 38px; border-radius: 12px; flex: none; display: grid; place-items: center; background: #fff; box-shadow: 0 0 0 1px rgba(20,18,42,.08), 0 4px 10px -6px rgba(20,18,42,.3); }
+  .dot img { width: 66%; height: 66%; object-fit: contain; } .dot.s { width: 28px; height: 28px; border-radius: 9px; }
+  .sw { width: 42px; height: 24px; border-radius: 99px; border: 0; background: var(--line); position: relative; cursor: pointer; flex: none; transition: background .2s; }
+  .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s cubic-bezier(.3,1.4,.6,1); }
+  .sw[aria-checked="true"] { background: linear-gradient(135deg, var(--accent), var(--accent2)); } .sw[aria-checked="true"]::after { transform: translateX(18px); }
+  .sw:disabled { opacity: .5; cursor: wait; }
+  /* period: presets, or From / To dates */
+  .period { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  #fModel { max-width: 230px; } #fModel.on { box-shadow: 0 0 0 2px #fff inset; font-weight: 700; }
+  .period .dates { display: inline-flex; gap: 6px; align-items: center; color: #fff; font-size: 12.5px; }
+  input.glass[type=date] { padding: 8px 10px; color-scheme: dark; }
+  /* Users: AI use per person */
+  .utools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  .utools .note { color: var(--muted); font-size: 12.5px; margin-left: auto; }
+  .who { display: flex; flex-direction: column; min-width: 0; } .who b { font-weight: 650; } .who small { color: var(--faint); font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+  .share { display: inline-block; width: 70px; height: 6px; border-radius: 6px; background: var(--surface2); overflow: hidden; vertical-align: middle; margin-right: 6px; }
+  .share i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--cyan)); border-radius: 6px; }
+  table.cards tr.urow { cursor: pointer; } table.cards tr.urow:hover td { background: var(--surface2); }
+  table.cards tr.urow .chev { transition: transform .15s; color: var(--faint); } table.cards tr.urow.open .chev { transform: rotate(90deg); }
+  tr.udetail td { background: var(--surface2); padding: 12px 14px !important; }
+  .ugrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .ugrid h4 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .ugrid .li { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; padding: 3px 0; border-bottom: 1px dashed var(--line); }
+  .ugrid .li span:last-child { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  @media (max-width: 760px) { .ugrid { grid-template-columns: 1fr; } .utools .note { margin-left: 0; } table.cards tr.udetail { display: block; } }
+  /* Allowances: dashboard + inbox */
+  .alhero { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  .alhero > .grow { flex: 1 1 280px; min-width: 0; }                    /* the heading takes its own line on phones */
+  .alhero h2 { margin: 0; font-size: 20px; letter-spacing: -.02em; } .alhero p { margin: 2px 0 0; color: var(--muted); font-size: 13.5px; }
+  .scopes { display: inline-flex; padding: 4px; gap: 4px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+  .scopes button { display: inline-flex; align-items: center; gap: 7px; border: 0; background: none; font: inherit; font-size: 13.5px; font-weight: 650; color: var(--muted);
+                   padding: 8px 14px; border-radius: 10px; cursor: pointer; transition: background .15s, color .15s; }
+  .scopes button.on { color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent2)); box-shadow: 0 8px 18px -10px var(--accent); }
+  .scopes em, .alnav .bad { font-style: normal; font-size: 11px; font-weight: 800; min-width: 18px; padding: 1px 6px; border-radius: 99px; background: var(--no); color: #fff; text-align: center; }
+  .altiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .atile { position: relative; overflow: hidden; text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: 18px; padding: 15px 16px;
+           box-shadow: var(--shadow); font: inherit; color: var(--ink); cursor: pointer; transition: transform .15s, box-shadow .15s, border-color .15s; }
+  .atile:hover { transform: translateY(-2px); box-shadow: var(--lift); border-color: color-mix(in srgb, var(--c) 40%, var(--line)); }
+  .atile.static { cursor: default; } .atile.static:hover { transform: none; box-shadow: var(--shadow); border-color: var(--line); }
+  .atile .ic { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); }
+  .atile b { display: block; font-size: 28px; line-height: 1.1; letter-spacing: -.03em; margin-top: 10px; font-variant-numeric: tabular-nums; }
+  .atile span { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+  .atile::after { content: ""; position: absolute; right: -28px; top: -28px; width: 100px; height: 100px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--c) 18%, transparent), transparent 70%); }
+  .atile.hot { border-color: color-mix(in srgb, var(--c) 45%, var(--line)); }
+  .alcard { padding: 0; overflow: visible; }
+  .alnav { display: flex; gap: 2px; align-items: center; padding: 8px 10px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .alnav button { display: inline-flex; align-items: center; gap: 7px; border: 0; background: none; font: inherit; font-size: 13.5px; font-weight: 650; color: var(--muted);
+                  padding: 10px 12px 11px; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .alnav button.on { color: var(--ink); border-bottom-color: var(--accent); } .alnav button:hover { color: var(--ink); }
+  .alnav span:not(.bad):not(.alwhen) { font-size: 11px; color: var(--faint); font-weight: 700; }
+  .alwhen { margin-left: auto; font-size: 12.5px; color: var(--muted); padding: 0 6px 6px; display: inline-flex; gap: 6px; align-items: center; }
+  .alwhen b { color: var(--ink); }
+  [data-view] { padding: 14px 16px 16px; }
+  .altools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chips button { border: 1px solid var(--line); background: var(--surface); font: inherit; font-size: 12.5px; font-weight: 600; color: var(--muted); padding: 5px 11px; border-radius: 99px; cursor: pointer; }
+  .chips button.on { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); background: color-mix(in srgb, var(--accent) 9%, transparent); }
+  .chips button small { font-weight: 800; margin-left: 3px; }
+  .alpick { position: relative; min-width: 200px; flex: 0 1 260px; margin-left: auto; } .alpick .search { max-width: none; }
+  .alsugg { position: absolute; z-index: 15; left: 0; right: 0; top: calc(100% + 4px); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--lift); overflow: hidden; }
+  .alsugg button { display: flex; flex-direction: column; align-items: flex-start; width: 100%; border: 0; background: none; padding: 8px 12px; font: inherit; color: var(--ink); cursor: pointer; text-align: left; }
+  .alsugg button:hover, .alsugg button:focus { background: var(--surface2); outline: none; } .alsugg small { color: var(--faint); font-size: 12px; } .alsugg .none { padding: 10px 12px; color: var(--muted); font-size: 13px; }
+  table.alt { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13.5px; }
+  table.alt th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--faint); font-weight: 700; padding: 6px 10px; }
+  table.alt td { padding: 10px; border-top: 1px solid var(--line); vertical-align: middle; }
+  table.alt tr.prow { cursor: pointer; } table.alt tr.prow:hover td { background: var(--surface2); }
+  table.alt tr.sel td { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+  table.alt .ck { width: 34px; } .ck input { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+  .use { display: grid; gap: 5px; min-width: 170px; max-width: 280px; }
+  .use .top { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; font-variant-numeric: tabular-nums; } .use .top b { font-weight: 700; }
+  .bar { height: 7px; border-radius: 7px; background: var(--surface2); overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 7px; background: linear-gradient(90deg, var(--ok), color-mix(in srgb, var(--ok) 70%, var(--cyan))); transition: width .4s ease; }
+  .bar i.warn { background: linear-gradient(90deg, var(--warn), color-mix(in srgb, var(--warn) 70%, var(--no))); } .bar i.full { background: var(--no); }
+  .tag { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--surface2); color: var(--muted); white-space: nowrap; }
+  .tag.custom { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); } .tag.blocked { background: color-mix(in srgb, var(--no) 12%, transparent); color: var(--no); }
+  .tag.unl { background: color-mix(in srgb, var(--cyan) 14%, transparent); color: var(--cyan); } .tag.plus { background: color-mix(in srgb, var(--ok) 14%, transparent); color: var(--ok); }
+  .tag.req { background: color-mix(in srgb, var(--warn) 15%, transparent); color: var(--warn); }
+  .muted { color: var(--faint); font-size: 12px; }
+  /* requests */
+  .rlist { display: grid; gap: 10px; }
+  .rcard { display: grid; grid-template-columns: 26px minmax(0, 1.3fr) minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 13px 14px; border-radius: 16px;
+           border: 1px solid var(--line); background: var(--surface); transition: border-color .15s, box-shadow .15s; }
+  .rcard:hover { box-shadow: var(--shadow); } .rcard.sel { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); background: color-mix(in srgb, var(--accent) 5%, var(--surface)); }
+  .rcard .amt { font-size: 20px; font-weight: 750; letter-spacing: -.02em; font-variant-numeric: tabular-nums; } .rcard .amt small { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .dreq { padding: 12px 14px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--warn) 35%, var(--line)); background: color-mix(in srgb, var(--warn) 6%, var(--surface)); }
+  .rcard .amt, .dreq .amt { font-size: 20px; font-weight: 750; letter-spacing: -.02em; font-variant-numeric: tabular-nums; } .dreq .amt small { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .dreq .why { color: var(--muted); font-size: 13px; font-style: italic; } .dreq .acts { display: flex; gap: 6px; }
+  .rcard .why { color: var(--muted); font-size: 13px; font-style: italic; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .rcard .acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .btn.ok { background: linear-gradient(135deg, var(--ok), color-mix(in srgb, var(--ok) 70%, var(--cyan))); } .btn.ok:hover { box-shadow: 0 10px 22px -10px var(--ok); }
+  .btn.no { background: var(--surface); color: var(--no); border: 1px solid color-mix(in srgb, var(--no) 35%, var(--line)); box-shadow: none; } .btn.no:hover { background: color-mix(in srgb, var(--no) 8%, transparent); box-shadow: none; }
+  .done { font-size: 12.5px; color: var(--muted); text-align: right; } .done b.ok { color: var(--ok); } .done b.no { color: var(--no); }
+  /* bulk bar */
+  .bulk { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 30; width: min(1100px, calc(100vw - 24px)); display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+          padding: 10px 12px; border-radius: 18px; background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(14px); border: 1px solid var(--line); box-shadow: var(--lift); animation: rise .2s ease; }
+  .bulk .n { font-weight: 750; padding: 0 6px; } .bulk .sp { flex: 1; }
+  .bulk input[type=number] { width: 130px; } .bulk select, .bulk input { padding: 6px 10px; font-size: 13px; }
+  .bulk .note2 { width: 200px; }
+  /* settings */
+  .sets { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .sgroup { display: grid; gap: 10px; align-content: start; }
+  .sgroup h3 { margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .sgroup .line { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .sgroup input[type=number] { width: 150px; } .sgroup input[type=date] { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 7px 10px; }
+  .sgroup textarea { min-height: 70px; font-size: 13.5px; }
+  .hint { font-size: 12.5px; color: var(--muted); } .hint code { font-size: 12px; background: var(--surface2); padding: 1px 5px; border-radius: 6px; }
+  .rchips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .rchips button { border: 1px solid var(--line); background: var(--surface); font: inherit; font-size: 13px; font-weight: 650; color: var(--muted); padding: 7px 12px; border-radius: 12px; cursor: pointer; transition: all .15s; }
+  .rchips button.on { color: #fff; border-color: transparent; background: linear-gradient(135deg, var(--accent), var(--accent2)); box-shadow: 0 8px 16px -10px var(--accent); }
+  .rchips .sep { width: 1px; background: var(--line); margin: 2px 4px; }
+  .nextbox { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 14px; background: var(--surface2); font-size: 13px; }
+  .nextbox .ic { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); flex: none; }
+  .preview { font-size: 13px; padding: 12px 14px; border-radius: 14px; background: var(--surface2); border-left: 3px solid var(--accent); }
+  .chk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); font-weight: 600; cursor: pointer; } .chk input { accent-color: var(--accent); }
+  .sfoot { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+  /* person drawer */
+  .scrim { position: fixed; inset: 0; z-index: 40; background: rgba(10,8,30,.35); backdrop-filter: blur(2px); animation: rise .15s ease; }
+  .drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 41; width: min(440px, 100vw); background: var(--surface); border-left: 1px solid var(--line); box-shadow: var(--lift);
+            overflow-y: auto; padding: 20px; display: grid; gap: 16px; align-content: start; animation: slidein .22s ease; }
+  @keyframes slidein { from { transform: translateX(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .drawer .dh { display: flex; gap: 12px; align-items: center; }
+  .avatar { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--accent), var(--cyan)); flex: none; }
+  .drawer .dh b { font-size: 16px; display: block; } .drawer .dh small { color: var(--muted); }
+  .drawer .x { margin-left: auto; border: 0; background: var(--surface2); width: 34px; height: 34px; border-radius: 10px; cursor: pointer; color: var(--muted); display: grid; place-items: center; }
+  .gauge { display: flex; gap: 18px; align-items: center; padding: 14px; border-radius: 16px; background: var(--surface2); }
+  .ring { --p: 0; --rc: var(--ok); width: 92px; height: 92px; border-radius: 50%; flex: none; display: grid; place-items: center;
+          background: conic-gradient(var(--rc) calc(var(--p) * 1%), color-mix(in srgb, var(--ink) 8%, transparent) 0); }
+  .ring > div { width: 72px; height: 72px; border-radius: 50%; background: var(--surface2); display: grid; place-items: center; text-align: center; }
+  .ring b { font-size: 19px; line-height: 1; } .ring small { font-size: 10.5px; color: var(--muted); font-weight: 600; }
+  .gauge dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; font-size: 13px; } .gauge dt { color: var(--muted); } .gauge dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .dsec { display: grid; gap: 8px; } .dsec h4 { margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .dsec .line { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } .dsec input[type=number] { width: 150px; }
+  .modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .modes button { border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 9px 4px; font: inherit; font-size: 12.5px; font-weight: 650; color: var(--muted); cursor: pointer; }
+  .modes button.on { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent); }
+  .hist { display: grid; gap: 6px; } .hist div { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; padding: 7px 10px; border-radius: 10px; background: var(--surface2); }
+  @media (max-width: 980px) { .altiles { grid-template-columns: repeat(2, 1fr); } .sets { grid-template-columns: 1fr; } .rcard { grid-template-columns: 26px 1fr; } .rcard > :nth-child(n+3) { grid-column: 2; } .rcard .acts { justify-content: flex-start; } }
+  @media (max-width: 640px) {
+    .alpick { margin-left: 0; flex-basis: 100%; } .alwhen { margin-left: 0; width: 100%; padding-top: 4px; }
+    table.alt thead { display: none; } table.alt, table.alt tbody, table.alt tr, table.alt td { display: block; }
+    table.alt tr { display: grid; grid-template-columns: 30px 1fr; gap: 6px 8px; padding: 10px 4px; border-top: 1px solid var(--line); } table.alt td { border: 0; padding: 0; }
+    table.alt td:nth-child(n+3) { grid-column: 2; } .use { max-width: none; }
+    .bulk { bottom: 10px; } .bulk .note2 { width: 100%; }
+  }
+  .seg { display: inline-flex; padding: 3px; border-radius: 11px; background: var(--surface2); gap: 2px; flex-wrap: wrap; }
+  .seg button { border: 0; background: none; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--muted); padding: 5px 11px; border-radius: 9px; cursor: pointer; }
+  .seg button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .seg button small { color: var(--faint); font-weight: 700; margin-left: 2px; }
+  .note { font-size: 12.5px; padding: 7px 10px; border-radius: 10px; } .note.ok { background: color-mix(in srgb, var(--ok) 12%, transparent); color: var(--ok); }
+  .note.bad { background: color-mix(in srgb, var(--no) 10%, transparent); color: var(--no); }
+  .empty { color: var(--muted); font-size: 13.5px; padding: 18px 0; text-align: center; }
+  .banner { padding: 12px 16px; border-radius: 14px; margin-top: 14px; background: color-mix(in srgb, var(--warn) 12%, var(--surface)); border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent); font-size: 14px; }
+  .err { color: var(--no); font-size: 13px; margin-top: 8px; }
+  .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: 14px; z-index: 40;
+           box-shadow: var(--lift); animation: rise .2s ease; }
+
+  /* stats */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .stat { position: relative; overflow: hidden; padding: 16px 18px; }
+  .stat .ic { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; color: var(--c); background: color-mix(in srgb, var(--c) 13%, transparent); }
+  .stat span { font-size: 12.5px; color: var(--muted); font-weight: 600; display: block; margin-top: 12px; }
+  .stat b { display: block; font-size: 30px; line-height: 1.1; letter-spacing: -.03em; margin-top: 2px; }
+  .stat small { color: var(--muted); font-size: 12.5px; }
+  .stat::after { content: ""; position: absolute; right: -30px; top: -30px; width: 110px; height: 110px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--c) 16%, transparent), transparent 70%); }
+
+  /* levels */
+  .lv { display: grid; grid-template-columns: 84px 1fr 40px; gap: 10px; align-items: center; font-size: 13px; margin-top: 10px; }
+  .lv .track { height: 10px; border-radius: 99px; background: var(--surface2); overflow: hidden; }
+  .lv .fill { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--cyan)); transition: width .5s ease; }
+  .lv .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 650; }
+  dl.how { display: grid; grid-template-columns: auto 1fr; gap: 0; margin: 0; font-size: 13.5px; }
+  dl.how dt, dl.how dd { padding: 9px 0; border-top: 1px solid var(--line); margin: 0; } dl.how dt { color: var(--muted); padding-right: 18px; }
+  dl.how dt:first-of-type, dl.how dt:first-of-type + dd { border-top: 0; }
+
+  /* tables */
+  table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13.5px; }
+  th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--faint); font-weight: 700; padding: 8px 12px; }
+  td { padding: 11px 12px; border-top: 1px solid var(--line); vertical-align: middle; }
+  tbody tr { transition: background .12s; } tbody tr:hover td { background: var(--surface2); }
+  tbody tr:hover td:first-child { border-radius: 10px 0 0 10px; } tbody tr:hover td:last-child { border-radius: 0 10px 10px 0; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tablewrap { overflow-x: auto; margin: 0 -8px; }
+
+  /* agents */
+  .agents { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; align-items: start; }
+  .agent { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 20px; padding: 18px; display: grid; gap: 12px; align-content: start; background: var(--surface);
+           box-shadow: var(--shadow); transition: box-shadow .2s, transform .2s; }
+  .agent:hover { box-shadow: var(--lift); }
+  .agent::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--pc); }
+  .agent::after { content: ""; position: absolute; right: -60px; top: -60px; width: 180px; height: 180px; border-radius: 50%; pointer-events: none;
+                  background: radial-gradient(circle, color-mix(in srgb, var(--pc) 14%, transparent), transparent 70%); }
+  .agent.off { background: var(--surface2); } .agent.off::before { background: var(--line); } .agent.off::after { display: none; }
+  .agent.off .dot { filter: grayscale(1); opacity: .7; }
+  .agent .hd { display: flex; align-items: center; gap: 12px; position: relative; z-index: 1; }
+  .agent .hd b { display: block; font-size: 15.5px; letter-spacing: -.01em; } .agent .hd small { color: var(--muted); font-size: 12.5px; }
+  .agent .line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--muted); padding-top: 12px; border-top: 1px dashed var(--line); }
+  .agent .line > b { color: var(--ink); font-weight: 650; min-width: 104px; }
+  .agent .form { display: grid; gap: 9px; padding: 12px; border-radius: 14px; background: var(--surface2); }
+  .agent.off .form { background: var(--surface); }
+  .agent .form label { display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+  .agent .form input { width: 100%; }
+  .agent .acts { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  /* models */
+  .mtools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+  .search { position: relative; flex: 1; min-width: 200px; max-width: 320px; }
+  .search .i { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--faint); }
+  .search input { width: 100%; padding-left: 34px; }
+  .mgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .mgroup { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; margin-top: 6px; font-weight: 700; font-size: 14px; }
+  .mgroup:first-child { margin-top: 0; } .mgroup small { color: var(--faint); font-weight: 600; }
+  .mgroup::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .mcard { position: relative; border: 1px solid var(--line); border-radius: 16px; padding: 14px 14px 12px; background: var(--surface); display: grid; gap: 9px; align-content: start;
+           box-shadow: var(--shadow); transition: box-shadow .2s, opacity .2s; border-left: 3px solid var(--pc); }
+  .mcard:hover { box-shadow: var(--lift); }
+  .mcard.off { background: var(--surface2); border-left-color: var(--line); }
+  .mcard.off .mbody { opacity: .55; }
+  .mcard .top { display: flex; align-items: flex-start; gap: 10px; }
+  .mcard .nm { font-weight: 700; font-size: 14px; overflow-wrap: anywhere; }
+  .mcard .id { color: var(--faint); font-size: 12px; overflow-wrap: anywhere; }
+  .mcard .desc { color: var(--muted); font-size: 12.5px; margin: 0; }
+  .mcard .tags { display: flex; gap: 5px; flex-wrap: wrap; }
+  .lvl { font-size: 11.5px; font-weight: 650; padding: 2px 8px; border-radius: 7px; background: var(--surface2); color: var(--ink); border: 1px solid var(--line); }
+  .mcard.off .lvl { background: var(--surface); }
+  .lvrow { display: grid; gap: 5px; }
+  .lvhd { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--faint); }
+  button.lvt { cursor: pointer; display: inline-flex; align-items: center; gap: 4px; color: var(--muted); background: var(--surface); border-style: dashed; font: inherit; font-size: 11.5px; font-weight: 650; }
+  button.lvt:hover { border-color: var(--c1); color: var(--ink); }
+  button.lvt.on, .mcard.off button.lvt.on { color: #fff; border: 1px solid transparent; background: linear-gradient(135deg, var(--c1), var(--c2)); }
+  button.lvt:disabled { opacity: .6; cursor: progress; }
+  button.lvt:focus-visible { outline: 2px solid var(--c1); outline-offset: 2px; }
+  .mcard.off .mbody .lvrow { opacity: 1; }
+  .acc { display: flex; align-items: center; gap: 8px; width: 100%; border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 6px 8px 6px 10px; font: inherit; font-size: 13px; color: var(--ink); cursor: pointer; text-align: left; }
+  .acc:hover, .acc:focus-visible { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); outline: none; }
+  .acc .grow { min-width: 0; } .acc small { display: block; color: var(--faint); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .acc.lim { border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); background: color-mix(in srgb, var(--warn) 6%, var(--surface)); }
+  .acc.lim > svg:first-child { color: var(--warn); } .acc > svg:first-child { color: var(--accent); flex: none; }
+  .accform { display: grid; gap: 8px; padding: 10px; border-radius: 12px; background: var(--surface2); }
+  .accform .opts { display: flex; gap: 6px; flex-wrap: wrap; }
+  .accform .opts label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; border: 1px solid var(--line); background: var(--surface); padding: 5px 10px; border-radius: 99px; cursor: pointer; }
+  .accform .opts label:has(input:checked) { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); background: color-mix(in srgb, var(--accent) 9%, var(--surface)); }
+  .accform .opts input { accent-color: var(--accent); margin: 0; }
+  .accform .onlyp { display: grid; gap: 8px; } .accform.all .onlyp { display: none; }
+  .accpick { position: relative; } .accpick .search { max-width: none; width: 100%; }
+  .accppl { display: flex; gap: 5px; flex-wrap: wrap; }
+  .accppl .pp { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; font-size: 12.5px; font-weight: 600; padding: 3px 4px 3px 9px; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); }
+  .accppl .pp span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .accppl .pp button { border: 0; background: none; padding: 2px; border-radius: 99px; color: var(--faint); cursor: pointer; display: grid; place-items: center; }
+  .accppl .pp button:hover { color: var(--no); background: color-mix(in srgb, var(--no) 10%, transparent); }
+  .accppl .none { font-size: 12.5px; color: var(--muted); }
+  .accnote { font-size: 12px; color: var(--muted); }
+  .linkbtn { justify-self: start; border: 0; background: none; padding: 0; font: inherit; font-size: 12px; color: var(--accent); cursor: pointer; text-decoration: underline; }
+  .cap .assignbtn { justify-self: start; }
+  .cap .assign { display: grid; gap: 8px; padding: 10px; border-radius: 12px; background: var(--surface2); border: 1px solid var(--line); }
+  .cap .assign .ahead { display: grid; gap: 1px; font-size: 13px; } .cap .assign .ahead small { color: var(--muted); font-size: 11.5px; }
+  .cap .alist { display: grid; gap: 2px; max-height: 260px; overflow-y: auto; }
+  .cap .alist label { display: flex; align-items: center; gap: 8px; padding: 6px 7px; border-radius: 8px; font-size: 12.5px; cursor: pointer; }
+  .cap .alist label:hover { background: var(--surface); }
+  .cap .alist label.off { color: var(--faint); }
+  .cap .alist .mono { color: var(--faint); font-size: 11px; }
+  .cap .alist input { accent-color: var(--c1); }
+  .cap .assign .err { color: var(--bad, #dc2626); font-size: 12px; }
+  .mcard .foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); padding-top: 9px; border-top: 1px dashed var(--line); }
+  .mcard .foot b { color: var(--ink); font-weight: 650; font-variant-numeric: tabular-nums; }
+  .mform { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 16px; border-radius: 16px; background: var(--surface2); margin-bottom: 16px; border: 1px solid var(--line); }
+  .mform h3 { grid-column: 1 / -1; margin: 0; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+  .mform label, .mform fieldset { display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); font-weight: 600; margin: 0; align-content: start; }
+  .mform fieldset { border: 0; padding: 0; } .mform legend { padding: 0; margin-bottom: 5px; }
+  .mform .wide { grid-column: 1 / -1; }
+  .mform input, .mform select { width: 100%; font-weight: 400; }
+  .checks { display: flex; flex-wrap: wrap; gap: 6px; }
+  .checks label { display: inline-flex; flex-direction: row; align-items: center; gap: 6px; font-weight: 550; color: var(--ink); background: var(--surface); border: 1px solid var(--line);
+                  border-radius: 99px; padding: 5px 12px; cursor: pointer; transition: border-color .15s, background .15s; }
+  .checks label:has(input:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+  .checks input { width: auto; accent-color: var(--accent); margin: 0; }
+  .mform .hint { font-weight: 400; color: var(--faint); font-size: 11.5px; }
+
+  /* capabilities */
+  .caps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .cap { border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: grid; gap: 9px; align-content: start; background: var(--surface); position: relative; overflow: hidden; }
+  .cap::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, var(--c1), var(--c2)); }
+  .cap.hid { background: var(--surface2); } .cap.hid::before { background: var(--line); }
+  .cap .ct { display: flex; align-items: center; gap: 9px; }
+  .capic { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, var(--c1), var(--c2)); flex: none; }
+  .cap.hid .capic { filter: grayscale(1); opacity: .6; }
+  .cap input[type=text] { width: 100%; padding: 6px 10px; }
+  .cap input.cl { font-weight: 700; font-size: 15px; }
+  .cap .lvlname { font-size: 11px; color: var(--faint); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+  .cap .serving { display: flex; flex-wrap: wrap; gap: 4px; }
+  .cap .serving span { font-size: 11.5px; padding: 2px 7px; border-radius: 7px; background: var(--surface2); border: 1px solid var(--line); }
+  .cap .foot { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); padding-top: 9px; border-top: 1px dashed var(--line); }
+  .c-simple { --c1: #06b6d4; --c2: #0ea5e9; } .c-moderate { --c1: #6366f1; --c2: #8b5cf6; } .c-complex { --c1: #8b5cf6; --c2: #d946ef; } .c-expert { --c1: #f59e0b; --c2: #ef4444; }
+  @media (max-width: 1100px) { .caps { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 640px) { .caps { grid-template-columns: 1fr; } }
+
+  .mcard .pub { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 12px; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 8%, var(--surface)), var(--surface2)); }
+  .mcard .pub b { display: block; font-size: 13.5px; } .mcard .pub small { color: var(--muted); font-size: 12px; display: block; }
+  .pubic { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); flex: none; }
+  .pubform { display: grid; gap: 8px; padding: 10px; border-radius: 12px; background: var(--surface2); }
+  .pubform label { display: grid; gap: 3px; font-size: 12px; color: var(--muted); font-weight: 600; } .pubform input { width: 100%; padding: 6px 10px; }
+  .cap .serving > span { display: inline-flex; gap: 5px; align-items: baseline; }
+
+  /* routing preview */
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+  .result { margin-top: 14px; padding: 14px 16px; border-radius: 16px; font-size: 13.5px; border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--line));
+            background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 7%, var(--surface)), var(--surface)); }
+  .result h3 { margin: 0 0 6px; font-size: 15px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .result ol { margin: 6px 0 0; padding-left: 20px; } .result p { margin: 4px 0; }
+
+  @media (max-width: 980px) { .stats { grid-template-columns: repeat(2, 1fr); } .cols, .agents { grid-template-columns: 1fr; } .mform { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 640px) {
+    .wrap { padding: 12px 12px 50px; }
+    .hero { padding: 18px; border-radius: 20px; } .hero h1 { font-size: 22px; } .hero .logo { width: 44px; height: 44px; }
+    .hero .acts { width: 100%; display: flex; gap: 8px; } .hero .acts select { flex: 1; }
+    .stat b { font-size: 24px; } .card { padding: 16px; border-radius: 18px; }
+    .mform { grid-template-columns: 1fr; } .search { max-width: none; }
+    .agent .line > b { min-width: 0; flex-basis: 100%; }
+    table.cards, table.cards tbody, table.cards tr, table.cards td { display: block; }
+    table.cards thead { display: none; }
+    table.cards tr { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 11px 8px; border-top: 1px solid var(--line); }
+    table.cards tbody tr:first-child { border-top: 0; }
+    table.cards td { border: 0; padding: 0; background: none !important; } table.cards td:first-child { flex-basis: 100%; font-weight: 650; }
+    table.cards td.num { text-align: left; } table.cards td[data-l]::before { content: attr(data-l) ": "; color: var(--faint); font-weight: 400; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+__ICONS__
+<div class="wrap">
+  <header class="hero">
+    <div class="row1">
+      <div class="logo"><svg class="i lg"><use href="#i-sparkles"/></svg></div>
+      <div class="grow"><h1>AI models</h1><p>VIRA answers each request with the model best suited to it, across Claude, OpenAI, Gemini and Bedrock, and moves to the next model when one fails.</p></div>
+      <div class="acts" style="display:flex;gap:8px">
+        <div class="period"><select id="days" class="glass" aria-label="Period"><option value="today">Today</option><option value="yesterday">Yesterday</option>
+          <option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option><option value="month">This month</option><option value="custom">Custom dates…</option></select>
+          <span class="dates" id="dates" hidden><input type="date" class="glass" id="dFrom" aria-label="From"> – <input type="date" class="glass" id="dTo" aria-label="To"></span>
+          <select id="fModel" class="glass" aria-label="Model" title="Show usage for one model"><option value="">All models</option></select></div>
+        <button class="glass" type="button" id="refresh"><svg class="i sm"><use href="#i-rotate-ccw"/></svg>Refresh</button>
+      </div>
+    </div>
+    <div class="pills" id="pills"></div>
+  </header>
+  <div id="banner"></div>
+
+  <nav class="tabs"><div class="tabbar" role="tablist" id="tabbar">
+    <button class="tab" role="tab" data-tab="overview"><svg class="i sm"><use href="#i-layout-dashboard"/></svg>Overview</button>
+    <button class="tab" role="tab" data-tab="agents"><svg class="i sm"><use href="#i-key-round"/></svg>Agents <span class="count" id="cAgents"></span></button>
+    <button class="tab" role="tab" data-tab="models"><svg class="i sm"><use href="#i-list"/></svg>Models <span class="count" id="cModels"></span></button>
+    <button class="tab" role="tab" data-tab="routing"><svg class="i sm"><use href="#i-repeat"/></svg>Routing</button>
+    <button class="tab" role="tab" data-tab="activity"><svg class="i sm"><use href="#i-activity"/></svg>Activity <span class="count" id="cActivity"></span></button>
+    <button class="tab" role="tab" data-tab="users"><svg class="i sm"><use href="#i-users"/></svg>Users <span class="count" id="cUsers"></span></button>
+    <button class="tab" role="tab" data-tab="allowances"><svg class="i sm"><use href="#i-calculator"/></svg>Allowances <span class="count alert" id="cAllow" hidden></span></button>
+  </div></nav>
+
+  <section class="pane" data-pane="overview">
+    <div class="stats" id="stats"></div>
+    <div class="cols">
+      <div class="card"><h2><span class="hicon"><svg class="i sm"><use href="#i-trending-up"/></svg></span>Answers by model</h2><p class="sub" id="byModelSub"></p><div class="tablewrap" id="byModel"></div></div>
+      <div class="card"><h2><span class="hicon"><svg class="i sm"><use href="#i-filter"/></svg></span>Requests by level</h2><p class="sub">How hard VIRA rated each request in this period.</p><div id="levels"></div></div>
+    </div>
+    <div class="card"><h2><span class="hicon"><svg class="i sm"><use href="#i-plug"/></svg></span>By VIRA feature</h2><p class="sub">Which part of VIRA asked.</p><div class="tablewrap" id="byFeature"></div></div>
+  </section>
+
+  <section class="pane" data-pane="agents" hidden>
+    <div class="shead"><span class="hicon"><svg class="i sm"><use href="#i-key-round"/></svg></span><div class="grow"><h2>Agents</h2>
+      <p class="sub">Set up each AI provider, switch it on or off, and choose who can use it. People only see the agents they're allowed to use; VIRA's Auto choice uses only those too.</p></div></div>
+    <div class="agents" id="provs"></div>
+  </section>
+
+  <section class="pane" data-pane="models" hidden>
+    <div class="card" id="capsSec">
+      <div class="shead"><span class="hicon"><svg class="i sm"><use href="#i-users"/></svg></span><div class="grow"><h2>What people choose</h2>
+        <p class="sub">Next to the message box, people choose Auto or a model by the name it has for them (below each real model), grouped under these capabilities.
+          They never see providers or real model names. Rename a capability, change its description, or hide it with every model in it.</p></div></div>
+      <div class="caps" id="caps"></div>
+    </div>
+    <div class="card" id="modelsSec">
+      <div class="shead"><span class="hicon"><svg class="i sm"><use href="#i-list"/></svg></span><div class="grow"><h2>Models</h2>
+        <p class="sub">Switch a model off and VIRA stops using it straight away. When every model of an agent is off, or the agent is switched off, it's removed from the AI choice next to the message box.
+          Prices are USD per million tokens and only feed ranking and cost estimates.</p></div>
+        <button class="btn" type="button" id="addModel"><svg class="i sm"><use href="#i-plus"/></svg>Add model</button></div>
+      <div id="modelForm"></div>
+      <div class="mtools"><label class="search"><svg class="i sm"><use href="#i-search"/></svg><input type="search" id="mq" placeholder="Search models" aria-label="Search models"></label>
+        <div class="seg" id="mfilter"></div></div>
+      <div id="catalogue"></div>
+    </div>
+  </section>
+
+  <section class="pane" data-pane="routing" hidden>
+    <div class="cols">
+      <div class="card"><h2><span class="hicon"><svg class="i sm"><use href="#i-search"/></svg></span>Try routing</h2>
+        <p class="sub">See which model would answer a request, and why. Nothing is answered or sent to a model, except the small rating model when the rules are unsure (Smart).</p>
+        <textarea id="prompt" maxlength="4000" placeholder="e.g. Compare the trade-offs of two backup strategies for our file servers"></textarea>
+        <div class="row">
+          <select id="strategy" aria-label="How to rate"><option value="">Smart (rules, then a small model if unsure)</option><option value="heuristic">Rules only (free)</option><option value="llm">Always ask the small model</option></select>
+          <select id="floor" aria-label="Minimum level"><option value="">Any level</option><option value="moderate">At least moderate (VIRA's chat)</option><option value="complex">At least complex</option></select>
+          <button class="btn" type="button" id="go"><svg class="i sm"><use href="#i-sparkles"/></svg>Preview</button>
+        </div>
+        <div id="out"></div></div>
+      <div class="card"><h2><span class="hicon"><svg class="i sm"><use href="#i-lightbulb"/></svg></span>How VIRA decides</h2>
+        <p class="sub">Rules rate each request; when they're unsure, a small model rates it. The best usable model for that level answers.</p><dl class="how" id="how"></dl></div>
+    </div>
+  </section>
+
+  <section class="pane" data-pane="users" hidden>
+    <div class="card"><h2><span class="hicon"><svg class="i sm"><use href="#i-users"/></svg></span>Usage by user</h2>
+      <p class="sub" id="usersSub">AI answers and estimated cost per person. Click a person to see their models, features and days.</p>
+      <div class="utools"><label class="search"><svg class="i sm"><use href="#i-search"/></svg><input type="search" id="uq" autocomplete="off" placeholder="Search a name or email" aria-label="Search users"></label>
+        <div class="seg" id="usort"><button type="button" data-s="cost" class="on">By cost</button><button type="button" data-s="answers">By answers</button></div>
+        <span class="note" id="unote"></span></div>
+      <div class="tablewrap" id="users"></div></div>
+  </section>
+
+  <section class="pane" data-pane="allowances" hidden>
+    <div class="alhero">
+      <div class="grow"><h2>Token allowances</h2><p>How much AI each person may use, when it refreshes, and requests for more.</p></div>
+      <div class="scopes" id="alScope" role="tablist" aria-label="Where">
+        <button type="button" data-s="internal" class="on"><svg class="i sm"><use href="#i-users"/></svg>Internal VIRA<em id="pInternal" hidden></em></button>
+        <button type="button" data-s="external"><svg class="i sm"><use href="#i-sparkles"/></svg>VIRA External<em id="pExternal" hidden></em></button>
+      </div>
+    </div>
+    <div class="altiles" id="alTiles"></div>
+    <div class="card alcard">
+      <div class="alnav" role="tablist">
+        <button type="button" data-v="people" class="on"><svg class="i sm"><use href="#i-users"/></svg>People <span id="nPeople"></span></button>
+        <button type="button" data-v="requests"><svg class="i sm"><use href="#i-inbox"/></svg>Requests <span class="bad" id="nReq" hidden></span></button>
+        <button type="button" data-v="settings"><svg class="i sm"><use href="#i-settings"/></svg>Settings</button>
+        <span class="alwhen" id="alWhen"></span>
+      </div>
+
+      <div data-view="people">
+        <div class="altools">
+          <label class="search"><svg class="i sm"><use href="#i-search"/></svg><input type="search" id="alQ" autocomplete="off" placeholder="Search a name or email" aria-label="Search people"></label>
+          <div class="chips" id="alFilter">
+            <button type="button" data-f="all" class="on">All</button><button type="button" data-f="near">Near limit</button><button type="button" data-f="out">Used up</button>
+            <button type="button" data-f="own">Own allowance</button><button type="button" data-f="unl">Unlimited</button><button type="button" data-f="blocked">Blocked</button>
+          </div>
+          <div class="alpick"><label class="search"><svg class="i sm"><use href="#i-user-plus"/></svg><input type="search" id="alAdd" autocomplete="off" placeholder="Add a person…" aria-label="Add a person from the company"></label>
+            <div class="alsugg" id="alSugg" hidden></div></div>
+        </div>
+        <div class="tablewrap" id="alPeople"></div>
+      </div>
+
+      <div data-view="requests" hidden>
+        <div class="altools">
+          <div class="seg" id="rStatus"><button type="button" data-st="pending" class="on">Waiting</button><button type="button" data-st="approved">Approved</button><button type="button" data-st="declined">Declined</button><button type="button" data-st="all">All</button></div>
+          <label class="search"><svg class="i sm"><use href="#i-search"/></svg><input type="search" id="rQ" autocomplete="off" placeholder="Search a name or email" aria-label="Search requests"></label>
+        </div>
+        <div id="alReqs"></div>
+      </div>
+
+      <div data-view="settings" hidden><div id="alSet"></div></div>
+    </div>
+
+    <div class="bulk" id="alBulk" hidden></div>
+    <div class="scrim" id="alScrim" hidden></div>
+    <aside class="drawer" id="alDrawer" hidden aria-label="Person"></aside>
+  </section>
+
+  <section class="pane" data-pane="activity" hidden>
+    <div class="card"><h2><span class="hicon"><svg class="i sm"><use href="#i-history"/></svg></span>Latest answers</h2><p class="sub">The last 25 routed answers in the chosen period, and who each was for. The text of conversations is never stored here.</p><div class="tablewrap" id="recent"></div></div>
+  </section>
+</div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const T = s => (window.ViraUI && ViraUI.t) ? ViraUI.t(s) : s;
+try { const t = localStorage.getItem("vira_theme"); if (t && t !== "system") document.documentElement.dataset.theme = t; } catch {}
+const PROV = { anthropic: ["Claude (Anthropic)", "claude", "var(--c-anthropic)", "ANTHROPIC_API_KEY"], openai: ["OpenAI", "openai", "var(--c-openai)", "OPENAI_API_KEY"],
+               gemini: ["Google Gemini", "gemini", "var(--c-gemini)", "GEMINI_API_KEY"], bedrock: ["Amazon Bedrock", "aws", "var(--c-bedrock)", "AWS credentials"] };
+const LEVELS = ["simple", "moderate", "complex", "expert"];
+const money = v => v == null ? "–" : v > 0 && v < 0.0001 ? "< $0.0001" : v < 0.01 ? "$" + v.toFixed(4) : "$" + v.toFixed(2);
+const n = v => (v ?? 0).toLocaleString();
+const when = iso => iso ? new Date(iso).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+const provChip = p => `<span class="chip" style="--b:${(PROV[p] || [])[2] || "var(--muted)"}">${esc(p)}</span>`;
+function toast(t) { document.querySelectorAll(".toast").forEach(x => x.remove()); const e = document.createElement("div"); e.className = "toast"; e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 2600); }
+async function api(path, opts = {}) {
+  const r = await fetch(path, { credentials: "same-origin", headers: opts.body ? { "Content-Type": "application/json" } : {}, ...opts });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || d.error) throw new Error(d.error
+    || (r.status === 401 || r.status === 403 ? T("Your sign-in has ended. Refresh the page and sign in again.")
+      : r.status === 404 ? T("VIRA needs a restart to use this. Restart the VIRA server, then try again.")
+      : T("Something went wrong. Please try again.")));
+  return d;
+}
+
+// ---------------------------------------------------------------- tabs
+const TABS = ["overview", "agents", "models", "routing", "activity", "users", "allowances"];
+function showTab(name, push = true) {
+  if (!TABS.includes(name)) name = "overview";
+  document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
+  document.querySelectorAll("[data-pane]").forEach(p => p.hidden = p.dataset.pane !== name);
+  if (push) history.replaceState(null, "", "#" + name);
+  const b = document.querySelector(`[data-tab="${name}"]`); if (b) b.scrollIntoView({ block: "nearest", inline: "nearest" });
+  if (name === "users") setTimeout(loadUsers);
+  if (name === "allowances") setTimeout(() => loadAllow());
+  setTimeout(() => { try { bulkBar(); } catch {} });
+}
+$("tabbar").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) showTab(b.dataset.tab); });
+window.addEventListener("hashchange", () => showTab(location.hash.slice(1), false));
+showTab(location.hash.slice(1), false);
+
+let S = null;
+async function load() {
+  try { S = await api(`/api/admin/ai-models?${periodQuery()}`); fillModelFilter(); render(); loadUsers(); if (D && location.hash === "#allowances") loadAllow(true); }
+  catch (e) { $("banner").innerHTML = `<div class="banner">${esc(e.message)}</div>`; }
+}
+function render() {
+  const st = S.status, h = S.history, t = h.totals;
+  $("banner").innerHTML = !st.enabled ? `<div class="banner"><b>${esc(T("Routing is turned off"))}</b> (LLM_ROUTER=off). ${esc(T("VIRA calls gemini-3.6-flash directly for every request."))}</div>`
+    : st.error ? `<div class="banner"><b>${esc(T("Routing couldn't start"))}:</b> <span class="mono">${esc(st.error)}</span> ${esc(T("VIRA calls gemini-3.6-flash directly until it's fixed."))}</div>` : "";
+  const provs = Object.values(st.providers || {}), ready = provs.filter(p => p.ready).length;
+  const models = st.models || [], onModels = models.filter(m => m.enabled).length, readyModels = models.filter(m => m.ready).length;
+  const period = T(h.label || $("days").selectedOptions[0].textContent);
+  $("pills").innerHTML = [
+    [st.enabled && !st.error, st.enabled && !st.error ? `${T("Routing on")} · ${({ hybrid: T("Smart rating"), heuristic: T("Rules only"), llm: T("Model rating") })[st.strategy] || st.strategy}` : T("Routing off")],
+    [ready > 0, `${ready} ${T("of")} 4 ${T("agents ready")}`], [readyModels > 0, `${readyModels} ${T("models answering")}`],
+    [true, st.failover && st.failover.enabled ? `${T("Failover up to")} ${st.failover.max_attempts}` : T("Failover off")]]
+    .map(([ok, txt]) => `<span class="pill"><span class="d ${ok ? "" : "off"}"></span>${esc(txt)}</span>`).join("");
+  $("cAgents").textContent = `${ready}/4`; $("cModels").textContent = `${onModels}/${models.length}`; $("cActivity").textContent = n(t.calls);
+  $("stats").innerHTML = [["Answers", n(t.calls), t.chosen ? `${period} · ${n(t.chosen)} ${T("chosen by people")}` : period, "i-message-square", "var(--accent)"],
+    ["Estimated cost", money(t.cost), t.users ? `${money(t.cost_per_user)} ${T("per user")} · ${n(t.users)} ${T(t.users === 1 ? "user" : "users")}` : T("models with prices only"), "i-calculator", "var(--ok)"],
+    ["After failover", n(t.after_failover), t.failed ? `${n(t.failed)} ${T("fell back to VIRA's direct call")}` : T("a provider failed, the next model answered"), "i-repeat", "var(--warn)"],
+    ["Agents ready", `${ready}/4`, ready < 4 ? T("add keys to use more providers") : T("every provider can answer"), "i-shield-check", "var(--cyan)"]]
+    .map(([a, b, c, ic, col]) => `<div class="card stat" style="--c:${col}"><div class="ic"><svg class="i"><use href="#${ic}"/></svg></div><span>${esc(T(a))}</span><b>${esc(b)}</b><small>${esc(c)}</small></div>`).join("");
+  renderAgents();
+  $("how").innerHTML = st.enabled && !st.error ? [["Rating", { hybrid: T("Smart: rules, then a small model when unsure"), heuristic: T("Rules only"), llm: T("A small model rates every request") }[st.strategy] || st.strategy],
+    ["Preference", st.prefer === "cost" ? T("Cheapest suitable model first") : T("First suitable model in router.toml")],
+    ["Failover", st.failover.enabled ? `${T("On")}, ${T("up to")} ${st.failover.max_attempts} ${T("models")}` : T("Off")],
+    ["Rating models", st.classifier_models.join(", ")], ["VIRA's chat", T("At least moderate (it carries VIRA's tool instructions)")]]
+    .map(([a, b]) => `<dt>${esc(T(a))}</dt><dd>${esc(b)}</dd>`).join("") : `<dd class="empty">${esc(T("Routing is off."))}</dd>`;
+  const lv = h.by_level || {}, max = Math.max(1, ...LEVELS.map(l => lv[l] || 0));
+  $("levels").innerHTML = LEVELS.map(l => `<div class="lv"><span>${esc(T(l))}</span><span class="track"><span class="fill" style="width:${(lv[l] || 0) / max * 100}%"></span></span><span class="num">${n(lv[l] || 0)}</span></div>`).join("");
+  $("byModelSub").textContent = `${period}. ${T("Cost is estimated from the model prices.")}`;
+  $("byModel").innerHTML = h.by_model.length ? `<table class="cards"><thead><tr><th>${esc(T("Model"))}</th><th class="num">${esc(T("Answers"))}</th><th class="num">${esc(T("Tokens in / out"))}</th><th class="num">${esc(T("Cost"))}</th><th class="num">${esc(T("Avg time"))}</th></tr></thead><tbody>`
+    + h.by_model.map(r => `<tr><td><span class="mono" data-no-i18n>${esc(r.model)}</span> ${provChip(r.provider)}</td>
+        <td class="num" data-l="${esc(T("Answers"))}">${n(r.calls)}${r.after_failover ? ` <small style="color:var(--warn)">(${n(r.after_failover)} ${esc(T("after failover"))})</small>` : ""}</td>
+        <td class="num" data-l="${esc(T("Tokens"))}">${n(r.input_tokens)} / ${n(r.output_tokens)}</td><td class="num" data-l="${esc(T("Cost"))}">${r.unpriced === r.calls ? "–" : money(r.cost)}</td>
+        <td class="num" data-l="${esc(T("Avg time"))}">${r.avg_ms != null ? (r.avg_ms / 1000).toFixed(1) + " s" : "–"}</td></tr>`).join("") + "</tbody></table>"
+    : `<p class="empty">${esc(T("No answers in this period yet."))}</p>`;
+  $("byFeature").innerHTML = h.by_feature.length ? `<table class="cards"><thead><tr><th>${esc(T("Feature"))}</th><th class="num">${esc(T("Answers"))}</th><th class="num">${esc(T("Cost"))}</th></tr></thead><tbody>`
+    + h.by_feature.map(r => `<tr><td><span class="mono" data-no-i18n>${esc(r.feature)}</span>${r.failed ? ` <span class="chip" style="--b:var(--warn)">${n(r.failed)} ${esc(T("fell back"))}</span>` : ""}</td>
+        <td class="num" data-l="${esc(T("Answers"))}">${n(r.calls)}</td><td class="num" data-l="${esc(T("Cost"))}">${money(r.cost)}</td></tr>`).join("") + "</tbody></table>"
+    : `<p class="empty">${esc(T("No answers in this period yet."))}</p>`;
+  $("recent").innerHTML = h.recent.length ? `<table class="cards"><thead><tr><th>${esc(T("When"))}</th><th>${esc(T("User"))}</th><th>${esc(T("Feature"))}</th><th>${esc(T("Level"))}</th><th>${esc(T("Model"))}</th><th>${esc(T("Chosen by"))}</th><th class="num">${esc(T("Tokens"))}</th><th class="num">${esc(T("Cost"))}</th><th class="num">${esc(T("Time"))}</th></tr></thead><tbody>`
+    + h.recent.map(r => `<tr><td>${esc(when(r.at))}</td><td data-l="${esc(T("User"))}">${whoCell(r.user)}</td><td data-l="${esc(T("Feature"))}"><span class="mono" data-no-i18n>${esc(r.feature || "")}</span></td>
+        <td data-l="${esc(T("Level"))}">${esc(r.level ? T(r.level) : "")}${r.decided_by === "classifier" ? ` <small style="color:var(--faint)">(${esc(T("rated by model"))})</small>` : ""}</td>
+        <td data-l="${esc(T("Model"))}">${r.model ? `<span class="mono" data-no-i18n>${esc(r.model)}</span>` : `<span class="chip" style="--b:var(--no)" title="${esc(r.error || "")}">${esc(T("No model answered"))}</span>`}
+          ${r.failovers ? ` <span class="chip" style="--b:var(--warn)">${esc(T("failover"))} ×${r.failovers}</span>` : ""}${r.finish && r.finish !== "complete" ? ` <span class="chip">${esc(r.finish)}</span>` : ""}</td>
+        <td data-l="${esc(T("Chosen by"))}">${chosenCell(r)}</td>
+        <td class="num" data-l="${esc(T("Tokens"))}">${r.model ? `${n(r.input_tokens)} / ${n(r.output_tokens)}` : "–"}</td><td class="num" data-l="${esc(T("Cost"))}">${money(r.cost)}</td>
+        <td class="num" data-l="${esc(T("Time"))}">${r.ms != null ? (r.ms / 1000).toFixed(1) + " s" : ""}</td></tr>`).join("") + "</tbody></table>"
+    : `<p class="empty">${esc(T("No answers yet."))}</p>`;
+  renderCaps();
+  renderModels();
+}
+
+// ---------------------------------------------------------------- agents: set up, on/off, who can use them
+const EXTRA = { openai: [["base_url", "Base URL (optional)", "https://… for an OpenAI-compatible service, e.g. Azure OpenAI"]],
+                bedrock: [["region", "AWS region", "e.g. eu-west-1"], ["access_key_id", "Access key ID", "AKIA…"]] };
+const KEY_LABEL = { bedrock: "Secret access key" };
+let openForm = null, testNote = {};
+function renderAgents() {
+  const st = S.status, setup = S.setup || {};
+  $("provs").innerHTML = Object.entries(PROV).map(([k, [label, logo, color, envName]]) => {
+    const p = (st.providers || {})[k] || { enabled: false, ready: false, detail: "routing is off" }, c = setup[k] || { key: {}, access: { grants: {} }, options: {} };
+    const on = p.enabled, models = (st.models || []).filter(m => m.provider === k && m.enabled).length;
+    const chip = !on ? `<span class="chip" style="--b:var(--faint)">${esc(T("Off"))}</span>` : p.ready ? `<span class="chip dotc" style="--b:var(--ok)">${esc(T("Ready"))}</span>`
+      : `<span class="chip dotc" style="--b:var(--warn)">${esc(T("Not ready"))}</span>`;
+    const key = c.key.source === "vira" ? `${esc(T("Saved in VIRA"))} <span class="mono">••••${esc(c.key.hint || "")}</span>`
+      : c.key.source === "server" ? esc(T("From the server's settings (.env)")) : `<span style="color:var(--warn)">${esc(T("Not set"))}</span>`;
+    const g = c.access.grants || {}, given = [["user", "person", "people"], ["group", "group", "groups"], ["department", "department", "departments"]]
+      .filter(([t]) => g[t]).map(([t, one, many]) => `${g[t]} ${T(g[t] === 1 ? one : many)}`);
+    if (c.access.roles) given.push(`${c.access.roles} ${T(c.access.roles === 1 ? "role" : "roles")}`);
+    const form = openForm === k ? `<div class="form">
+        <label>${esc(T(KEY_LABEL[k] || "API key"))}<input type="password" id="f_secret" autocomplete="off" placeholder="${esc(T(c.key.source === "vira" ? "Leave empty to keep the saved key" : "Paste the key"))}"></label>
+        ${(EXTRA[k] || []).map(([n, l, ph]) => `<label>${esc(T(l))}<input type="text" id="f_${n}" value="${esc(c.options[n] || "")}" placeholder="${esc(ph)}" autocomplete="off"></label>`).join("")}
+        <div class="acts"><button class="btn sm" type="button" data-save="${k}">${esc(T("Save"))}</button><button class="btn ghost sm" type="button" data-cancel="1">${esc(T("Cancel"))}</button></div>
+        <small style="color:var(--muted)">${esc(T("The key is stored encrypted and never shown again. A key saved here is used instead of"))} <span class="mono">${esc(envName)}</span>.</small></div>` : "";
+    const note = testNote[k] ? `<div class="note ${testNote[k].ok ? "ok" : "bad"}">${esc(testNote[k].message)}</div>` : "";
+    return `<div class="agent ${on ? "" : "off"}" style="--pc:${color}">
+      <div class="hd"><span class="dot"><img src="/static/brand/ai/${logo}.svg" alt=""></span><div class="grow"><b>${esc(label)}</b>
+        <small>${on ? (p.ready ? `${models} ${esc(T("models ready"))}` : esc(p.detail || "")) : esc(T("Switched off: not used by anyone"))}</small></div>${chip}
+        <button class="sw" type="button" role="switch" aria-checked="${on}" data-toggle="${k}" title="${esc(T(on ? "Switch off" : "Switch on"))}" aria-label="${esc(T(on ? "Switch off" : "Switch on"))} ${esc(label)}"></button></div>
+      <div class="line"><b>${esc(T("Key"))}</b><span class="grow">${key}</span>
+        <span class="acts"><button class="btn ghost sm" type="button" data-form="${k}">${esc(T(c.key.source === "vira" ? "Change" : "Add key"))}</button>
+          ${c.key.source === "vira" ? `<button class="btn ghost sm" type="button" data-clear="${k}">${esc(T("Remove"))}</button>` : ""}
+          <button class="btn ghost sm" type="button" data-test="${k}">${esc(T("Test"))}</button></span></div>
+      ${form}${note}
+      <div class="line"><b>${esc(T("Who can use it"))}</b>
+        <span class="seg" data-access="${esc(c.access.module)}"><button type="button" data-r="0" class="${c.access.restricted ? "" : "on"}">${esc(T("Everyone"))}</button><button type="button" data-r="1" class="${c.access.restricted ? "on" : ""}">${esc(T("Only people I choose"))}</button></span>
+        ${c.access.restricted ? `<span>${given.length ? esc(given.join(", ")) : esc(T("Nobody yet"))}</span>` : ""}
+        <a class="btn ghost sm" href="/admin/access#access" target="_self" title="${esc(T("Give it to people, groups or departments, permanently or until a date"))}"><svg class="i sm"><use href="#i-user-plus"/></svg>${esc(T("Give access"))}</a></div>
+    </div>`;
+  }).join("");
+}
+$("provs").addEventListener("click", async e => {
+  const t = e.target;
+  const tg = t.closest("[data-toggle]");
+  if (tg) { const k = tg.dataset.toggle, on = tg.getAttribute("aria-checked") !== "true"; tg.disabled = true; return saveProvider(k, { enabled: on }, on ? `${PROV[k][0]} ${T("switched on")}` : `${PROV[k][0]} ${T("switched off")}`); }
+  const fm = t.closest("[data-form]"); if (fm) { openForm = openForm === fm.dataset.form ? null : fm.dataset.form; renderAgents(); const i = document.getElementById("f_secret"); if (i) i.focus(); return; }
+  if (t.closest("[data-cancel]")) { openForm = null; return renderAgents(); }
+  const sv = t.closest("[data-save]");
+  if (sv) {
+    const k = sv.dataset.save, body = { secret: $("f_secret").value.trim() };
+    if (EXTRA[k]) body.options = Object.fromEntries(EXTRA[k].map(([n]) => [n, document.getElementById("f_" + n).value.trim()]));
+    if (!body.secret && !body.options) return toast(T("Paste the key first."));
+    openForm = null; return saveProvider(k, body, `${PROV[k][0]}: ${T("saved")}`);
+  }
+  const cl = t.closest("[data-clear]");
+  if (cl && confirm(T("Remove the saved key? VIRA will use the server's key, if it has one."))) return saveProvider(cl.dataset.clear, { clear_secret: true }, T("Key removed"));
+  const ts = t.closest("[data-test]");
+  if (ts) {
+    const k = ts.dataset.test; ts.disabled = true; testNote[k] = { ok: true, message: T("Testing…") }; renderAgents();
+    try { testNote[k] = await api(`/api/admin/ai-models/providers/${k}/test`, { method: "POST", body: "{}" }); } catch (err) { testNote[k] = { ok: false, message: err.message }; }
+    return renderAgents();
+  }
+  const sb = t.closest("[data-access] button");
+  if (sb && !sb.classList.contains("on")) {
+    const module = sb.closest("[data-access]").dataset.access, restricted = sb.dataset.r === "1";
+    try {
+      await api(`/api/admin/modules/${module}`, { method: "PUT", body: JSON.stringify({ restricted }) });
+      toast(restricted ? T("Only the people you choose can use it now. Give access in Roles and permissions.") : T("Everyone can use it now."));
+      await load();
+    } catch (err) { toast(err.message); }
+  }
+});
+async function saveProvider(k, body, done) {
+  try { const r = await api(`/api/admin/ai-models/providers/${k}`, { method: "PUT", body: JSON.stringify(body) }); S.status = r.status; S.setup = r.setup; delete testNote[k]; render(); toast(done); }
+  catch (err) { toast(err.message); renderAgents(); }
+}
+
+// ---------------------------------------------------------------- models: on/off, add, change, remove
+const CATS = ["chat", "factual", "writing", "coding", "analysis", "maths", "planning", "other"];
+const EFFORTS = { anthropic: ["low", "medium", "high", "xhigh", "max"], openai: ["none", "minimal", "low", "medium", "high", "xhigh"], gemini: ["minimal", "low", "medium", "high"], bedrock: [] };
+const ID_HINT = { anthropic: "e.g. claude-sonnet-5-5", openai: "e.g. gpt-5-mini", gemini: "e.g. gemini-3.6-flash", bedrock: "e.g. amazon.nova-pro-v1:0" };
+let mForm = null, mFilter = "all", mQuery = "", mPub = null, capEdit = null;
+const levelsChanged = m => !!m.default_levels && m.default_levels.join() !== m.levels.join();
+function modelCard(m) {
+  const st = S.status, prov = (st.providers || {})[m.provider] || {}, [, logo, color] = PROV[m.provider] || [];
+  const status = !m.enabled ? `<span class="chip">${esc(T("Off"))}</span>` : !prov.enabled ? `<span class="chip">${esc(T("Agent switched off"))}</span>`
+    : m.ready ? `<span class="chip dotc" style="--b:var(--ok)">${esc(T("Ready"))}</span>` : `<span class="chip dotc" style="--b:var(--warn)">${esc(T("Agent not ready"))}</span>`;
+  const pr = m.price_per_million_tokens;
+  return `<div class="mcard ${m.enabled ? "" : "off"}" style="--pc:${color || "var(--muted)"}">
+    <div class="top"><span class="dot s"><img src="/static/brand/ai/${logo}.svg" alt=""></span>
+      <div class="grow mbody"><div class="nm mono" data-no-i18n>${esc(m.name)}</div><div class="id mono" data-no-i18n>${esc(m.model)}</div></div>
+      <button class="sw" type="button" role="switch" aria-checked="${m.enabled}" data-mtoggle="${esc(m.name)}" aria-label="${esc(T(m.enabled ? "Switch off" : "Switch on"))} ${esc(m.name)}" title="${esc(T(m.enabled ? "Switch off" : "Switch on"))}"></button></div>
+    ${mPub === m.name ? `<form class="pubform" data-pubform="${esc(m.name)}" autocomplete="off">
+        <label>${esc(T("Name people see"))}<input type="text" name="label" value="${esc(m.label || "")}" maxlength="40" placeholder="${esc(m.default_label || "")}" data-no-i18n></label>
+        <label>${esc(T("Description people see"))}<input type="text" name="blurb" value="${esc(m.blurb || "")}" maxlength="160" placeholder="${esc(m.default_blurb || "")}"></label>
+        <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" type="submit">${esc(T("Save"))}</button><button class="btn ghost sm" type="button" data-pubcancel="1">${esc(T("Cancel"))}</button>
+          <button class="btn ghost sm" type="button" data-pubreset="${esc(m.name)}" title="${esc(m.default_label)}: ${esc(m.default_blurb)}">${esc(T("Use default"))}</button></div>
+        <div class="err" hidden></div></form>`
+      : `<div class="pub"><span class="pubic"><svg class="i sm"><use href="#i-eye"/></svg></span><div class="grow"><b data-no-i18n>${esc(m.label || "")}</b><small>${esc(m.blurb || "")}</small></div>
+        <button class="btn ghost sm" type="button" data-pubedit="${esc(m.name)}" title="${esc(T("Change what people see"))}" aria-label="${esc(T("Change what people see"))}: ${esc(m.name)}"><svg class="i sm"><use href="#i-square-pen"/></svg></button></div>`}
+    <div class="mbody" style="display:grid;gap:8px">
+      ${m.use_for ? `<p class="desc">${esc(m.use_for)}</p>` : ""}
+      <div class="lvrow"><span class="lvhd">${esc(T("Categories"))}</span>
+        <div class="tags" role="group" aria-label="${esc(T("Categories"))}: ${esc(m.name)}">${LEVELS.map(l => { const on = m.levels.includes(l);
+          return `<button type="button" class="lvl lvt c-${l}${on ? " on" : ""}" data-mlevel="${esc(m.name)}" data-l="${l}" aria-pressed="${on}" title="${esc(T(on ? "Answers" : "Doesn't answer"))} ${esc(T(l))} ${esc(T("requests"))} · ${esc(T("tap to change"))}">${on ? `<svg class="i sm"><use href="#i-check"/></svg>` : ""}${esc(capLabel(l))}</button>`; }).join("")}
+          ${m.custom ? `<span class="chip" style="--b:var(--accent)">${esc(T("Added"))}</span>` : ""}</div>
+        ${levelsChanged(m) ? `<button type="button" class="linkbtn" data-mlevelreset="${esc(m.name)}" title="${esc(T("Default"))}: ${esc((m.default_levels || []).map(capLabel).join(", "))}">${esc(T("Use default categories"))}</button>` : ""}</div>
+      <div class="lvrow"><span class="lvhd">${esc(T("Access"))}</span>${mAcc && mAcc.name === m.name ? accessForm(m) : accessRow(m)}</div>
+    </div>
+    <div class="foot">${status}<span class="grow"></span>
+      ${m.effort ? `<span>${esc(T("Effort"))} <b>${esc(m.effort)}</b></span>` : ""}
+      <span>${pr === "unknown" ? esc(T("No price")) : `<b>$${pr.input}</b> / <b>$${pr.output}</b>`}</span>
+      ${m.custom ? `<button class="btn ghost sm" type="button" data-medit="${esc(m.name)}" title="${esc(T("Change"))}" aria-label="${esc(T("Change"))} ${esc(m.name)}"><svg class="i sm"><use href="#i-square-pen"/></svg></button>
+        <button class="btn ghost sm" type="button" data-mdel="${esc(m.name)}" title="${esc(T("Remove"))}" aria-label="${esc(T("Remove"))} ${esc(m.name)}"><svg class="i sm"><use href="#i-trash-2"/></svg></button>` : ""}</div>
+  </div>`;
+}
+// ---- who may use each model: everyone, or only the people chosen (the rest never get it, not even automatically)
+let mAcc = null, accTimer = null, accSeq = 0;
+const accWho = p => p.name || p.email || p.oid;
+function accessRow(m) {
+  const ppl = m.access || [];
+  return ppl.length
+    ? `<button type="button" class="acc lim" data-maccedit="${esc(m.name)}" title="${esc(T("Change who can use it"))}"><svg class="i sm"><use href="#i-lock"/></svg>
+        <span class="grow"><b>${ppl.length} ${esc(T(ppl.length === 1 ? "person" : "people"))}</b><small data-no-i18n>${esc(ppl.slice(0, 3).map(accWho).join(", "))}${ppl.length > 3 ? ` +${ppl.length - 3}` : ""}</small></span>
+        <svg class="i sm"><use href="#i-square-pen"/></svg></button>`
+    : `<button type="button" class="acc" data-maccedit="${esc(m.name)}" title="${esc(T("Change who can use it"))}"><svg class="i sm"><use href="#i-users"/></svg>
+        <span class="grow"><b>${esc(T("Everyone"))}</b></span><svg class="i sm"><use href="#i-square-pen"/></svg></button>`;
+}
+function accessForm(m) {
+  return `<form class="accform ${mAcc.everyone ? "all" : ""}" data-accform="${esc(m.name)}" autocomplete="off">
+    <div class="opts" role="radiogroup" aria-label="${esc(T("Who can use it"))}">
+      <label><input type="radio" name="accmode" value="all" ${mAcc.everyone ? "checked" : ""}>${esc(T("Everyone"))}</label>
+      <label><input type="radio" name="accmode" value="some" ${mAcc.everyone ? "" : "checked"}>${esc(T("Only these people"))}</label></div>
+    <div class="onlyp">
+      <div class="accpick"><label class="search"><svg class="i sm"><use href="#i-user-plus"/></svg><input type="search" id="accQ" placeholder="${esc(T("Add a person…"))}" aria-label="${esc(T("Add a person from the company"))}"></label>
+        <div class="alsugg" id="accSugg" hidden></div></div>
+      <div class="accppl" id="accPpl">${accPeople()}</div>
+      <span class="accnote">${esc(T("Everyone else won't see it and VIRA won't use it for them, not even automatically."))}</span></div>
+    <div class="err" hidden></div>
+    <div style="display:flex;gap:6px"><button class="btn sm" type="submit">${esc(T("Save"))}</button><button class="btn ghost sm" type="button" data-acccancel="1">${esc(T("Cancel"))}</button></div>
+  </form>`;
+}
+function accPeople() {
+  return mAcc.people.length ? mAcc.people.map(p => `<span class="pp" title="${esc(p.email || "")}" data-no-i18n><span>${esc(accWho(p))}</span>
+      <button type="button" data-accrm="${esc(p.oid)}" aria-label="${esc(T("Remove"))} ${esc(accWho(p))}"><svg class="i sm"><use href="#i-x"/></svg></button></span>`).join("")
+    : `<span class="none">${esc(T("No one yet. Search above to add people."))}</span>`;
+}
+function renderModels() {
+  const st = S.status, models = st.models || [];
+  $("addModel").hidden = !st.enabled || !!st.error;
+  const counts = { all: models.length }; models.forEach(m => counts[m.provider] = (counts[m.provider] || 0) + 1);
+  $("mfilter").innerHTML = models.length ? [["all", T("All")], ["on", T("On")], ["off", T("Off")], ...Object.keys(PROV).filter(k => counts[k]).map(k => [k, PROV[k][0].replace(/ \(.*\)/, "")])]
+    .map(([k, l]) => `<button type="button" data-mf="${k}" class="${mFilter === k ? "on" : ""}">${esc(l)}${counts[k] != null ? ` <small>${counts[k]}</small>` : ""}</button>`).join("") : "";
+  const q = mQuery.toLowerCase();
+  const shown = models.filter(m => (mFilter === "all" || (mFilter === "on" && m.enabled) || (mFilter === "off" && !m.enabled) || m.provider === mFilter)
+    && (!q || [m.name, m.model, m.use_for, m.provider, m.label].join(" ").toLowerCase().includes(q)));
+  if (!shown.length) { $("catalogue").innerHTML = `<p class="empty">${esc(T(models.length ? "No models match." : st.enabled ? "No models." : "Routing is off."))}</p>`; return renderModelForm(); }
+  let html = "";
+  for (const k of Object.keys(PROV)) {
+    const group = shown.filter(m => m.provider === k); if (!group.length) continue;
+    html += `<div class="mgroup"><span class="dot s"><img src="/static/brand/ai/${PROV[k][1]}.svg" alt=""></span>${esc(PROV[k][0])} <small>${group.filter(m => m.enabled).length} ${esc(T("on"))} · ${group.length}</small></div>`
+      + group.map(modelCard).join("");
+  }
+  $("catalogue").innerHTML = `<div class="mgrid">${html}</div>`;
+  renderModelForm();
+}
+function renderModelForm() {
+  if (!mForm) { $("modelForm").innerHTML = ""; return; }
+  const f = mForm, effs = EFFORTS[f.provider] || [];
+  $("modelForm").innerHTML = `<form class="mform" id="mf" autocomplete="off">
+    <h3><svg class="i sm"><use href="#${f.editing ? "i-square-pen" : "i-circle-plus"}"/></svg>${esc(T(f.editing ? "Change model" : "Add a model"))}</h3>
+    <label>${esc(T("Name in VIRA"))}<input type="text" name="name" value="${esc(f.name || "")}" maxlength="60" placeholder="e.g. gpt-mini" ${f.editing ? "disabled" : ""} required><span class="hint">${esc(T("Short and unique; shown in logs"))}</span></label>
+    <label>${esc(T("Provider"))}<select name="provider">${Object.entries(PROV).map(([k, v]) => `<option value="${k}" ${f.provider === k ? "selected" : ""}>${esc(v[0])}</option>`).join("")}</select></label>
+    <label>${esc(T("Provider's model ID"))}<input type="text" name="model" value="${esc(f.model || "")}" maxlength="120" placeholder="${esc(ID_HINT[f.provider] || "")}" required><span class="hint">${esc(T("Exactly as the provider writes it"))}</span></label>
+    <fieldset class="wide"><legend>${esc(T("Serves (what people choose)"))}</legend><div class="checks">${LEVELS.map(l => `<label><input type="checkbox" name="levels" value="${l}" ${(f.levels || []).includes(l) ? "checked" : ""}>${esc(capLabel(l))} <span class="hint">${esc(T(l))}</span></label>`).join("")}</div></fieldset>
+    <fieldset class="wide"><legend>${esc(T("Good at (optional)"))}</legend><div class="checks">${CATS.map(c => `<label><input type="checkbox" name="good_at" value="${c}" ${(f.good_at || []).includes(c) ? "checked" : ""}>${esc(T(c))}</label>`).join("")}</div></fieldset>
+    <label>${esc(T("Effort"))}<select name="effort" ${effs.length ? "" : "disabled"}><option value="">${esc(T(effs.length ? "Model default" : "Not used by this provider"))}</option>${effs.map(e => `<option ${f.effort === e ? "selected" : ""}>${e}</option>`).join("")}</select></label>
+    <label>${esc(T("Longest answer (tokens)"))}<input type="number" name="max_tokens" value="${esc(f.max_tokens ?? 16000)}" min="256" max="200000"></label>
+    <label>${esc(T("Context window (tokens)"))}<input type="number" name="context_window" value="${esc(f.context_window ?? 128000)}" min="4000" max="10000000"></label>
+    <label>${esc(T("Price in ($ per million tokens)"))}<input type="number" name="price_input" value="${esc(f.price_input ?? "")}" min="0" step="0.01" placeholder="${esc(T("Optional"))}"></label>
+    <label>${esc(T("Price out ($ per million tokens)"))}<input type="number" name="price_output" value="${esc(f.price_output ?? "")}" min="0" step="0.01" placeholder="${esc(T("Optional"))}"></label>
+    <label>${esc(T("Use it for (optional)"))}<input type="text" name="description" value="${esc(f.description || "")}" maxlength="300"></label>
+    <div class="wide" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn sm" type="submit">${esc(T(f.editing ? "Save changes" : "Add model"))}</button><button class="btn ghost sm" type="button" data-mcancel="1">${esc(T("Cancel"))}</button>
+      <span class="hint" style="color:var(--muted);font-size:12.5px">${esc(T("Without prices, the model is ranked after priced ones and its cost isn't counted."))}</span></div>
+    <div class="err wide" id="mferr" hidden></div></form>`;
+}
+function readModelForm() {
+  const fd = new FormData($("mf")), v = k => (fd.get(k) ?? "").toString().trim();
+  return { name: mForm.editing || v("name"), provider: v("provider"), model: v("model"), levels: fd.getAll("levels"), good_at: fd.getAll("good_at"), effort: v("effort"),
+           max_tokens: v("max_tokens"), context_window: v("context_window"), price_input: v("price_input"), price_output: v("price_output"), description: v("description") };
+}
+async function modelCall(path, method, body, done) {
+  const r = await api(path, { method, body: body ? JSON.stringify(body) : undefined });
+  S.status = r.status; S.setup = r.setup; render(); if (done) toast(done);
+}
+$("addModel").onclick = () => { mForm = mForm && !mForm.editing ? null : { provider: PROV[mFilter] ? mFilter : "openai", levels: ["moderate"] }; renderModelForm(); const i = document.querySelector("#mf [name=name]"); if (i) i.focus(); };
+$("mq").addEventListener("input", e => { mQuery = e.target.value.trim(); renderModels(); });
+$("modelsSec").addEventListener("change", e => {                     // access: Everyone / Only these people
+  if (e.target.name === "accmode" && mAcc) { mAcc.everyone = e.target.value === "all"; e.target.closest(".accform").classList.toggle("all", mAcc.everyone);
+    if (!mAcc.everyone) $("accQ").focus(); }
+});
+$("modelsSec").addEventListener("input", e => {                      // access: search the company directory
+  if (e.target.id !== "accQ") return;
+  clearTimeout(accTimer); const q = e.target.value.trim(), box = $("accSugg");
+  if (q.length < 2) { box.hidden = true; return; }
+  accTimer = setTimeout(async () => {
+    const seq = ++accSeq;
+    try {
+      const list = await api(`/api/admin/directory?type=user&q=${encodeURIComponent(q)}`); if (seq !== accSeq || !$("accSugg")) return;
+      $("accSugg").innerHTML = list.length ? list.map(u => `<button type="button" data-oid="${esc(u.key)}" data-name="${esc(u.name || "")}" data-email="${esc(u.email || "")}" data-no-i18n><b>${esc(u.name || u.email)}</b><small>${esc(u.detail || u.email || "")}</small></button>`).join("")
+        : `<div class="none">${esc(T("No one found."))}</div>`;
+      $("accSugg").hidden = false;
+    } catch (err) { if ($("accSugg")) { $("accSugg").innerHTML = `<div class="none">${esc(err.message)}</div>`; $("accSugg").hidden = false; } }
+  }, 250);
+});
+$("modelsSec").addEventListener("keydown", e => {                    // Enter in the search adds the first match, never submits
+  if (e.target.id === "accQ" && e.key === "Enter") { e.preventDefault(); const b = document.querySelector("#accSugg button[data-oid]"); if (b && !$("accSugg").hidden) b.click(); }
+  if (e.target.id === "accQ" && e.key === "Escape") $("accSugg").hidden = true;
+});
+$("modelsSec").addEventListener("change", e => {                     // provider changed: refresh the effort choices
+  if (e.target.name === "provider" && mForm) { Object.assign(mForm, readModelForm(), { provider: e.target.value, effort: "" }); renderModelForm(); }
+});
+$("modelsSec").addEventListener("submit", async e => {
+  e.preventDefault();
+  const af = e.target.closest("[data-accform]");
+  if (af) {
+    const name = af.dataset.accform, err = af.querySelector(".err"), btn = af.querySelector("[type=submit]");
+    if (!mAcc.everyone && !mAcc.people.length) { err.textContent = T("Add at least one person, or choose Everyone."); err.hidden = false; return; }
+    btn.disabled = true; err.hidden = true;
+    const m = S.status.models.find(x => x.name === name);
+    try { await modelCall(`/api/admin/ai-models/models/${encodeURIComponent(name)}`, "PUT", { access: mAcc.everyone ? { everyone: true } : { people: mAcc.people } },
+            `${m.label || name}: ${mAcc.everyone ? T("everyone can use it") : `${mAcc.people.length} ${T(mAcc.people.length === 1 ? "person can use it" : "people can use it")}`}`);
+          mAcc = null; renderModels(); }
+    catch (ex) { err.textContent = ex.message; err.hidden = false; btn.disabled = false; }
+    return;
+  }
+  const pf = e.target.closest("[data-pubform]");
+  if (pf) {
+    const name = pf.dataset.pubform, label = pf.label.value.trim(), blurb = pf.blurb.value.trim(), err = pf.querySelector(".err");
+    try { await modelCall(`/api/admin/ai-models/models/${encodeURIComponent(name)}`, "PUT", { label, blurb }, `${T("People now see")} ${label || T("the default name")}`); mPub = null; renderModels(); }
+    catch (ex) { err.textContent = ex.message; err.hidden = false; }
+    return;
+  }
+  const body = readModelForm(), err = $("mferr");
+  try {
+    if (mForm.editing) await modelCall(`/api/admin/ai-models/models/${encodeURIComponent(mForm.editing)}`, "PUT", { spec: body }, `${body.name}: ${T("saved")}`);
+    else await modelCall("/api/admin/ai-models/models", "POST", body, `${body.name.toLowerCase()} ${T("added")}`);
+    mForm = null; renderModelForm();
+  } catch (ex) { err.textContent = ex.message; err.hidden = false; }
+});
+$("modelsSec").addEventListener("click", async e => {
+  const t = e.target;
+  const mf = t.closest("[data-mf]"); if (mf) { mFilter = mf.dataset.mf; return renderModels(); }
+  const pe = t.closest("[data-pubedit]"); if (pe) { mPub = pe.dataset.pubedit; renderModels(); const i = document.querySelector("[data-pubform] [name=label]"); if (i) i.focus(); return; }
+  if (t.closest("[data-pubcancel]")) { mPub = null; return renderModels(); }
+  const pr = t.closest("[data-pubreset]");
+  if (pr) { try { await modelCall(`/api/admin/ai-models/models/${encodeURIComponent(pr.dataset.pubreset)}`, "PUT", { label: "", blurb: "" }, T("Back to the default name")); mPub = null; renderModels(); } catch (ex) { toast(ex.message); } return; }
+  if (t.closest("[data-mcancel]")) { mForm = null; return renderModelForm(); }
+  const ae = t.closest("[data-maccedit]");
+  if (ae) {
+    const m = S.status.models.find(x => x.name === ae.dataset.maccedit);
+    mAcc = { name: m.name, everyone: !(m.access || []).length, people: (m.access || []).map(p => ({ ...p })) };
+    renderModels(); const i = $("accQ"); if (i && !mAcc.everyone) i.focus(); return;
+  }
+  if (t.closest("[data-acccancel]")) { mAcc = null; return renderModels(); }
+  const ar = t.closest("[data-accrm]");
+  if (ar) { mAcc.people = mAcc.people.filter(p => p.oid !== ar.dataset.accrm); $("accPpl").innerHTML = accPeople(); return; }
+  const as = t.closest("#accSugg button[data-oid]");
+  if (as) {
+    const oid = as.dataset.oid.toLowerCase();
+    if (!mAcc.people.some(p => p.oid === oid)) mAcc.people.push({ oid, name: as.dataset.name || null, email: (as.dataset.email || "").toLowerCase() || null });
+    $("accPpl").innerHTML = accPeople(); $("accSugg").hidden = true; $("accQ").value = ""; $("accQ").focus();
+    as.closest("[data-accform]").querySelector(".err").hidden = true; return;
+  }
+  if (!t.closest(".accpick") && $("accSugg")) $("accSugg").hidden = true;
+  const lc = t.closest("[data-mlevel]");
+  if (lc) {
+    const m = S.status.models.find(x => x.name === lc.dataset.mlevel), l = lc.dataset.l;
+    const levels = LEVELS.filter(x => x === l ? !m.levels.includes(l) : m.levels.includes(x));
+    if (!levels.length) return toast(T("A model needs at least one category. Switch the model off instead."));
+    lc.disabled = true;
+    try { await modelCall(`/api/admin/ai-models/models/${encodeURIComponent(m.name)}`, "PUT", { levels },
+            `${m.label || m.name}: ${levels.map(capLabel).join(", ")}`); }
+    catch (ex) { toast(ex.message); lc.disabled = false; }
+    return;
+  }
+  const lr = t.closest("[data-mlevelreset]");
+  if (lr) {
+    try { await modelCall(`/api/admin/ai-models/models/${encodeURIComponent(lr.dataset.mlevelreset)}`, "PUT", { levels: null }, T("Back to the default categories")); }
+    catch (ex) { toast(ex.message); }
+    return;
+  }
+  const tg = t.closest("[data-mtoggle]");
+  if (tg) {
+    const name = tg.dataset.mtoggle, on = tg.getAttribute("aria-checked") !== "true"; tg.disabled = true;
+    try { await modelCall(`/api/admin/ai-models/models/${encodeURIComponent(name)}`, "PUT", { enabled: on }, `${name} ${T(on ? "switched on" : "switched off")}`); }
+    catch (ex) { toast(ex.message); tg.disabled = false; }
+    return;
+  }
+  const ed = t.closest("[data-medit]");
+  if (ed) {
+    const m = S.status.models.find(x => x.name === ed.dataset.medit), pr = m.price_per_million_tokens;
+    mForm = { editing: m.name, name: m.name, provider: m.provider, model: m.model, levels: m.levels, good_at: m.good_at, effort: m.effort || "", max_tokens: m.max_tokens,
+              context_window: m.context_window, price_input: pr === "unknown" ? "" : pr.input, price_output: pr === "unknown" ? "" : pr.output, description: m.use_for };
+    renderModelForm(); return $("modelForm").scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+  const dl = t.closest("[data-mdel]");
+  if (dl && confirm(`${T("Remove")} ${dl.dataset.mdel}? ${T("VIRA stops using it. Past answers stay in the log.")}`)) {
+    try { await modelCall(`/api/admin/ai-models/models/${encodeURIComponent(dl.dataset.mdel)}`, "DELETE", null, `${dl.dataset.mdel} ${T("removed")}`); } catch (ex) { toast(ex.message); }
+  }
+});
+
+// ---------------------------------------------------------------- capabilities: what people choose instead of a model
+const CAP_ICON = { simple: "i-send", moderate: "i-lightbulb", complex: "i-trending-up", expert: "i-star" };
+const pubName = name => ((S && S.status.models || []).find(m => m.name === name) || {}).label || name;
+const capLabel = lv => ((S && S.status.capabilities || []).find(c => c.id === lv) || {}).label || lv;
+function renderCaps() {
+  const caps = S.status.capabilities || [];
+  $("caps").innerHTML = caps.length ? caps.map(c => `<div class="cap c-${c.id} ${c.hidden ? "hid" : ""}">
+      <div class="ct"><span class="capic"><svg class="i sm"><use href="#${CAP_ICON[c.id]}"/></svg></span><div class="grow"><div class="lvlname">${esc(T(c.id))} ${esc(T("requests"))}</div></div>
+        <button class="sw" type="button" role="switch" aria-checked="${!c.hidden}" data-capshow="${c.id}" title="${esc(T(c.hidden ? "Show to people" : "Hide from people"))}" aria-label="${esc(T("Shown to people"))}: ${esc(c.label)}"></button></div>
+      <input type="text" class="cl" data-capfield="label" data-cap="${c.id}" value="${esc(c.label)}" maxlength="40" placeholder="${esc(c.default_label)}" aria-label="${esc(T("Name people see"))}">
+      <input type="text" data-capfield="description" data-cap="${c.id}" value="${esc(c.description)}" maxlength="160" placeholder="${esc(c.default_description)}" aria-label="${esc(T("Description people see"))}">
+      <div class="serving">${c.models.map(m => `<span title="${esc(T("Real model"))}: ${esc(m)}" data-no-i18n><b>${esc(pubName(m))}</b> <span class="mono" style="color:var(--faint);border:0;padding:0;background:none">${esc(m)}</span></span>`).join("")}</div>
+      ${capEdit === c.id ? capAssign(c) : `<button type="button" class="btn ghost sm assignbtn" data-capassign="${c.id}"><svg class="i sm"><use href="#i-list"/></svg>${esc(T("Assign models"))}</button>`}
+      <div class="foot">${c.id === "simple" ? `<span class="chip">${esc(T("Not in the chat"))}</span><span>${esc(T("VIRA's chat always uses Balanced or above"))}</span>`
+        : c.hidden ? `<span class="chip">${esc(T("Hidden from people"))}</span>`
+        : c.models.length ? `<span class="chip dotc" style="--b:var(--ok)">${esc(T("Offered"))}</span><span>${c.models.length} ${esc(T(c.models.length === 1 ? "model answers" : "models answer"))}</span>`
+        : `<span class="chip dotc" style="--b:var(--warn)">${esc(T("Not offered"))}</span><span>${esc(T("no model can answer"))}</span>`}</div>
+    </div>`).join("") : `<p class="empty">${esc(T("Routing is off."))}</p>`;
+}
+function capAssign(c) {
+  const models = (S.status.models || []).slice().sort((a, b) => (b.levels.includes(c.id) - a.levels.includes(c.id)) || (b.enabled - a.enabled));
+  return `<form class="assign" data-capform="${c.id}">
+    <div class="ahead"><b>${esc(T("Models for"))} ${esc(c.label)}</b><small>${esc(T("Tick the models that answer these requests"))}</small></div>
+    <div class="alist">${models.map(m => `<label class="${m.enabled ? "" : "off"}"><input type="checkbox" name="m" value="${esc(m.name)}" ${m.levels.includes(c.id) ? "checked" : ""}>
+      <span class="grow"><b data-no-i18n>${esc(m.label || m.name)}</b> <span class="mono" data-no-i18n>${esc(m.name)}</span></span>
+      ${m.enabled ? "" : `<span class="chip">${esc(T("Off"))}</span>`}</label>`).join("")}</div>
+    <div class="err" hidden></div>
+    <div style="display:flex;gap:6px"><button class="btn sm" type="submit">${esc(T("Save"))}</button><button class="btn ghost sm" type="button" data-capcancel="1">${esc(T("Cancel"))}</button></div>
+  </form>`;
+}
+async function saveCap(level, body, done) {
+  try { const r = await api(`/api/admin/ai-models/capabilities/${level}`, { method: "PUT", body: JSON.stringify(body) }); S.status = r.status; S.setup = r.setup; renderCaps(); renderModels(); toast(done); }
+  catch (err) { toast(err.message); renderCaps(); }
+}
+$("caps").addEventListener("submit", async e => {
+  const f = e.target.closest("[data-capform]"); if (!f) return;
+  e.preventDefault();
+  const level = f.dataset.capform, models = new FormData(f).getAll("m"), err = f.querySelector(".err"), btn = f.querySelector("[type=submit]");
+  btn.disabled = true; err.hidden = true;
+  try {
+    const r = await api(`/api/admin/ai-models/capabilities/${level}/models`, { method: "PUT", body: JSON.stringify({ models }) });
+    S.status = r.status; S.setup = r.setup; capEdit = null; render();
+    toast(`${capLabel(level)}: ${r.changed ? `${r.changed} ${T(r.changed === 1 ? "model changed" : "models changed")}` : T("no changes")}`);
+  } catch (ex) { err.textContent = ex.message; err.hidden = false; btn.disabled = false; }
+});
+$("caps").addEventListener("click", e => {
+  const a = e.target.closest("[data-capassign]");
+  if (a) { capEdit = a.dataset.capassign; renderCaps(); const i = document.querySelector("[data-capform] input"); if (i) i.focus(); return; }
+  if (e.target.closest("[data-capcancel]")) { capEdit = null; return renderCaps(); }
+  const b = e.target.closest("[data-capshow]"); if (!b) return;
+  const show = b.getAttribute("aria-checked") !== "true"; b.disabled = true;
+  saveCap(b.dataset.capshow, { hidden: !show }, `${capLabel(b.dataset.capshow)}: ${T(show ? "shown to people" : "hidden from people")}`);
+});
+$("caps").addEventListener("change", e => {
+  const f = e.target.closest("[data-capfield]"); if (!f) return;
+  saveCap(f.dataset.cap, { [f.dataset.capfield]: f.value.trim() }, T(f.dataset.capfield === "label" ? "Name saved" : "Description saved"));
+});
+$("caps").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("[data-capfield]")) e.target.blur(); });
+// ---------------------------------------------------------------- routing preview
+$("go").onclick = async () => {
+  const prompt = $("prompt").value.trim(); if (!prompt) return $("prompt").focus();
+  $("go").disabled = true; $("out").innerHTML = `<div class="result">${esc(T("Rating the request…"))}</div>`;
+  try {
+    const d = await api("/api/admin/ai-models/preview", { method: "POST", body: JSON.stringify({ prompt, strategy: $("strategy").value, min_level: $("floor").value }) });
+    const skipped = Object.entries(d.skipped || {});
+    $("out").innerHTML = `<div class="result"><h3><span class="mono" data-no-i18n>${esc(d.model)}</span>${provChip(d.provider)}
+        <span class="chip" style="--b:var(--accent)">${esc(T(d.level))}</span><span class="chip">${esc(T(d.category))}</span><span class="chip">${esc(T(d.decided_by === "classifier" ? "rated by a model" : "rated by rules"))}</span></h3>
+      <p>${esc(d.why)}</p>
+      ${d.failover_order.length ? `<p style="color:var(--muted)">${esc(T("If it fails, then:"))}</p><ol>${d.failover_order.map(x => `<li class="mono" data-no-i18n>${esc(x)}</li>`).join("")}</ol>` : ""}
+      ${skipped.length ? `<details style="margin-top:8px"><summary style="cursor:pointer;color:var(--muted)">${esc(T("Skipped"))} (${skipped.length})</summary><ul style="margin:6px 0 0;padding-left:20px">${skipped.map(([k, v]) => `<li><span class="mono" data-no-i18n>${esc(k)}</span>: ${esc(v)}</li>`).join("")}</ul></details>` : ""}</div>`;
+  } catch (e) { $("out").innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+  $("go").disabled = false;
+};
+$("prompt").addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("go").click(); });
+// ---------------------------------------------------------------- period
+function periodQuery() {
+  const v = $("days").value, m = $("fModel").value;
+  return (v === "custom" ? `period=custom&from=${encodeURIComponent($("dFrom").value)}&to=${encodeURIComponent($("dTo").value || $("dFrom").value)}` : `period=${v}`)
+    + (m ? `&model=${encodeURIComponent(m)}` : "");
+}
+// usage for one model: every model in the catalogue, and any that answered before (e.g. since removed)
+function fillModelFilter() {
+  const sel = $("fModel"), keep = sel.value;
+  const names = [...new Set([...(S.status.models || []).map(m => m.name), ...(S.used_models || [])])].sort();
+  const label = n => { const m = (S.status.models || []).find(x => x.name === n); return m && m.label ? `${n} · ${m.label}` : n; };
+  sel.innerHTML = `<option value="">${esc(T("All models"))}</option>` + names.map(n => `<option value="${esc(n)}" ${n === keep ? "selected" : ""}>${esc(label(n))}</option>`).join("");
+  sel.classList.toggle("on", !!keep);
+}
+$("fModel").onchange = () => load();
+const isoDay = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+$("days").onchange = () => {
+  const custom = $("days").value === "custom"; $("dates").hidden = !custom;
+  if (custom) { if (!$("dFrom").value) { const t = new Date(); $("dTo").value = isoDay(t); t.setDate(t.getDate() - 6); $("dFrom").value = isoDay(t); } }
+  load();
+};
+$("dFrom").onchange = $("dTo").onchange = () => { if ($("dFrom").value) load(); };
+
+// ---------------------------------------------------------------- users: AI use per person
+const whoCell = u => u ? `<span class="who" data-no-i18n><b>${esc(u.name || u.email || T("Signed-in user"))}</b>${u.email && u.name ? `<small>${esc(u.email)}</small>` : ""}</span>`
+                       : `<span style="color:var(--faint)">${esc(T("VIRA (automatic)"))}</span>`;
+// who chose the model: the person (the AI menu in chat: a model, a provider or a capability) or VIRA on its own
+function chosenCell(r) {
+  const c = r.chosen;
+  if (!c) return `<span class="chip" style="--b:var(--cyan)" title="${esc(T("VIRA rated the request and picked the model itself"))}">${esc(T("Auto · VIRA"))}</span>`;
+  const what = c.model || (c.provider && ((PROV[c.provider] || [])[0] || c.provider)) || (c.level && T(c.level));
+  const kept = c.model ? r.model === c.model : c.provider ? r.provider === c.provider : true;
+  return kept ? `<span class="chip" style="--b:var(--accent)" title="${esc(T("Picked by the person in the AI menu"))}: ${esc(what)}">${esc(T("User"))}${c.model ? "" : ` · <span data-no-i18n>${esc(what)}</span>`}</span>`
+    : `<span class="chip" style="--b:var(--warn)" title="${esc(T("The person picked this, but it couldn't answer this request, so VIRA chose another model"))}">${esc(T("User picked"))} <span class="mono" data-no-i18n>${esc(what)}</span> → ${esc(T("VIRA switched"))}</span>`;
+}
+let usort = "cost", uTimer = null, uSeq = 0;
+async function loadUsers() {
+  const seq = ++uSeq, q = $("uq").value.trim();
+  try {
+    const d = await api(`/api/admin/ai-models/users?${periodQuery()}&sort=${usort}&q=${encodeURIComponent(q)}`);
+    if (seq !== uSeq) return;
+    $("cUsers").textContent = n(d.total_users);
+    const top = Math.max(0.000001, ...d.users.map(u => u.cost || 0));
+    $("unote").textContent = q ? `${n(d.users.length)} ${T(d.users.length === 1 ? "person found" : "people found")} · ${T(d.label)}`
+      : `${T(d.label)} · ${d.users.length < d.total_users ? `${T("top")} ${n(d.users.length)} ${T("of")} ` : ""}${n(d.total_users)} ${T(d.total_users === 1 ? "user" : "users")} · ${money(d.total_cost)}`;
+    $("users").innerHTML = d.users.length ? `<table class="cards"><thead><tr><th>#</th><th>${esc(T("User"))}</th><th class="num">${esc(T("Answers"))}</th><th class="num">${esc(T("Tokens in / out"))}</th>
+        <th class="num">${esc(T("Cost"))}</th><th>${esc(T("Share"))}</th><th>${esc(T("Most used model"))}</th><th>${esc(T("Last used"))}</th><th></th></tr></thead><tbody>`
+      + d.users.map((u, i) => `<tr class="urow" data-oid="${esc(u.oid)}"><td style="color:var(--faint)">${i + 1}</td><td>${whoCell(u)}</td>
+          <td class="num" data-l="${esc(T("Answers"))}">${n(u.calls)}${u.chosen ? `<br><small style="color:var(--faint)">${n(u.chosen)} ${esc(T("chosen by them"))}</small>` : ""}${u.failed ? ` <small style="color:var(--warn)">(${n(u.failed)} ${esc(T("fell back"))})</small>` : ""}</td>
+          <td class="num" data-l="${esc(T("Tokens"))}">${n(u.input_tokens)} / ${n(u.output_tokens)}</td>
+          <td class="num" data-l="${esc(T("Cost"))}"><b>${money(u.cost)}</b></td>
+          <td data-l="${esc(T("Share"))}"><span class="share"><i style="width:${Math.round((u.cost || 0) / top * 100)}%"></i></span>${d.total_cost ? Math.round((u.cost || 0) / d.total_cost * 100) + "%" : ""}</td>
+          <td data-l="${esc(T("Model"))}">${u.top_model ? `<span class="mono" data-no-i18n>${esc(u.top_model)}</span>` : "–"}</td>
+          <td data-l="${esc(T("Last used"))}">${esc(when(u.last))}</td><td><svg class="i sm chev"><use href="#i-chevron-right"/></svg></td></tr>`).join("") + "</tbody></table>"
+      + (d.no_user.calls && !q ? `<p class="sub" style="margin-top:10px">${esc(T("Not counted above"))}: ${n(d.no_user.calls)} ${esc(T("answers by VIRA's automatic work or before people were recorded"))} (${money(d.no_user.cost)}).</p>` : "")
+      : `<p class="empty">${esc(q ? T("No one matching that used VIRA's AI in this period.") : T("No AI use by people in this period yet. VIRA records who each answer is for from now on."))}</p>`;
+  } catch (e) { if (seq === uSeq) $("users").innerHTML = `<p class="empty">${esc(e.message)}</p>`; }
+}
+$("uq").addEventListener("input", () => { clearTimeout(uTimer); uTimer = setTimeout(loadUsers, 300); });
+$("usort").onclick = e => { const b = e.target.closest("[data-s]"); if (!b) return; usort = b.dataset.s;
+  $("usort").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); loadUsers(); };
+$("users").onclick = async e => {
+  const row = e.target.closest("tr.urow"); if (!row) return;
+  const next = row.nextElementSibling;
+  if (next && next.classList.contains("udetail")) { next.remove(); row.classList.remove("open"); return; }
+  row.classList.add("open");
+  const tr = document.createElement("tr"); tr.className = "udetail"; tr.innerHTML = `<td colspan="9">${esc(T("Loading…"))}</td>`; row.after(tr);
+  try {
+    const d = await api(`/api/admin/ai-models/users/${encodeURIComponent(row.dataset.oid)}?${periodQuery()}`);
+    const list = (title, items, label) => `<div><h4>${esc(T(title))}</h4>${items.length ? items.map(x => `<div class="li"><span ${label === "day" ? "" : 'class="mono" data-no-i18n'}>${esc(label === "day" ? new Date(x.day + "T00:00").toLocaleDateString([], { day: "numeric", month: "short" }) : x[label])}</span><span>${n(x.calls)} · ${money(x.cost)}</span></div>`).join("") : `<div class="li"><span>–</span></div>`}</div>`;
+    tr.firstChild.innerHTML = `<div class="ugrid">${list("By model", d.by_model, "model")}${list("By feature", d.by_feature, "feature")}${list("By day", d.by_day, "day")}</div>`;
+  } catch (err) { tr.firstChild.textContent = err.message; }
+};
+
+// ---------------------------------------------------------------- allowances: dashboard + inbox (Internal / External)
+const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+const HOURS = [1, 2, 4, 6, 12];
+const tok = v => v == null ? "" : v >= 1e6 ? (v / 1e6).toFixed(1).replace(/\.0$/, "") + "M" : v >= 1e4 ? Math.round(v / 1e3) + "k" : Math.round(v).toLocaleString();
+const ago = iso => { if (!iso) return ""; const m = Math.round((Date.now() - new Date(iso)) / 6e4); return m < 1 ? T("just now") : m < 60 ? `${m} ${T("min ago")}` : m < 1440 ? `${Math.round(m / 60)} ${T("h ago")}` : when(iso); };
+const initials = p => ((p.name || p.email || "?").replace(/[^A-Za-zÀ-ÿ ]/g, " ").trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("") || "?").toUpperCase();
+let SC = "internal", D = null, VIEW = "people", FILT = "all", RST = "pending", REQ = [], SET = null;
+const SEL = new Set(), RSEL = new Set();
+let alSeq = 0, alTimer = null, rSeq = 0, rTimer = null;
+
+async function loadAllow(settingsToo = !D || D.scope !== SC) {
+  const seq = ++alSeq;
+  try {
+    const d = await api(`/api/admin/ai-models/allowances/${SC}?q=${encodeURIComponent($("alQ").value.trim())}`);
+    if (seq !== alSeq) return;
+    D = d; badges(d.pending); drawTiles(); drawWhen(); drawPeople();
+    if (settingsToo) drawSettings();
+    if (VIEW === "requests") loadReqs();
+  } catch (e) { if (seq === alSeq) $("alPeople").innerHTML = `<p class="empty">${esc(e.message)}</p>`; }
+}
+function badges(p) {
+  if (!p) return;
+  const all = (p.internal || 0) + (p.external || 0);
+  $("cAllow").textContent = all || ""; $("cAllow").hidden = !all;
+  $("pInternal").textContent = p.internal; $("pInternal").hidden = !p.internal;
+  $("pExternal").textContent = p.external; $("pExternal").hidden = !p.external;
+  const mine = p[SC] || 0; $("nReq").textContent = mine; $("nReq").hidden = !mine;
+}
+function drawTiles() {
+  const t = D.tiles;
+  const tile = (key, ic, col, num, label, hot) => `<button type="button" class="atile${key ? "" : " static"}${hot ? " hot" : ""}" ${key ? `data-go="${key}"` : "tabindex=-1"} style="--c:${col}">
+    <div class="ic"><svg class="i"><use href="#${ic}"/></svg></div><b>${esc(num)}</b><span>${esc(T(label))}</span></button>`;
+  $("alTiles").innerHTML = tile("requests", "i-inbox", "var(--warn)", n(t.pending), t.pending === 1 ? "request waiting" : "requests waiting", t.pending > 0)
+    + tile("near", "i-trending-up", "var(--accent)", n(t.near), "near their limit (80%+)", false)
+    + tile("out", "i-lock", "var(--no)", n(t.used_up), "used up", t.used_up > 0)
+    + tile("", "i-activity", "var(--ok)", tok(t.used), `tokens used this period · ${n(t.people)} ${t.people === 1 ? "person" : "people"}`, false);
+}
+$("alTiles").onclick = e => { const b = e.target.closest("[data-go]"); if (!b) return;
+  if (b.dataset.go === "requests") return showView("requests");
+  showView("people"); setFilter(b.dataset.go); };
+function drawWhen() {
+  const s = D.settings;
+  $("alWhen").innerHTML = `<svg class="i sm"><use href="#i-clock"/></svg>${s.tokens == null ? esc(T("Unlimited for everyone")) : `<b>${tok(s.tokens)}</b> ${esc(T("each"))}`} · ${esc(T("refreshes"))} ${esc(T(s.when))} · ${esc(T("next"))} <b>${esc(T(s.renews_text))}</b>`;
+}
+function showView(v) {
+  VIEW = v; document.querySelectorAll(".alnav [data-v]").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  document.querySelectorAll("[data-view]").forEach(x => x.hidden = x.dataset.view !== v);
+  if (v === "requests") loadReqs();
+  bulkBar();
+}
+document.querySelector(".alnav").onclick = e => { const b = e.target.closest("[data-v]"); if (b) showView(b.dataset.v); };
+$("alScope").onclick = e => { const b = e.target.closest("[data-s]"); if (!b || b.dataset.s === SC) return;
+  SC = b.dataset.s; $("alScope").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+  SEL.clear(); RSEL.clear(); closeDrawer(); REQ = [];                   // nothing from the other scope stays on screen
+  $("alReqs").innerHTML = $("alPeople").innerHTML = `<p class="empty">${esc(T("Loading…"))}</p>`; loadAllow(true); };
+
+// ---- people
+const pct = p => p.limit == null ? null : p.limit === 0 ? 100 : Math.min(100, p.used / p.limit * 100);
+const FILTERS = { all: () => true, near: p => p.limit > 0 && pct(p) >= 80 && pct(p) < 100, out: p => p.limit > 0 && pct(p) >= 100,
+                  own: p => p.mode === "custom", unl: p => p.limit == null, blocked: p => p.mode === "blocked" };
+function setFilter(f) { FILT = f; $("alFilter").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.f === f)); drawPeople(); }
+$("alFilter").onclick = e => { const b = e.target.closest("[data-f]"); if (b) setFilter(b.dataset.f); };
+function allowTag(p) {
+  const tags = [];
+  if (p.mode === "blocked") tags.push(`<span class="tag blocked">${esc(T("Blocked"))}</span>`);
+  else if (p.limit == null) tags.push(`<span class="tag unl">∞ ${esc(T("Unlimited"))}</span>`);
+  else tags.push(`<span class="tag ${p.mode === "custom" ? "custom" : ""}">${esc(T(p.mode === "custom" ? "Own" : "Default"))} · ${tok(p.base)}</span>`);
+  if (p.extra) tags.push(`<span class="tag plus">+${tok(p.extra)} ${esc(T("top-up"))}</span>`);
+  if (p.request) tags.push(`<span class="tag req">${esc(T("Asked for"))} ${tok(p.request.tokens)}</span>`);
+  return tags.join(" ");
+}
+function useCell(p) {
+  if (p.mode === "blocked") return `<span class="muted">${tok(p.used)} ${esc(T("used"))}</span>`;
+  if (p.limit == null) return `<span class="muted">${tok(p.used)} ${esc(T("used"))}</span>`;
+  const v = pct(p);
+  return `<div class="use"><div class="top"><span><b>${tok(p.used)}</b> / ${tok(p.limit)}</span><span>${v >= 100 ? `<b style="color:var(--no)">${esc(T("Used up"))}</b>` : Math.round(v) + "%"}</span></div>
+    <div class="bar"><i class="${v >= 100 ? "full" : v >= 80 ? "warn" : ""}" style="width:${Math.max(v, p.used ? 2 : 0)}%"></i></div></div>`;
+}
+function drawPeople() {
+  if (!D) return;
+  const rows = D.people.filter(FILTERS[FILT]);
+  $("nPeople").textContent = n(D.total);
+  $("alFilter").querySelectorAll("button").forEach(b => { const c = D.people.filter(FILTERS[b.dataset.f]).length; b.innerHTML = esc(T(b.textContent.replace(/\s*\d+$/, ""))) + (b.dataset.f !== "all" && c ? ` <small>${c}</small>` : ""); });
+  const allOn = rows.length && rows.every(p => SEL.has(p.oid));
+  $("alPeople").innerHTML = rows.length ? `<table class="alt"><thead><tr><th class="ck"><span class="ck"><input type="checkbox" id="alAll" ${allOn ? "checked" : ""} aria-label="${esc(T("Select all"))}"></span></th>
+      <th>${esc(T("Person"))}</th><th>${esc(T("Used this period"))}</th><th>${esc(T("Allowance"))}</th><th>${esc(T("Last used"))}</th><th></th></tr></thead><tbody>`
+    + rows.map(p => `<tr class="prow${SEL.has(p.oid) ? " sel" : ""}" data-oid="${esc(p.oid)}"><td class="ck"><span class="ck"><input type="checkbox" ${SEL.has(p.oid) ? "checked" : ""} aria-label="${esc(T("Select"))}"></span></td>
+        <td>${whoCell(p)}</td><td>${useCell(p)}</td><td>${allowTag(p)}</td><td class="muted">${esc(ago(p.last)) || "–"}</td><td><svg class="i sm" style="color:var(--faint)"><use href="#i-chevron-right"/></svg></td></tr>`).join("") + "</tbody></table>"
+    : `<p class="empty">${esc(T($("alQ").value.trim() || FILT !== "all" ? "No one here." : "Nobody has used this yet. Add a person to give them their own allowance."))}</p>`;
+  bulkBar();
+}
+$("alPeople").addEventListener("click", e => {
+  if (e.target.id === "alAll") { const rows = D.people.filter(FILTERS[FILT]); rows.forEach(p => e.target.checked ? SEL.add(p.oid) : SEL.delete(p.oid)); return drawPeople(); }
+  const row = e.target.closest("tr.prow"); if (!row) return;
+  if (e.target.closest(".ck")) { const box = row.querySelector("input"); if (e.target !== box) box.checked = !box.checked;
+    box.checked ? SEL.add(row.dataset.oid) : SEL.delete(row.dataset.oid); row.classList.toggle("sel", box.checked); return bulkBar(); }
+  openDrawer(D.people.find(p => p.oid === row.dataset.oid));
+});
+$("alQ").addEventListener("input", () => { clearTimeout(alTimer); alTimer = setTimeout(() => loadAllow(false), 300); });
+const who = oid => { const p = D.people.find(x => x.oid === oid) || {}; return { oid, email: p.email, name: p.name }; };
+async function act(path, body, done) {
+  try { const d = await api(`/api/admin/ai-models/allowances/${SC}/${path}`, { method: path === "people" ? "PUT" : "POST", body: JSON.stringify(body) });
+        D = d; badges(d.pending); drawTiles(); drawWhen(); drawPeople(); if (done) toast(done); return d; }
+  catch (e) { toast(e.message); }
+}
+
+// ---- the floating bar for several people or requests
+function bulkBar() {
+  const bar = $("alBulk"), on = location.hash === "#allowances";
+  if (on && VIEW === "people" && SEL.size) {
+    bar.innerHTML = `<span class="n">${SEL.size} ${esc(T(SEL.size === 1 ? "person" : "people"))}</span>
+      <select id="bMode" aria-label="${esc(T("Allowance"))}"><option value="custom">${esc(T("Own amount"))}</option><option value="unlimited">${esc(T("Unlimited"))}</option><option value="blocked">${esc(T("Blocked"))}</option><option value="default">${esc(T("Default"))}</option></select>
+      <input type="number" id="bTok" min="1" step="1000" placeholder="${esc(T("Tokens"))}" aria-label="${esc(T("Tokens"))}">
+      <button class="btn sm" type="button" data-b="set">${esc(T("Apply"))}</button><span class="sp"></span>
+      <input type="number" id="bTop" min="1000" step="1000" placeholder="${esc(T("Top-up tokens"))}" aria-label="${esc(T("Top-up tokens"))}">
+      <button class="btn sm ok" type="button" data-b="top"><svg class="i sm"><use href="#i-plus"/></svg>${esc(T("Top up"))}</button>
+      <button class="btn ghost sm" type="button" data-b="reset"><svg class="i sm"><use href="#i-rotate-ccw"/></svg>${esc(T("Reset count"))}</button>
+      <button class="btn ghost sm" type="button" data-b="clear" title="${esc(T("Clear selection"))}"><svg class="i sm"><use href="#i-x"/></svg></button>`;
+    bar.hidden = false;
+    $("bMode").onchange = () => { $("bTok").hidden = $("bMode").value !== "custom"; };
+  } else if (on && VIEW === "requests" && RSEL.size) {
+    bar.innerHTML = `<span class="n">${RSEL.size} ${esc(T(RSEL.size === 1 ? "request" : "requests"))}</span>${grantFields("b")}
+      <span class="sp"></span><button class="btn sm ok" type="button" data-b="approve"><svg class="i sm"><use href="#i-check"/></svg>${esc(T("Approve"))}</button>
+      <button class="btn sm no" type="button" data-b="decline"><svg class="i sm"><use href="#i-x"/></svg>${esc(T("Decline"))}</button>
+      <button class="btn ghost sm" type="button" data-b="rclear" title="${esc(T("Clear selection"))}"><svg class="i sm"><use href="#i-x"/></svg></button>`;
+    bar.hidden = false;
+  } else bar.hidden = true;
+}
+const grantFields = (k, asked) => `<select id="${k}Grant" aria-label="${esc(T("Give as"))}"><option value="topup">${esc(T("One-off top-up (until the next refresh)"))}</option><option value="raise">${esc(T("Add to their allowance permanently"))}</option></select>
+  <input type="number" id="${k}Amt" min="1000" step="1000" placeholder="${esc(asked ? tok(asked) + " (" + T("as asked") + ")" : T("Amount: as asked"))}" aria-label="${esc(T("Amount"))}">
+  <input type="text" class="note2" id="${k}Note" maxlength="500" placeholder="${esc(T("Note to them (optional)"))}" aria-label="${esc(T("Note"))}">`;
+$("alBulk").addEventListener("click", async e => {
+  const b = e.target.closest("[data-b]"); if (!b) return;
+  const people = [...SEL].map(who), k = b.dataset.b;
+  if (k === "clear") { SEL.clear(); return drawPeople(); }
+  if (k === "rclear") { RSEL.clear(); return drawReqs(); }
+  if (k === "set") { const mode = $("bMode").value, tokens = +$("bTok").value;
+    if (mode === "custom" && !(tokens >= 1)) { $("bTok").focus(); return toast(T("Type how many tokens.")); }
+    if (mode === "blocked" && !confirm(`${T("Block")} ${people.length} ${T(people.length === 1 ? "person" : "people")}?`)) return;
+    if (await act("people", { people, mode, tokens }, T("Saved. It applies from their next question."))) { SEL.clear(); drawPeople(); } }
+  if (k === "top") { const tokens = +$("bTop").value; if (!(tokens >= 1000)) { $("bTop").focus(); return toast(T("Top up at least 1,000 tokens.")); }
+    if (await act("topup", { people, tokens }, `+${tok(tokens)} ${T("until the next refresh")}`)) { SEL.clear(); drawPeople(); } }
+  if (k === "reset") { if (await act("reset", { people }, T("Their count starts again from now."))) { SEL.clear(); drawPeople(); } }
+  if (k === "approve" || k === "decline") decideReqs([...RSEL], k, "b");
+});
+
+// ---- person drawer
+function openDrawer(p) {
+  if (!p) return;
+  const v = pct(p), ring = p.limit == null ? 0 : v, col = v >= 100 ? "var(--no)" : v >= 80 ? "var(--warn)" : "var(--ok)";
+  const modes = [["default", "Default"], ["custom", "Own"], ["unlimited", "Unlimited"], ["blocked", "Blocked"]];
+  $("alDrawer").innerHTML = `<div class="dh"><div class="avatar" data-no-i18n>${esc(initials(p))}</div><div data-no-i18n><b>${esc(p.name || p.email)}</b><small>${esc(p.email || "")}</small></div>
+      <button class="x" type="button" data-d="close" aria-label="${esc(T("Close"))}"><svg class="i"><use href="#i-x"/></svg></button></div>
+    <div class="gauge"><div class="ring" style="--p:${ring};--rc:${col}"><div><span><b>${p.limit == null ? "∞" : Math.round(v) + "%"}</b><br><small>${esc(T("used"))}</small></span></div></div>
+      <dl><dt>${esc(T("Used"))}</dt><dd>${tok(p.used)}</dd><dt>${esc(T("Allowance"))}</dt><dd>${p.mode === "blocked" ? esc(T("Blocked")) : p.limit == null ? esc(T("Unlimited")) : tok(p.base)}</dd>
+        ${p.extra ? `<dt>${esc(T("Top-up"))}</dt><dd>+${tok(p.extra)}</dd>` : ""}<dt>${esc(T("Renews"))}</dt><dd>${esc(T(D.settings.renews_text))}</dd>
+        ${p.reset_at ? `<dt>${esc(T("Reset"))}</dt><dd>${esc(when(p.reset_at))}</dd>` : ""}<dt>${esc(T("Last used"))}</dt><dd>${esc(ago(p.last)) || "–"}</dd></dl></div>
+    ${p.request ? `<div class="dsec"><h4>${esc(T("Waiting request"))}</h4><div class="dreq"><div><span class="amt">${tok(p.request.tokens)} <small>${esc(T("tokens"))}</small></span>
+      ${p.request.reason ? `<div class="why" data-no-i18n>“${esc(p.request.reason)}”</div>` : ""}<div class="acts" style="justify-content:flex-start;margin-top:8px">
+      <button class="btn sm ok" type="button" data-d="approve"><svg class="i sm"><use href="#i-check"/></svg>${esc(T("Approve"))}</button><button class="btn sm no" type="button" data-d="decline">${esc(T("Decline"))}</button></div></div></div></div>` : ""}
+    <div class="dsec"><h4>${esc(T("Allowance"))}</h4><div class="modes" id="dModes">${modes.map(([m, l]) => `<button type="button" data-m="${m}" class="${p.mode === m ? "on" : ""}">${esc(T(l))}</button>`).join("")}</div>
+      <div class="line"><input type="number" id="dTok" min="1" step="1000" placeholder="${esc(T("Tokens"))}" value="${p.mode === "custom" ? p.base : ""}" ${p.mode === "custom" ? "" : "hidden"} aria-label="${esc(T("Tokens"))}">
+        <span class="hint" id="dHint"></span><span class="grow"></span><button class="btn sm" type="button" data-d="save">${esc(T("Save"))}</button></div></div>
+    <div class="dsec"><h4>${esc(T("Top up until the next refresh"))}</h4><div class="line"><input type="number" id="dTop" min="1000" step="1000" placeholder="${esc(T("Tokens"))}" aria-label="${esc(T("Top-up tokens"))}">
+      <button class="btn sm ok" type="button" data-d="top"><svg class="i sm"><use href="#i-plus"/></svg>${esc(T("Give"))}</button>
+      <button class="btn ghost sm" type="button" data-d="reset"><svg class="i sm"><use href="#i-rotate-ccw"/></svg>${esc(T("Reset count"))}</button></div></div>
+    <div class="dsec"><h4>${esc(T("Requests"))}</h4><div class="hist" id="dHist"><span class="muted">${esc(T("Loading…"))}</span></div></div>`;
+  $("alDrawer")._p = p; $("alDrawer").hidden = false; $("alScrim").hidden = false;
+  const hint = () => { const m = $("dModes").querySelector(".on").dataset.m; $("dTok").hidden = m !== "custom";
+    $("dHint").textContent = m === "default" ? `${T("Everyone's")}: ${D.settings.tokens == null ? T("unlimited") : tok(D.settings.tokens)}` : ""; };
+  hint(); $("dModes").onclick = e => { const b = e.target.closest("[data-m]"); if (!b) return; $("dModes").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); hint(); if (!$("dTok").hidden) $("dTok").focus(); };
+  api(`/api/admin/ai-models/allowances/${SC}/requests?status=all&oid=${encodeURIComponent(p.oid)}`).then(r => {
+    const mine = r.requests.filter(x => x.oid === p.oid).slice(0, 6);
+    $("dHist").innerHTML = mine.length ? mine.map(x => `<div><span>${tok(x.tokens)} · ${esc(when(x.created))}</span><b style="color:${x.status === "approved" ? "var(--ok)" : x.status === "declined" ? "var(--no)" : "var(--warn)"}">${esc(T(x.status === "pending" ? "Waiting" : x.status === "approved" ? "Approved" : "Declined"))}${x.granted ? " +" + tok(x.granted) : ""}</b></div>`).join("")
+      : `<span class="muted">${esc(T("No requests yet."))}</span>`;
+  }).catch(() => { $("dHist").innerHTML = ""; });
+}
+function closeDrawer() { $("alDrawer").hidden = true; $("alScrim").hidden = true; $("alDrawer").innerHTML = ""; }
+$("alScrim").onclick = closeDrawer;
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("alDrawer").hidden) closeDrawer(); });
+$("alDrawer").addEventListener("click", async e => {
+  const b = e.target.closest("[data-d]"); if (!b) return;
+  const p = $("alDrawer")._p, people = [{ oid: p.oid, email: p.email, name: p.name }], k = b.dataset.d;
+  const reopen = d => { if (d) openDrawer(d.people.find(x => x.oid === p.oid) || p); };
+  if (k === "close") return closeDrawer();
+  if (k === "save") { const mode = $("dModes").querySelector(".on").dataset.m, tokens = +$("dTok").value;
+    if (mode === "custom" && !(tokens >= 1)) { $("dTok").focus(); return toast(T("Type how many tokens.")); }
+    reopen(await act("people", { people, mode, tokens }, T("Saved. It applies from their next question."))); }
+  if (k === "top") { const tokens = +$("dTop").value; if (!(tokens >= 1000)) { $("dTop").focus(); return toast(T("Top up at least 1,000 tokens.")); }
+    reopen(await act("topup", { people, tokens }, `+${tok(tokens)} ${T("until the next refresh")}`)); }
+  if (k === "reset") reopen(await act("reset", { people }, T("Their count starts again from now.")));
+  if (k === "approve" || k === "decline") { closeDrawer(); showView("requests"); RSEL.clear(); RSEL.add(p.request.id); drawReqs(); openDecide(p.request.id, k); }
+});
+
+// ---- requests inbox
+async function loadReqs() {
+  const seq = ++rSeq;
+  try { const d = await api(`/api/admin/ai-models/allowances/${SC}/requests?status=${RST}&q=${encodeURIComponent($("rQ").value.trim())}`);
+        if (seq !== rSeq) return; REQ = d.requests; badges(d.pending);
+        for (const id of [...RSEL]) if (!REQ.some(r => r.id === id && r.status === "pending")) RSEL.delete(id);
+        drawReqs(); }
+  catch (e) { if (seq === rSeq) $("alReqs").innerHTML = `<p class="empty">${esc(e.message)}</p>`; }
+}
+const CHANNEL = { msteams: "Teams", webchat: "Web chat", external: "External screen" };
+let OPEN = null;                                                        // {id, kind} of the confirm row that's open, kept across redraws
+function drawReqs() {
+  const pend = REQ.filter(r => r.status === "pending");
+  const keep = OPEN && REQ.some(r => r.id === OPEN.id && r.status === "pending") ? OPEN : null, typed = {};
+  if (keep) $("alReqs").querySelectorAll(".rdecide input, .rdecide select").forEach(x => typed[x.id] = x.value);
+  $("alReqs").innerHTML = REQ.length ? (pend.length > 1 ? `<label class="chk" style="margin:0 0 10px 4px"><input type="checkbox" id="rAll" ${pend.every(r => RSEL.has(r.id)) ? "checked" : ""}> ${esc(T("Select all waiting"))} (${pend.length})</label>` : "")
+    + `<div class="rlist">` + REQ.map(r => {
+      const p = (D && D.people.find(x => x.oid === r.oid)) || null;
+      const use = p && p.limit != null ? `<div class="muted">${esc(T("Used"))} ${tok(p.used)} / ${tok(p.limit)}${p.extra ? ` (+${tok(p.extra)})` : ""}</div>` : "";
+      return `<div class="rcard${RSEL.has(r.id) ? " sel" : ""}" data-id="${r.id}">
+        <span class="ck">${r.status === "pending" ? `<input type="checkbox" ${RSEL.has(r.id) ? "checked" : ""} aria-label="${esc(T("Select"))}">` : ""}</span>
+        <div>${whoCell(r)}<div class="muted">${esc(T(CHANNEL[r.channel] || r.channel || ""))} · ${esc(ago(r.created))}</div>${use}</div>
+        <div><span class="amt">${tok(r.tokens)} <small>${esc(T("tokens"))}</small></span>${r.reason ? `<div class="why" data-no-i18n>“${esc(r.reason)}”</div>` : `<div class="muted">${esc(T("No reason given"))}</div>`}</div>
+        ${r.status === "pending" ? `<div class="acts"><button class="btn sm ok" type="button" data-r="approve"><svg class="i sm"><use href="#i-check"/></svg>${esc(T("Approve"))}</button>
+          <button class="btn sm no" type="button" data-r="decline">${esc(T("Decline"))}</button></div>`
+          : `<div class="done"><b class="${r.status === "approved" ? "ok" : "no"}">${esc(T(r.status === "approved" ? "Approved" : "Declined"))}</b>${r.granted ? ` +${tok(r.granted)} ${esc(T(r.grant === "raise" ? "permanently" : "top-up"))}` : ""}<br>
+            <span data-no-i18n>${esc(r.by || "")}</span> · ${esc(ago(r.decided))}${r.note ? `<br><i data-no-i18n>${esc(r.note)}</i>` : ""}</div>`}
+        <div class="rdecide" hidden style="grid-column:1/-1"></div></div>`; }).join("") + "</div>"
+    : `<p class="empty">${esc(T(RST === "pending" ? "No requests waiting. People can ask for more when they run out." : "Nothing here."))}</p>`;
+  OPEN = null;
+  if (keep) { openDecide(keep.id, keep.kind, false); Object.entries(typed).forEach(([k, v]) => { const x = $(k); if (x) x.value = v; }); }
+  bulkBar();
+}
+function openDecide(id, kind, focus = true) {
+  const card = $("alReqs").querySelector(`.rcard[data-id="${id}"]`); if (!card) return;
+  OPEN = { id, kind };
+  $("alReqs").querySelectorAll(".rdecide").forEach(x => { x.hidden = true; x.innerHTML = ""; });
+  const r = REQ.find(x => x.id === id), box = card.querySelector(".rdecide");
+  box.innerHTML = `<div class="altools" style="margin:4px 0 0">${kind === "approve" ? grantFields("d" + id, r.tokens) : `<input type="text" class="note2" id="d${id}Note" maxlength="500" placeholder="${esc(T("Reason for declining (optional, they'll see it)"))}" style="flex:1">`}
+    <span class="grow"></span><button class="btn sm ${kind === "approve" ? "ok" : "no"}" type="button" data-confirm="${kind}">${esc(T(kind === "approve" ? "Confirm approval" : "Confirm decline"))}</button>
+    <button class="btn ghost sm" type="button" data-confirm="cancel">${esc(T("Cancel"))}</button></div>`;
+  box.hidden = false; if (focus) (box.querySelector("select, input") || box).focus();
+}
+$("alReqs").addEventListener("click", e => {
+  if (e.target.id === "rAll") { REQ.filter(r => r.status === "pending").forEach(r => e.target.checked ? RSEL.add(r.id) : RSEL.delete(r.id)); return drawReqs(); }
+  const card = e.target.closest(".rcard"); if (!card) return; const id = +card.dataset.id;
+  const c = e.target.closest("[data-confirm]");
+  if (c) { if (c.dataset.confirm === "cancel") { const box = card.querySelector(".rdecide"); box.hidden = true; box.innerHTML = ""; OPEN = null; return; } return decideReqs([id], c.dataset.confirm, "d" + id); }
+  const r = e.target.closest("[data-r]"); if (r) return openDecide(id, r.dataset.r);
+  if (e.target.closest(".ck") || (e.target === card)) { const box = card.querySelector(".ck input"); if (!box) return; if (e.target !== box) box.checked = !box.checked;
+    box.checked ? RSEL.add(id) : RSEL.delete(id); card.classList.toggle("sel", box.checked); bulkBar(); }
+});
+async function decideReqs(ids, kind, k) {
+  if (!ids.length) return;
+  const g = $(k + "Grant"), a = $(k + "Amt"), nt = $(k + "Note");
+  const amount = a && a.value ? +a.value : null;
+  if (amount != null && amount < 1000) { a.focus(); return toast(T("Give at least 1,000 tokens.")); }
+  try {
+    const r = await api("/api/admin/ai-models/allowances/requests/decide", { method: "POST", body: JSON.stringify({ ids, decision: kind, grant: g ? g.value : "topup", amount, note: nt ? nt.value : "" }) });
+    ids.forEach(i => RSEL.delete(i)); if (OPEN && ids.includes(OPEN.id)) OPEN = null; badges(r.pending);
+    toast(`${r.decided} ${T(r.decided === 1 ? "request" : "requests")} ${T(kind === "approve" ? "approved" : "declined")}. ${T("They've been told.")}`);
+    loadAllow(false); loadReqs();
+  } catch (e) { toast(e.message); }
+}
+$("rStatus").onclick = e => { const b = e.target.closest("[data-st]"); if (!b) return; RST = b.dataset.st; $("rStatus").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); RSEL.clear(); loadReqs(); };
+$("rQ").addEventListener("input", () => { clearTimeout(rTimer); rTimer = setTimeout(loadReqs, 300); });
+
+// ---- settings for the chosen scope
+function drawSettings() {
+  const s = D.settings; SET = { period: s.period, anchor: s.anchor };
+  const isH = s.period === "hours", other = isH && !HOURS.includes(s.anchor);
+  const chip = (key, label) => `<button type="button" data-p="${key}" class="${(key === "h" + s.anchor && isH && !other) || (key === s.period && !isH) || (key === "hx" && other) ? "on" : ""}">${esc(T(label))}</button>`;
+  $("alSet").innerHTML = `<div class="sets">
+    <div class="sgroup"><h3>${esc(T("Everyone's allowance"))}</h3>
+      <div class="line"><input type="number" id="sTok" min="1" step="1000" placeholder="${esc(T("Tokens"))}" value="${s.tokens ?? ""}" ${s.tokens == null ? "disabled" : ""} aria-label="${esc(T("Tokens per person"))}">
+        <span class="hint">${esc(T("tokens per person"))}</span><label class="chk"><input type="checkbox" id="sUnl" ${s.tokens == null ? "checked" : ""}> ${esc(T("Unlimited"))}</label></div>
+      <span class="hint" id="sAns"></span>
+      <h3 style="margin-top:12px">${esc(T("Refreshes"))}</h3>
+      <div class="rchips" id="sPer">${HOURS.map(h => chip("h" + h, h === 1 ? "Every hour" : `${h} hours`)).join("")}${chip("hx", "Other hours")}<span class="sep"></span>
+        ${chip("day", "Daily")}${chip("week", "Weekly")}${chip("month", "Monthly")}${chip("days", "Every few days")}</div>
+      <div class="line" id="sSub"></div>
+      <div class="nextbox"><div class="ic"><svg class="i"><use href="#i-clock"/></svg></div><div id="sNext"></div></div></div>
+    <div class="sgroup"><h3>${esc(T("Messages"))}</h3>
+      <div class="nextbox"><div class="ic"><svg class="i"><use href="#i-sparkles"/></svg></div><div><b>${esc(T("When someone's allowance runs out"))}</b><br><span class="hint">${esc(T("VIRA keeps answering them with the most economical model that can do the job, until their allowance refreshes or you give them more. They aren't told. Activity shows these answers as decided by allowance."))}</span></div></div>
+      <textarea id="sMsg" maxlength="600" hidden>${esc(s.message || "")}</textarea>
+      <label class="hint">${esc(T("For people who are blocked"))}</label><textarea id="sBlk" maxlength="600" style="min-height:50px" placeholder="${esc(s.default_blocked)}">${esc(s.blocked_message || "")}</textarea>
+      <span class="hint">${esc(T("Leave empty for VIRA's wording."))} <code>{name}</code> ${esc(T("first name"))} · <code>{renews}</code> ${esc(T("when it refreshes"))} · <code>{limit}</code> ${esc(T("their allowance"))}. ${esc(T("A form to ask for more is always added below the message."))}</span>
+      <div class="preview" id="sPrev"></div></div></div>
+    <div class="sfoot"><button class="btn" type="button" id="sSave"><svg class="i sm"><use href="#i-circle-check"/></svg>${esc(T("Save settings"))}</button>
+      <button class="btn ghost" type="button" id="sReset"><svg class="i sm"><use href="#i-rotate-ccw"/></svg>${esc(T("Reset everyone now"))}</button>
+      ${s.by ? `<span class="hint">${esc(T("Changed by"))} <span data-no-i18n>${esc(s.by)}</span> · ${esc(when(s.changed))}</span>` : ""}</div>`;
+  if (other) SET.other = s.anchor;
+  subFields(); preview();
+}
+function subFields() {
+  const p = SET.period, a = SET.anchor, box = $("sSub"), on = $("sPer").querySelector(".on");
+  const key = on ? on.dataset.p : p;
+  box.innerHTML = key === "hx" ? `${esc(T("Every"))} <input type="number" id="sHrs" min="1" max="23" value="${SET.other || 3}" style="width:80px"> ${esc(T("hours, counted from midnight"))}`
+    : key === "week" ? `<select id="sWd">${WEEKDAYS.map((w, i) => `<option value="${i}" ${p === "week" && a === i ? "selected" : ""}>${esc(T("on")) + " " + esc(T(w))}</option>`).join("")}</select>`
+    : key === "month" ? `${esc(T("on day"))} <input type="number" id="sMd" min="1" max="28" value="${p === "month" ? a || 1 : 1}" style="width:80px">`
+    : key === "days" ? `${esc(T("every"))} <input type="number" id="sNd" min="1" max="365" value="${p === "days" ? a : 14}" style="width:80px"> ${esc(T("days from"))} <input type="date" id="sStart" value="${D.settings.start || isoDay(new Date())}">`
+    : "";
+  box.hidden = !box.innerHTML;
+}
+function chosen() {                                                  // {period, anchor, start} from the screen
+  const k = ($("sPer").querySelector(".on") || {}).dataset?.p || "month";
+  if (k[0] === "h") return { period: "hours", anchor: k === "hx" ? Math.min(23, Math.max(1, +($("sHrs") || {}).value || 1)) : +k.slice(1) };
+  if (k === "week") return { period: "week", anchor: +$("sWd").value };
+  if (k === "month") return { period: "month", anchor: +$("sMd").value };
+  if (k === "days") return { period: "days", anchor: +$("sNd").value, start: $("sStart").value };
+  return { period: "day", anchor: null };
+}
+function nextRefresh(c) {                                            // as token_allowance.window()
+  const now = new Date(), d = new Date(now); d.setHours(0, 0, 0, 0);
+  if (c.period === "hours") { const n = c.anchor || 1, r = new Date(d); r.setHours((Math.floor(now.getHours() / n) + 1) * n); const mid = new Date(d); mid.setDate(mid.getDate() + 1); return r > mid ? mid : r; }
+  if (c.period === "day") { d.setDate(d.getDate() + 1); return d; }
+  if (c.period === "week") { d.setDate(d.getDate() - ((d.getDay() + 6 - c.anchor) % 7) + 7); return d; }
+  if (c.period === "days") { const n = Math.max(1, c.anchor || 1), first = new Date((c.start || isoDay(d)) + "T00:00");
+    const k = Math.floor(Math.round((d - first) / 864e5) / n); first.setDate(first.getDate() + (k + 1) * n); return first; }
+  const md = Math.min(28, Math.max(1, c.anchor || 1)), r = new Date(d.getFullYear(), d.getMonth(), md); if (d.getDate() >= md) r.setMonth(r.getMonth() + 1); return r;
+}
+function whenText(r) {
+  const now = new Date(), days = Math.round((new Date(r).setHours(0, 0, 0, 0) - new Date(now).setHours(0, 0, 0, 0)) / 864e5);
+  const at = r.getHours() || r.getMinutes() ? ` ${T("at")} ${r.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : "";
+  return days === 0 ? T("today") + at : days === 1 ? T("tomorrow") + at : `${T("on")} ${r.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" })}${at}`;
+}
+function preview() {
+  const s = D.settings, unl = $("sUnl").checked, toks = +$("sTok").value, avg = D.avg_tokens, c = chosen(), next = nextRefresh(c);
+  const every = c.period === "hours" ? (c.anchor === 1 ? T("every hour") : `${T("every")} ${c.anchor} ${T("hours")}`) : { day: T("every day"), week: T("every week"), month: T("every month"), days: `${T("every")} ${c.anchor} ${T("days")}` }[c.period];
+  $("sNext").innerHTML = `${esc(T("Next refresh"))} <b>${esc(whenText(next))}</b>, ${esc(T("then"))} ${esc(every)}.`;
+  $("sAns").textContent = unl ? T("Nobody is limited, except people with their own allowance.")
+    : avg && toks ? `${toks < avg ? T("Less than one answer") : Math.floor(toks / avg) === 1 ? T("About 1 answer") : `${T("About")} ${Math.floor(toks / avg).toLocaleString()} ${T("answers")}`} ${T("per person each period")} (${T("an answer uses about")} ${tok(avg)} ${T("tokens")}).` : "";
+  const text = ($("sMsg").value.trim() || s.default_message).replaceAll("{name}", "Ada").replaceAll("{renews}", whenText(next)).replaceAll("{limit}", `${(toks || 0).toLocaleString()} tokens`);
+  $("sPrev").innerHTML = `<b>${esc(T("People will see"))}:</b> <span data-no-i18n>${esc(text)}</span>`;
+}
+$("alSet").addEventListener("click", async e => {
+  const chipB = e.target.closest("#sPer [data-p]");
+  if (chipB) { $("sPer").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === chipB)); subFields(); return preview(); }
+  if (e.target.closest("#sSave")) {
+    const unl = $("sUnl").checked; if (!unl && !(+$("sTok").value >= 1)) { $("sTok").focus(); return toast(T("Type how many tokens each person may use, or tick Unlimited.")); }
+    const c = chosen();
+    try { const d = await api(`/api/admin/ai-models/allowances/${SC}`, { method: "PUT", body: JSON.stringify({ tokens: unl ? null : +$("sTok").value, ...c, message: $("sMsg").value, blocked_message: $("sBlk").value }) });
+          D = d; badges(d.pending); drawTiles(); drawWhen(); drawPeople(); drawSettings(); toast(T("Saved. It applies from the next question.")); }
+    catch (err) { toast(err.message); }
+  }
+  if (e.target.closest("#sReset")) {
+    if (!confirm(T("Start everyone's count again from now? People who had used up their allowance get VIRA's usual models again straight away."))) return;
+    if (await act("reset", { everyone: true }, T("Everyone starts again from now."))) drawSettings();
+  }
+});
+$("alSet").addEventListener("input", e => { if (e.target.id === "sUnl") $("sTok").disabled = e.target.checked; if ($("sPer")) preview(); });
+
+// ---- add a person from the company directory
+let addTimer = null, addSeq = 0;
+$("alAdd").addEventListener("input", () => {
+  clearTimeout(addTimer); const q = $("alAdd").value.trim();
+  if (q.length < 2) { $("alSugg").hidden = true; return; }
+  addTimer = setTimeout(async () => {
+    const seq = ++addSeq;
+    try {
+      const list = await api(`/api/admin/directory?type=user&q=${encodeURIComponent(q)}`); if (seq !== addSeq) return;
+      $("alSugg").innerHTML = list.length ? list.map(u => `<button type="button" data-oid="${esc(u.key)}" data-name="${esc(u.name || "")}" data-email="${esc(u.email || "")}" data-no-i18n><b>${esc(u.name || u.email)}</b><small>${esc(u.detail || "")}</small></button>`).join("")
+        : `<div class="none">${esc(T("No one found."))}</div>`;
+      $("alSugg").hidden = false;
+    } catch (err) { $("alSugg").innerHTML = `<div class="none">${esc(err.message)}</div>`; $("alSugg").hidden = false; }
+  }, 250);
+});
+$("alSugg").addEventListener("click", e => {
+  const b = e.target.closest("button[data-oid]"); if (!b) return;
+  $("alSugg").hidden = true; $("alAdd").value = "";
+  const oid = b.dataset.oid.toLowerCase();
+  const p = D.people.find(x => x.oid === oid) || { oid, name: b.dataset.name, email: b.dataset.email.toLowerCase(), last: null, used: 0, calls: 0,
+    limit: D.settings.tokens, base: D.settings.tokens, extra: 0, mode: "default", request: null };
+  openDrawer(p);
+});
+document.addEventListener("click", e => { if (!e.target.closest(".alpick")) $("alSugg").hidden = true; });
+// requests waiting: shown on the tab from the start
+api("/api/admin/ai-models/allowances/internal/requests?status=pending").then(r => badges(r.pending)).catch(() => {});
+
+$("refresh").onclick = () => load().then(() => toast(T("Updated")));
+load();
+</script>
+</body>
+</html>

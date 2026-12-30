@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My documents · VIRA</title>
+<script src="/static/js/vira-ui.js?v=5"></script>
+<link rel="icon" href="/static/pwa/favicon-32.png?v=2" sizes="32x32">
+<style>
+  :root { --bg:#f6f7fb; --surface:#ffffff; --surface2:#f2f2f9; --ink:#16142b; --muted:#625f7d; --faint:#9a98b3; --line:#e7e6f2;
+          --accent:#5b5bd6; --accent2:#8b5cf6; --shadow:0 2px 6px rgba(22,20,43,.05), 0 10px 30px -14px rgba(22,20,43,.2); color-scheme: light; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg:#0c0b17; --surface:#16152a; --surface2:#1f1d37; --ink:#eeedf9; --muted:#a29fc4; --faint:#6f6c92; --line:#2a2846;
+    --accent:#8187f9; --accent2:#b18cfa; --shadow:0 2px 6px rgba(0,0,0,.3), 0 12px 32px -14px rgba(0,0,0,.7); color-scheme: dark; } }
+  :root[data-theme="dark"] { --bg:#0c0b17; --surface:#16152a; --surface2:#1f1d37; --ink:#eeedf9; --muted:#a29fc4; --faint:#6f6c92; --line:#2a2846;
+    --accent:#8187f9; --accent2:#b18cfa; --shadow:0 2px 6px rgba(0,0,0,.3), 0 12px 32px -14px rgba(0,0,0,.7); color-scheme: dark; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; }
+  .i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .i.sm { width: 15px; height: 15px; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 24px 20px 50px; }
+  header { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+  header img { width: 74px; margin-bottom: -6px; filter: drop-shadow(0 10px 12px rgba(91,91,214,.25)); }
+  header div { flex: 1; min-width: 220px; }
+  h1 { margin: 0; font-size: 26px; letter-spacing: -.02em; }
+  header p { margin: 2px 0 0; color: var(--muted); }
+  .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; }
+  .search { position: relative; flex: 1; min-width: 220px; }
+  .search .i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--faint); }
+  .search input { width: 100%; padding: 10px 12px 10px 38px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+                  font: inherit; outline: none; }
+  .search input:focus { border-color: var(--accent); }
+  .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+  .filters button { padding: 8px 14px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font: inherit; font-size: 13.5px; cursor: pointer; }
+  .filters button.on { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 600; }
+  .filters button em { font-style: normal; opacity: .65; margin-left: 4px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+  .doc { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line);
+         box-shadow: var(--shadow); transition: transform .15s, border-color .15s; }
+  .doc:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--c) 40%, var(--line)); }
+  .top { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+  .ftype { width: 42px; height: 50px; border-radius: 8px; flex: none; display: grid; place-items: end center; padding-bottom: 7px; color: #fff; font-size: 10.5px;
+           font-weight: 800; background: var(--c); clip-path: polygon(0 0, 70% 0, 100% 22%, 100% 100%, 0 100%); }
+  .ftype.flip { clip-path: none; border-radius: 10px; place-items: center; padding: 0; }
+  .info { min-width: 0; flex: 1; }
+  .info b { display: block; font-size: 14.5px; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .info span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .src { display: inline-block; margin-top: 6px; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 99px;
+         background: color-mix(in srgb, var(--c) 12%, transparent); color: var(--c); }
+  .acts { display: flex; gap: 8px; margin-top: auto; }
+  .btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 12px; border-radius: 10px; border: 0; cursor: pointer;
+         font: inherit; font-size: 13.5px; font-weight: 600; text-decoration: none; color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent2)); }
+  .btn.ghost { flex: 0 0 auto; background: transparent; color: var(--muted); border: 1px solid var(--line); }
+  .btn.ghost:hover { color: var(--ink); border-color: var(--accent); }
+  .empty { text-align: center; padding: 50px 20px; color: var(--muted); }
+  .empty img { width: 120px; } .empty h2 { margin: 10px 0 4px; color: var(--ink); font-size: 19px; }
+  .odlink { display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface);
+            color: var(--ink); font-size: 13.5px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+  .odlink:hover { border-color: var(--accent); color: var(--accent); }
+  .odnote { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 16px; padding: 12px 14px; border-radius: 12px; font-size: 14px;
+            background: color-mix(in srgb, #d97706 10%, var(--surface)); border: 1px solid color-mix(in srgb, #d97706 30%, transparent); }
+  .odnote .i { color: #d97706; margin-top: 2px; } .odnote a { color: var(--accent); font-weight: 600; }
+  .loading { text-align: center; padding: 40px; color: var(--muted); }
+</style>
+</head>
+<body>
+__ICONS__
+<div class="wrap">
+  <header>
+    <img src="/static/brand/vira-pose-present.png" alt="">
+    <div><h1>My documents</h1><p>Files you attached, opened from SharePoint or VIRA made for you. Tap one to preview it.
+      Everything you attach or VIRA makes, flipbooks included, is also saved in your <b>OneDrive</b>, in the <b data-no-i18n>VIRA</b> folder, to keep; here they stay for 7 days.</p></div>
+    <a class="odlink" id="odFolder" target="_blank" rel="noopener" hidden><svg class="i sm"><use href="#i-external-link"/></svg>Open in OneDrive</a>
+  </header>
+  <div class="odnote" id="odNote" hidden><svg class="i sm"><use href="#i-circle-help"/></svg>
+    <span>Your OneDrive hasn't been set up yet, so VIRA can't save copies there. <a href="https://www.office.com/launch/onedrive" target="_blank" rel="noopener">Open OneDrive once</a>
+      and Microsoft creates it; VIRA then saves everything here, flipbooks included, into the <b data-no-i18n>VIRA</b> folder automatically.</span></div>
+  <div class="controls">
+    <label class="search"><svg class="i sm"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Search your documents…" aria-label="Search documents"></label>
+    <div class="filters" id="filters">
+      <button type="button" data-f="all" class="on">All</button>
+      <button type="button" data-f="attached">Attached</button>
+      <button type="button" data-f="created">From VIRA</button>
+      <button type="button" data-f="flipbook">Flipbooks</button>
+      <button type="button" data-f="sign">VIRA Sign</button>
+      <button type="button" data-f="sharepoint">SharePoint</button>
+    </div>
+  </div>
+  <div class="loading" id="loading">Loading your documents…</div>
+  <div class="grid" id="grid"></div>
+  <div id="docPager" style="margin-top:14px"></div>
+  <div class="empty" id="empty" hidden><img src="/static/brand/vira-pose-sit.png" alt=""><h2 id="emptyTitle">No documents yet</h2>
+    <p id="emptyText">Attach a file in the chat, save a presentation or export, or create a flipbook, and it will appear here.</p></div>
+</div>
+<script src="/static/js/flipbook-convert.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+try { const t = localStorage.getItem("vira_theme"); if (t && t !== "system") document.documentElement.dataset.theme = t; } catch {}
+const EMBED = new URLSearchParams(location.search).get("embed") === "web" ? "embed=web&" : "";
+const COLORS = { pdf: "#e5484d", doc: "#2b6cd8", docx: "#2b6cd8", rtf: "#2b6cd8", ppt: "#e8710a", pptx: "#e8710a", xls: "#16a34a", xlsx: "#16a34a",
+                 xlsm: "#16a34a", csv: "#16a34a", png: "#0ea5e9", jpg: "#0ea5e9", jpeg: "#0ea5e9", flipbook: "#f59e0b" };
+const SOURCE = { attached: "You attached", created: "Made by VIRA", flipbook: "Flipbook", sign: "Signed with VIRA Sign", sharepoint: "From SharePoint" };
+const size = b => b == null ? "" : b < 1048576 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1048576).toFixed(1)} MB`;
+const when = iso => { if (!iso) return ""; const d = new Date(iso); return d.toLocaleDateString([], { day: "numeric", month: "short" }) + ", " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); };
+let docs = [], filter = "all";
+const pg = { page: 1 }, DOC_PAGE = 24;          // documents per page
+
+function render() {
+  const q = $("q").value.trim().toLowerCase();
+  const shown = docs.filter(d => (filter === "all" || d.kind === filter) && (!q || d.name.toLowerCase().includes(q)));
+  $("grid").innerHTML = ViraUI.page(shown, pg, DOC_PAGE).map(d => {
+    const c = COLORS[d.type] || "#6366f1", flip = d.kind === "flipbook";
+    const open = flip ? `${d.url}?${EMBED}` : `/preview/${encodeURIComponent(d.id)}?${EMBED}from=docs`;
+    const meta = flip ? `${d.pages} pages · ${when(d.created)}` : `${size(d.size)} · ${when(d.created)}`;
+    return `<article class="doc" style="--c:${c}">
+      <div class="top" data-open="${esc(open)}">
+        <div class="ftype${flip ? " flip" : ""}">${flip ? '<svg class="i"><use href="#i-book-open"/></svg>' : esc((d.type || "file").toUpperCase().slice(0, 4))}</div>
+        <div class="info"><b data-no-i18n title="${esc(d.name)}">${esc(d.name)}</b><span>${esc(meta)}</span><em class="src">${SOURCE[d.kind] || ""}</em></div>
+      </div>
+      <div class="acts">
+        <a class="btn" href="${esc(open)}"><svg class="i sm"><use href="#i-${flip ? "book-open" : "search"}"/></svg>${flip ? "Open" : "Preview"}</a>
+        ${!flip && ViraFlipbook.canConvert(d.name) ? `<button class="btn ghost" type="button" data-flip="${esc(d.id)}" data-name="${esc(d.name)}" title="Make a flipbook" aria-label="Make a flipbook from ${esc(d.name)}"><svg class="i sm"><use href="#i-book-open"/></svg></button>` : ""}
+        ${d.onedrive ? `<a class="btn ghost" href="${esc(d.onedrive)}" target="_blank" rel="noopener" title="Open in OneDrive" aria-label="Open ${esc(d.name)} in OneDrive"><svg class="i sm"><use href="#i-external-link"/></svg></a>` : ""}
+        ${flip ? "" : `<a class="btn ghost" href="/api/web/documents/${encodeURIComponent(d.id)}/download" title="Download" aria-label="Download ${esc(d.name)}"><svg class="i sm"><use href="#i-download"/></svg></a>`}
+      </div></article>`;
+  }).join("");
+  ViraUI.pager($("docPager"), shown.length, pg, render, DOC_PAGE);
+  $("empty").hidden = shown.length > 0;
+  if (!shown.length && docs.length) { $("emptyTitle").textContent = "Nothing matches"; $("emptyText").textContent = "Try another word or filter."; }
+}
+document.addEventListener("click", e => {
+  const f = e.target.closest("[data-flip]"); if (f) return ViraFlipbook.open(f.dataset.flip, f.dataset.name);
+  const t = e.target.closest("[data-open]"); if (t) location.href = t.dataset.open;
+});
+$("q").addEventListener("input", () => { pg.page = 1; render(); });
+$("filters").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  filter = b.dataset.f; pg.page = 1; document.querySelectorAll("#filters button").forEach(x => x.classList.toggle("on", x === b)); render();
+});
+(async () => {
+  const resp = await fetch("/api/web/documents", { credentials: "same-origin" });
+  if (resp.status === 401) { location.href = "/auth/login?next=/documents"; return; }
+  docs = await resp.json();
+  $("loading").hidden = true;
+  const counts = { all: docs.length };
+  docs.forEach(d => counts[d.kind] = (counts[d.kind] || 0) + 1);
+  document.querySelectorAll("#filters button").forEach(b => b.insertAdjacentHTML("beforeend", `<em>${counts[b.dataset.f] || 0}</em>`));
+  render();
+  fetch("/api/web/documents/onedrive", { credentials: "same-origin" }).then(r => r.ok ? r.json() : {}).then(o => {
+    if (o.url) { $("odFolder").href = o.url; $("odFolder").hidden = false; }
+    $("odNote").hidden = !o.no_drive;
+  }).catch(() => {});
+})();
+</script>
+</body>
+</html>

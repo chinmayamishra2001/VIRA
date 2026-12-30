@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Live dashboards · VIRA</title>
+<script src="/static/js/vira-ui.js?v=5"></script>
+<link rel="icon" href="/static/pwa/favicon-32.png?v=2" sizes="32x32">
+<!-- Live dashboards (live_dashboards.py): the person's dashboards that stay connected to their data, and New live dashboard. -->
+<style>
+  :root { --bg:#f6f7fb; --surface:#ffffff; --surface2:#f2f2f9; --ink:#16142b; --muted:#625f7d; --line:#e7e6f2; --accent:#5b5bd6;
+          --good:#15803d; --live:#00a35c; --shadow:0 2px 6px rgba(22,20,43,.05), 0 10px 30px -14px rgba(22,20,43,.2); color-scheme: light; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg:#0c0b17; --surface:#16152a; --surface2:#1f1d37; --ink:#eeedf9; --muted:#a29fc4; --line:#2a2846; --accent:#8187f9;
+    --good:#4ade80; --live:#2ecc71; --shadow:0 2px 6px rgba(0,0,0,.3), 0 12px 32px -14px rgba(0,0,0,.7); color-scheme: dark; } }
+  :root[data-theme="dark"] { --bg:#0c0b17; --surface:#16152a; --surface2:#1f1d37; --ink:#eeedf9; --muted:#a29fc4; --line:#2a2846; --accent:#8187f9;
+    --good:#4ade80; --live:#2ecc71; --shadow:0 2px 6px rgba(0,0,0,.3), 0 12px 32px -14px rgba(0,0,0,.7); color-scheme: dark; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; }
+  .i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .i.sm { width: 15px; height: 15px; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 22px 20px 50px; }
+  .head { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 18px; }
+  .head .t { flex: 1 1 380px; }
+  h1 { margin: 0; font-size: 24px; letter-spacing: -.02em; }
+  .head p { margin: 4px 0 0; color: var(--muted); max-width: 64ch; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 20px; margin-bottom: 14px; }
+  h2 { margin: 0 0 4px; font-size: 17px; }
+  .muted { color: var(--muted); font-size: 14px; }
+  .dash { display: flex; gap: 14px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .dash:last-child { border-bottom: 0; }
+  .dash .ic { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; flex: none; color: #fff; background: var(--accent); position: relative; }
+  .dash .ic::after { content: ""; position: absolute; right: -2px; top: -2px; width: 11px; height: 11px; border-radius: 50%; background: var(--live); border: 2px solid var(--surface); }
+  .dash .n { flex: 1 1 280px; min-width: 0; }
+  .dash a.title { font-weight: 650; font-size: 15.5px; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
+  .dash a.title:hover { text-decoration: underline; }
+  .dash .m { display: block; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+  .acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 15px; border-radius: 10px; border: 1px solid transparent; cursor: pointer; font: inherit;
+         font-size: 14px; font-weight: 600; text-decoration: none; color: #fff; background: #5b5bd6; }
+  .btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+  .btn.ghost:hover { border-color: var(--accent); }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .empty { text-align: center; padding: 30px 10px; }
+  .empty .big { width: 54px; height: 54px; border-radius: 16px; display: inline-grid; place-items: center; background: var(--surface2); color: var(--accent); margin-bottom: 10px; }
+  .steps { display: flex; gap: 8px; margin: 0 0 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+  .steps span { padding: 3px 10px; border-radius: 99px; background: var(--surface2); }
+  .steps span.on { background: color-mix(in srgb, var(--accent) 18%, var(--surface)); color: var(--ink); font-weight: 600; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+  .tile { display: flex; gap: 10px; align-items: flex-start; text-align: start; padding: 12px; border-radius: 13px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; font: inherit; }
+  .tile:hover:not(:disabled) { border-color: var(--accent); }
+  .tile:disabled { opacity: .55; cursor: default; }
+  .tile .ti { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex: none; background: var(--surface2); color: var(--accent); }
+  .tile b { display: block; font-size: 14px; } .tile small { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.35; margin-top: 2px; }
+  label { display: grid; gap: 5px; font-size: 14px; font-weight: 600; margin-top: 12px; }
+  label small { font-weight: 400; color: var(--muted); font-size: 13px; }
+  input, select, textarea { font: inherit; font-weight: 400; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%; }
+  textarea { resize: vertical; min-height: 84px; }
+  .row { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
+  .row input { flex: 1; }
+  .pick { max-height: 340px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; margin-top: 12px; }
+  .pick button { display: block; width: 100%; text-align: start; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 10px 12px; cursor: pointer; font: inherit; color: var(--ink); }
+  .pick button:last-child { border-bottom: 0; }
+  .pick button:hover, .pick button:focus-visible { background: var(--surface2); }
+  .pick button b { display: block; font-weight: 600; font-size: 14px; overflow-wrap: anywhere; } .pick button span { font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
+  .radio { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .radio label { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; font-weight: 500; }
+  .radio input { width: auto; accent-color: var(--accent); }
+  .chosen { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--surface2); font-size: 14px; overflow-wrap: anywhere; }
+  .foot { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
+  .note { margin: 12px 0 0; font-size: 13.5px; color: var(--muted); }
+  .error { background: color-mix(in srgb, #e5484d 10%, var(--surface)); border: 1px solid color-mix(in srgb, #e5484d 35%, var(--line)); padding: 12px 14px; border-radius: 12px; margin: 0 0 14px; }
+  .busy { display: inline-flex; gap: 8px; align-items: center; color: var(--muted); font-size: 14px; }
+  .busy::before { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--accent); animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .busy::before { animation: none; } }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+__ICONS__
+<div class="wrap">
+  <div class="head"><div class="t"><h1>Live dashboards</h1>
+    <p>Dashboards that stay connected to your data. Each time you open one, VIRA reads the data again, and while it's open it checks for changes every few minutes.</p></div>
+    <button class="btn" type="button" id="newBtn" hidden>New live dashboard</button></div>
+  <div id="error" class="error" role="alert" hidden></div>
+  <section class="card" id="wizard" hidden aria-labelledby="wizTitle"></section>
+  <section class="card" id="list" aria-live="polite"><p class="muted">Loading…</p></section>
+</div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const icon = (n, c = "") => `<svg class="i ${c}" aria-hidden="true"><use href="#i-${esc(n)}"/></svg>`;
+try { const t = localStorage.getItem("vira_theme"); if (t && t !== "system") document.documentElement.dataset.theme = t; } catch {}
+const EMBEDDED = window.parent !== window;
+const showError = text => { $("error").textContent = text || ""; $("error").hidden = !text; if (text) $("error").scrollIntoView({ block: "nearest" }); };
+function when(iso) {
+  const d = iso ? new Date(iso) : null; if (!d || isNaN(d)) return "";
+  const today = new Date(), time = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  if (d.toDateString() === today.toDateString()) return `today at ${time}`;
+  return d.toLocaleDateString([], { day: "numeric", month: "short", year: d.getFullYear() === today.getFullYear() ? undefined : "numeric" });
+}
+async function call(path, options) {
+  const resp = await fetch(path, { credentials: "same-origin", ...(options || {}) });
+  if (resp.status === 401) { (EMBEDDED ? window.top : window).location.href = "/auth/login?next=/app"; throw new Error("Please sign in again."); }
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok || data.error) throw new Error(data.error || "Something went wrong. Please try again.");
+  return data;
+}
+const post = (path, body) => call(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+const KIND_ICON = { file: "table-2", list: "list", sql: "layout-dashboard", url: "globe" };
+let info = null;
+
+// ---------------------------------------------------------------- the list
+function listHtml() {
+  const d = info.dashboards;
+  if (!d.length) return `<div class="empty"><div class="big">${icon("layout-dashboard")}</div><h2>No live dashboards yet</h2>
+    <p class="muted">Connect a spreadsheet, a SharePoint list, a database table or a CSV link, and VIRA designs a dashboard that keeps up with it.
+    You can also press <b>Keep it live</b> under a dashboard VIRA made in the chat from a SharePoint or OneDrive file.</p>
+    ${info.allowed ? `<button class="btn" type="button" data-new>New live dashboard</button>` : ""}</div>`;
+  return `<h2>Your live dashboards <span class="muted">(${d.length} of ${info.max})</span></h2>` + d.map(x => `<div class="dash">
+    <div class="ic">${icon("layout-dashboard")}</div>
+    <div class="n"><a class="title" href="${esc(x.url)}" data-no-i18n>${esc(x.title)}</a>
+      <span class="m">${icon(KIND_ICON[x.kind] || "table-2", "sm")} <span data-no-i18n>${esc(x.source)}</span> · ${esc(x.kindWords)}</span>
+      <span class="m">${x.changed ? `Data changed ${esc(when(x.changed))}` : ""}${x.changed && x.checked ? " · " : ""}${x.checked ? `checked ${esc(when(x.checked))}` : ""}</span></div>
+    <div class="acts"><a class="btn" href="${esc(x.url)}">Open</a><button class="btn ghost" type="button" data-remove="${esc(x.id)}" data-name="${esc(x.title)}">Remove</button></div></div>`).join("");
+}
+async function load() {
+  showError("");
+  try {
+    info = await call("/api/web/live");
+    $("list").innerHTML = listHtml();
+    $("newBtn").hidden = !info.allowed || !info.dashboards.length;
+    $("newBtn").disabled = info.dashboards.length >= info.max;
+  } catch (ex) { $("list").innerHTML = ""; showError(ex.message); }
+}
+$("list").addEventListener("click", async e => {
+  if (e.target.closest("[data-new]")) return startWizard();
+  const b = e.target.closest("[data-remove]"); if (!b) return;
+  if (!confirm(`Remove “${b.dataset.name}”? Its data stays where it is; only the dashboard goes.`)) return;
+  b.disabled = true;
+  try { await call(`/api/web/live/${encodeURIComponent(b.dataset.remove)}`, { method: "DELETE" }); await load(); }
+  catch (ex) { showError(ex.message); b.disabled = false; }
+});
+$("newBtn").onclick = () => startWizard();
+
+// ---------------------------------------------------------------- New live dashboard: where, which table, which key figures
+const W = { source: null, label: "", tables: [], table: null };
+function stepsHtml(n) {
+  return `<div class="steps">${["Where the data is", "Which table", "Key figures"].map((s, i) => `<span class="${i === n ? "on" : ""}">${i + 1}. ${s}</span>`).join("")}</div>`;
+}
+function wiz(html) { $("wizard").hidden = false; $("wizard").innerHTML = html; $("wizard").scrollIntoView({ block: "nearest" }); }
+function closeWizard() { $("wizard").hidden = true; $("wizard").innerHTML = ""; }
+function startWizard() {
+  showError(""); Object.assign(W, { source: null, label: "", tables: [], table: null });
+  const ms = info.microsoft, libs = info.libraries.length;
+  const tiles = [
+    { k: "library", ic: "folder-open", t: "A connected SharePoint library", d: libs ? "Excel or CSV files in the libraries you connected" : "Connect a library on the Connectors page first", off: !libs },
+    { k: "mine", ic: "table-2", t: "OneDrive or SharePoint file", d: ms ? "Search the Excel and CSV files you can open" : "Needs your Microsoft sign-in (Connectors page)", off: !ms },
+    { k: "list", ic: "list", t: "SharePoint list", d: ms ? "A tracker, register or log kept as a list" : "Needs your Microsoft sign-in (Connectors page)", off: !ms },
+    { k: "sql", ic: "table-2", t: "Database", d: info.sql.length ? "A table or view your administrator connected" : "No database connections are set up for you", off: !info.sql.length },
+    { k: "link", ic: "globe", t: "Paste a link", d: "A SharePoint file or list link, or a CSV or Excel web address" },
+  ];
+  wiz(`<h2 id="wizTitle">New live dashboard</h2>${stepsHtml(0)}<div class="tiles">${tiles.map(x => `<button type="button" class="tile" data-k="${x.k}"${x.off ? " disabled" : ""}>
+    <span class="ti">${icon(x.ic)}</span><span><b>${esc(x.t)}</b><small>${esc(x.d)}</small></span></button>`).join("")}</div>
+    ${!ms || !libs ? `<p class="note">More sources appear when you connect them on the <a href="/connectors">Connectors</a> page.</p>` : ""}
+    <div id="pickArea"></div><div class="foot"><button class="btn ghost" type="button" id="cancelWiz">Cancel</button></div>`);
+  $("cancelWiz").onclick = closeWizard;
+  $("wizard").querySelectorAll("[data-k]").forEach(b => b.onclick = () => ({ library: pickLibrary, mine: pickMine, list: pickList, sql: pickSql, link: pickLink })[b.dataset.k]());
+}
+const area = html => { $("pickArea").innerHTML = html; };
+function itemsHtml(items, row) {
+  return items.length ? `<div class="pick">${items.map((x, i) => `<button type="button" data-i="${i}">${row(x)}</button>`).join("")}</div>` : `<p class="note">Nothing found.</p>`;
+}
+function onPick(items, use) { $("pickArea").querySelectorAll("[data-i]").forEach(b => b.onclick = () => use(items[+b.dataset.i])); }
+const fileRow = f => `<b data-no-i18n>${esc(f.name)}</b><span data-no-i18n>${esc([f.where, f.changed ? "changed " + when(f.changed) : "", f.by].filter(Boolean).join(" · "))}</span>`;
+
+function pickLibrary() {
+  area(`<label>Library<select id="lib">${info.libraries.map(l => `<option value="${l.id}">${esc(l.library)} · ${esc(l.site)}</option>`).join("")}</select></label>
+    <div class="row"><input id="q" type="search" placeholder="Part of the file's name (optional)" aria-label="File name"><button class="btn ghost" type="button" id="go">Search</button></div><div id="res"></div>`);
+  const run = async () => {
+    $("res").innerHTML = `<p class="busy">Looking…</p>`;
+    try {
+      const got = await call(`/api/web/live/files?library=${encodeURIComponent($("lib").value)}&q=${encodeURIComponent($("q").value)}`);
+      $("res").innerHTML = itemsHtml(got.files, fileRow);
+      onPick(got.files, f => readSource({ kind: "file", library: f.library, id: f.id }));
+    } catch (ex) { $("res").innerHTML = ""; showError(ex.message); }
+  };
+  $("go").onclick = run; $("lib").onchange = run; $("q").onkeydown = e => { if (e.key === "Enter") run(); }; run();
+}
+function pickMine() {
+  area(`<div class="row"><input id="q" type="search" placeholder="Part of the file's name; empty shows files you used lately" aria-label="File name"><button class="btn ghost" type="button" id="go">Search</button></div><div id="res"></div>`);
+  const run = async () => {
+    $("res").innerHTML = `<p class="busy">Looking…</p>`;
+    try {
+      const got = await call(`/api/web/live/files?mine=1&q=${encodeURIComponent($("q").value)}`);
+      $("res").innerHTML = itemsHtml(got.files, fileRow);
+      onPick(got.files, f => readSource({ kind: "file", drive: f.drive, id: f.id }));
+    } catch (ex) { $("res").innerHTML = ""; showError(ex.message); }
+  };
+  $("go").onclick = run; $("q").onkeydown = e => { if (e.key === "Enter") run(); }; run();
+}
+function pickList() {
+  area(`<div class="row"><input id="q" type="search" placeholder="Site name, e.g. Finance" aria-label="SharePoint site"><button class="btn ghost" type="button" id="go">Find sites</button></div>
+    <p class="note">Or paste the list's link with <b>Paste a link</b>.</p><div id="res"></div>`);
+  const run = async () => {
+    $("res").innerHTML = `<p class="busy">Looking…</p>`;
+    try {
+      const got = await call(`/api/web/live/sites?q=${encodeURIComponent($("q").value)}`);
+      $("res").innerHTML = itemsHtml(got.sites, s => `<b data-no-i18n>${esc(s.name)}</b><span data-no-i18n>${esc(s.url)}</span>`);
+      onPick(got.sites, async site => {
+        $("res").innerHTML = `<p class="busy">Reading the lists in ${esc(site.name)}…</p>`;
+        try {
+          const ls = (await call(`/api/web/live/lists?site=${encodeURIComponent(site.id)}`)).lists;
+          $("res").innerHTML = `<p class="note">Lists in <b data-no-i18n>${esc(site.name)}</b>:</p>` + itemsHtml(ls, l => `<b data-no-i18n>${esc(l.name)}</b><span>${l.changed ? "changed " + esc(when(l.changed)) : ""}</span>`);
+          $("res").querySelectorAll("[data-i]").forEach(b => b.onclick = () => readSource({ kind: "list", site: site.id, list: ls[+b.dataset.i].id }));
+        } catch (ex) { $("res").innerHTML = ""; showError(ex.message); }
+      });
+    } catch (ex) { $("res").innerHTML = ""; showError(ex.message); }
+  };
+  $("go").onclick = run; $("q").onkeydown = e => { if (e.key === "Enter") run(); };
+}
+function pickSql() {
+  area(`<label>Database<select id="db">${info.sql.map(c => `<option value="${esc(c.key)}">${esc(c.name)}</option>`).join("")}</select></label>
+    <label>Find a table or view<input id="q" type="search" placeholder="Part of its name" aria-label="Table name"></label><div id="res"></div>`);
+  let all = [];
+  const show = () => {
+    const q = $("q").value.toLowerCase(), items = all.filter(t => `${t.schema}.${t.table}`.toLowerCase().includes(q)).slice(0, 200);
+    $("res").innerHTML = itemsHtml(items, t => `<b data-no-i18n>${esc(t.schema)}.${esc(t.table)}</b><span>${t.view ? "View" : "Table"}</span>`);
+    onPick(items, t => readSource({ kind: "sql", connection: $("db").value, schema: t.schema, table: t.table }));
+  };
+  const run = async () => {
+    $("res").innerHTML = `<p class="busy">Reading the database…</p>`;
+    try { all = (await call(`/api/web/live/sql/${encodeURIComponent($("db").value)}/tables`)).tables; show(); }
+    catch (ex) { $("res").innerHTML = ""; showError(ex.message); }
+  };
+  $("db").onchange = run; $("q").oninput = show; run();
+}
+function pickLink() {
+  area(`<label>Link<small>A SharePoint or OneDrive file or list link, or a web address of a CSV or Excel file (https)</small>
+    <input id="link" type="url" placeholder="https://…" autocomplete="off"></label><div class="foot"><button class="btn" type="button" id="useLink">Use this link</button></div>`);
+  $("useLink").onclick = () => { const v = $("link").value.trim(); if (v) readSource({ kind: "link", url: v }); };
+  $("link").onkeydown = e => { if (e.key === "Enter") $("useLink").click(); };
+  $("link").focus();
+}
+
+async function readSource(body) {
+  showError(""); area(`<p class="busy">Reading the data…</p>`);
+  try {
+    const got = await post("/api/web/live/preview", body);
+    Object.assign(W, { source: body, label: got.label, tables: got.tables, table: got.tables[0].name });
+    got.tables.length > 1 ? chooseTable() : chooseKpis();
+  } catch (ex) { area(""); showError(ex.message); }
+}
+function chooseTable() {
+  wiz(`<h2 id="wizTitle">New live dashboard</h2>${stepsHtml(1)}<div class="chosen">${icon("table-2", "sm")} <span data-no-i18n>${esc(W.label)}</span></div>
+    <p class="note">It has ${W.tables.length} tables. Which one should the dashboard show?</p>
+    <div class="pick">${W.tables.map((t, i) => `<button type="button" data-i="${i}"><b data-no-i18n>${esc(t.short)}</b><span data-no-i18n>${t.rows.toLocaleString()} rows · ${esc(t.columns.slice(0, 8).join(", "))}${t.columns.length > 8 ? "…" : ""}</span></button>`).join("")}</div>
+    <div class="foot"><button class="btn ghost" type="button" id="backWiz">Back</button></div>`);
+  $("backWiz").onclick = startWizard;
+  $("wizard").querySelectorAll("[data-i]").forEach(b => b.onclick = () => { W.table = W.tables[+b.dataset.i].name; chooseKpis(); });
+}
+function chooseKpis() {
+  const t = W.tables.find(x => x.name === W.table);
+  wiz(`<h2 id="wizTitle">New live dashboard</h2>${stepsHtml(2)}<div class="chosen">${icon("table-2", "sm")} <span data-no-i18n>${esc(W.label)}${W.tables.length > 1 ? " › " + esc(t.short) : ""}</span>
+      <span class="muted"> · ${t.rows.toLocaleString()} rows · ${t.columns.length} columns</span></div>
+    <div class="radio" role="radiogroup" aria-label="Key figures"><label><input type="radio" name="how" value="auto" checked> Let VIRA choose the key figures</label>
+      <label><input type="radio" name="how" value="own"> Use my own KPIs</label></div>
+    <label id="kpiBox" hidden>Your KPIs<small>One per line or separated by commas, in your own words, e.g. total spend, % of projects closed, average days late</small>
+      <textarea id="kpis"></textarea></label>
+    <label>Name<small>Optional: VIRA names it from the data otherwise</small><input id="title" maxlength="90"></label>
+    <div class="foot"><button class="btn ghost" type="button" id="backWiz">Back</button><button class="btn" type="button" id="create">Create dashboard</button></div>`);
+  $("backWiz").onclick = () => W.tables.length > 1 ? chooseTable() : startWizard();
+  $("wizard").querySelectorAll("[name=how]").forEach(r => r.onchange = () => { $("kpiBox").hidden = r.value !== "own" || !r.checked; if (!$("kpiBox").hidden) $("kpis").focus(); });
+  $("create").onclick = create;
+}
+async function create() {
+  const own = $("wizard").querySelector("[name=how]:checked").value === "own", kpis = own ? $("kpis").value.trim() : "";
+  if (own && !kpis) { showError("Type at least one KPI, or let VIRA choose."); return; }
+  showError(""); $("create").disabled = true; $("backWiz").disabled = true;
+  $("create").insertAdjacentHTML("beforebegin", `<span class="busy" id="making">Designing your dashboard…</span>`);
+  try {
+    const got = await post("/api/web/live", { source: W.source, table: W.table, kpis, title: $("title").value.trim() });
+    location.href = got.url;
+  } catch (ex) { showError(ex.message); $("create").disabled = false; $("backWiz").disabled = false; $("making")?.remove(); }
+}
+load();
+</script>
+</body>
+</html>

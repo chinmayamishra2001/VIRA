@@ -1,0 +1,21 @@
+# Builds the VIRA image from the repository's Dockerfile and pushes it to ECR as $REPO_URI:$IMAGE_TAG.
+# Started by terraform/scripts/build-image.ps1, which sets IMAGE_TAG.
+version: 0.2
+
+phases:
+  pre_build:
+    commands:
+      - 'if [ -z "$IMAGE_TAG" ]; then echo "IMAGE_TAG is not set (start the build with build-image.ps1 -Tag ...)"; exit 1; fi'
+      - 'echo "Building $REPO_URI:$IMAGE_TAG from commit $CODEBUILD_RESOLVED_SOURCE_VERSION"'
+      - 'if aws ecr describe-images --repository-name "$REPO_NAME" --image-ids imageTag="$IMAGE_TAG" > /dev/null 2>&1; then echo "Tag $IMAGE_TAG already exists in ECR (tags are immutable): use a new tag"; exit 1; fi'
+      - 'aws ecr get-login-password --region "$AWS_DEFAULT_REGION" | docker login --username AWS --password-stdin "${REPO_URI%%/*}"'
+      # Pull the Dockerfile's base image from the ECR Public mirror of Docker Official Images, so the build doesn't hit
+      # Docker Hub's rate limit for anonymous pulls from CodeBuild's shared addresses. Falls back to Docker Hub.
+      - 'BASE=$(grep -m1 -E "^FROM " Dockerfile | awk "{print \$2}")'
+      - 'if docker pull "public.ecr.aws/docker/library/$BASE"; then docker tag "public.ecr.aws/docker/library/$BASE" "$BASE"; else echo "Mirror pull failed; Docker Hub will be used"; fi'
+  build:
+    on-failure: ABORT
+    commands:
+      - 'docker build --label "org.opencontainers.image.revision=$CODEBUILD_RESOLVED_SOURCE_VERSION" -t "$REPO_URI:$IMAGE_TAG" .'
+      - 'docker push "$REPO_URI:$IMAGE_TAG"'
+      - 'echo "Pushed $REPO_URI:$IMAGE_TAG"'

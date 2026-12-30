@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plugins · VIRA</title>
+<script src="/static/js/vira-ui.js?v=5"></script>
+<link rel="icon" href="/static/pwa/favicon-32.png?v=2" sizes="32x32">
+<style>
+  :root { --bg:#f5f6fb; --surface:#ffffff; --surface2:#f3f3fa; --ink:#14122b; --muted:#5f5c7c; --faint:#9895b4; --line:#e6e5f1;
+          --accent:#5b5bd6; --accent2:#8b5cf6; --ok:#16a34a; --okbg:#dcfce7; --no:#dc2626; --warn:#b45309; --warnbg:#fef3c7;
+          --shadow:0 1px 2px rgba(20,18,43,.04), 0 8px 24px -12px rgba(20,18,43,.18); --lift:0 2px 4px rgba(20,18,43,.05), 0 22px 40px -18px rgba(20,18,43,.32);
+          color-scheme: light; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg:#0b0a16; --surface:#15142a; --surface2:#1d1b35; --ink:#eeedf9; --muted:#a4a1c6; --faint:#6f6c92; --line:#27254a;
+    --accent:#8187f9; --accent2:#b18cfa; --ok:#4ade80; --okbg:#123321; --warn:#fbbf24; --warnbg:#3a2a0b;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 28px -14px rgba(0,0,0,.7); --lift:0 2px 4px rgba(0,0,0,.3), 0 24px 44px -18px rgba(0,0,0,.85); color-scheme: dark; } }
+  :root[data-theme="dark"] { --bg:#0b0a16; --surface:#15142a; --surface2:#1d1b35; --ink:#eeedf9; --muted:#a4a1c6; --faint:#6f6c92; --line:#27254a;
+    --accent:#8187f9; --accent2:#b18cfa; --ok:#4ade80; --okbg:#123321; --warn:#fbbf24; --warnbg:#3a2a0b;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 28px -14px rgba(0,0,0,.7); --lift:0 2px 4px rgba(0,0,0,.3), 0 24px 44px -18px rgba(0,0,0,.85); color-scheme: dark; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
+  .i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .i.sm { width: 15px; height: 15px; } .i.xs { width: 13px; height: 13px; }
+  button { font: inherit; color: inherit; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 20px 20px 72px; }
+
+  /* ---------- hero */
+  .hero { position: relative; overflow: hidden; border-radius: 26px; padding: 34px 36px 30px; color: #fff; isolation: isolate;
+          background: radial-gradient(900px 300px at 0% 0%, #6d28d9 0%, transparent 60%), radial-gradient(700px 320px at 100% 0%, #db2777 0%, transparent 55%),
+                      radial-gradient(800px 400px at 60% 120%, #2563eb 0%, transparent 60%), #1b1640; }
+  .hero::after { content: ""; position: absolute; inset: 0; z-index: -1; opacity: .18;
+                 background-image: radial-gradient(rgba(255,255,255,.9) 1px, transparent 1px); background-size: 22px 22px;
+                 mask-image: linear-gradient(90deg, transparent, #000 40%, #000 70%, transparent); }
+  .hero h1, .hero p, .hsearch { max-width: 560px; }
+  /* VIRA holding a cable and plugging it into a device */
+  .rig { position: absolute; right: 22px; bottom: 0; width: 430px; height: 214px; pointer-events: none; --led:#4ade80; }
+  .rig svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .rig .vira { position: absolute; left: 17px; top: 18px; width: 131px; height: 190px; transform-origin: 116px 75px; animation: sway 4.5s ease-in-out infinite; }
+  .rig .vira img { width: 100%; height: 100%; filter: drop-shadow(0 18px 24px rgba(0,0,0,.4)); }
+  .rig.tug .vira { animation: tug .7s cubic-bezier(.3,1.3,.5,1); }
+  @keyframes sway { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(2.2deg); } }
+  @keyframes tug { 40% { transform: rotate(6deg) translateX(3px); } }
+  .rig .dev { fill: rgba(255,255,255,.1); stroke: rgba(255,255,255,.38); stroke-width: 1.5; }
+  .rig .bar { stroke: rgba(255,255,255,.22); stroke-width: 5; stroke-linecap: round; transition: stroke .4s; }
+  .rig.live .bar { stroke: color-mix(in srgb, var(--led) 75%, #fff); animation: blink 1.6s ease-in-out infinite; }
+  .rig.live .bar.b2 { animation-delay: .25s; } .rig.live .bar.b3 { animation-delay: .5s; }
+  @keyframes blink { 50% { opacity: .35; } }
+  .rig .led { fill: rgba(255,255,255,.3); transition: fill .3s; }
+  .rig.live .led { fill: var(--led); filter: drop-shadow(0 0 6px var(--led)); animation: blink 2s ease-in-out infinite; }
+  .rig .label { fill: #fff; font: 800 17px/1 "Segoe UI", system-ui, sans-serif; letter-spacing: .04em; }
+  .rig .sub { fill: rgba(255,255,255,.6); font: 600 9.5px/1 "Segoe UI", system-ui, sans-serif; letter-spacing: .12em; }
+  .rig .cable { fill: none; stroke: #e9e6ff; stroke-width: 5; stroke-linecap: round; }
+    .rig .pulse { fill: var(--led); opacity: 0; filter: drop-shadow(0 0 5px var(--led)); transition: opacity .3s; }
+  .rig.live .pulse { opacity: 1; }
+  .rig .spark { fill: none; stroke: var(--led); stroke-width: 2.5; opacity: 0; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+             padding: 5px 11px; border-radius: 99px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2); backdrop-filter: blur(6px); }
+  .hero h1 { margin: 14px 0 6px; font-size: clamp(26px, 4vw, 38px); line-height: 1.1; letter-spacing: -.025em; max-width: 680px; }
+  .hero p { margin: 0; max-width: 620px; color: rgba(255,255,255,.78); font-size: 15.5px; }
+  .hsearch { position: relative; display: block; margin-top: 22px; max-width: 620px; }
+  .hsearch .i { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #6b6890; }
+  .hsearch input { width: 100%; padding: 15px 16px 15px 46px; border-radius: 16px; border: 0; outline: none; font: inherit; font-size: 15.5px;
+                   background: rgba(255,255,255,.96); color: #14122b; box-shadow: 0 20px 40px -20px rgba(0,0,0,.6); }
+  .hsearch input:focus { box-shadow: 0 0 0 4px rgba(255,255,255,.25), 0 20px 40px -20px rgba(0,0,0,.6); }
+  .hsearch kbd { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font: 600 11.5px/1 ui-monospace, monospace; color: #8a87a8;
+                 border: 1px solid #dddbe9; border-radius: 6px; padding: 4px 6px; background: #fff; }
+  .stats { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 20px; font-size: 13.5px; color: rgba(255,255,255,.8); }
+  .stats b { color: #fff; font-size: 18px; margin-right: 5px; font-variant-numeric: tabular-nums; }
+
+  /* ---------- toolbar */
+  .bar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 22px 0 6px; }
+  .seg { display: inline-flex; padding: 4px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+  .seg button { border: 0; background: none; padding: 8px 16px; border-radius: 10px; cursor: pointer; color: var(--muted); font-size: 14px; font-weight: 600;
+                display: inline-flex; align-items: center; gap: 7px; transition: background .15s, color .15s; }
+  .seg button.on { background: var(--ink); color: var(--bg); }
+  .seg em { font-style: normal; font-size: 12px; padding: 1px 7px; border-radius: 99px; background: color-mix(in srgb, currentColor 14%, transparent); }
+  .cats { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; padding: 2px; }
+  .cats::-webkit-scrollbar { display: none; }
+  .cats button { flex: none; padding: 7px 13px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); color: var(--muted);
+                 font-size: 13px; cursor: pointer; transition: all .15s; }
+  .cats button:hover { color: var(--ink); }
+  .cats button.on { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); border-color: color-mix(in srgb, var(--accent) 45%, transparent); color: var(--accent); font-weight: 600; }
+
+  /* ---------- sections and cards */
+  .sec { margin-top: 26px; }
+  .sec-h { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 0 0 12px; }
+  .sec-h h2 { margin: 0; font-size: 18px; letter-spacing: -.01em; }
+  .sec-h span { color: var(--faint); font-size: 13.5px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .card { --a:#6366f1; position: relative; display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 20px; background: var(--surface);
+          border: 1px solid var(--line); box-shadow: var(--shadow); cursor: pointer; transition: transform .18s ease, box-shadow .18s ease, border-color .18s; overflow: hidden;
+          animation: rise .35s ease both; }
+  .card::before { content: ""; position: absolute; inset: 0 0 auto; height: 90px; opacity: 0; transition: opacity .2s; pointer-events: none;
+                  background: radial-gradient(260px 90px at 20% -10%, color-mix(in srgb, var(--a) 22%, transparent), transparent 70%); }
+  .card:hover { transform: translateY(-3px); box-shadow: var(--lift); border-color: color-mix(in srgb, var(--a) 35%, var(--line)); }
+  .card:hover::before, .card.on::before { opacity: 1; }
+  .card:focus-visible { outline: 2px solid var(--a); outline-offset: 2px; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+  .card .top { display: flex; gap: 13px; align-items: center; position: relative; }
+  .card .nm { flex: 1; min-width: 0; }
+  .card b { display: block; font-size: 15.5px; letter-spacing: -.005em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card .meta { font-size: 12.5px; color: var(--faint); }
+  .card p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 40px; }
+  .card .foot { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: auto; }
+  .tile { --a:#6366f1; width: 48px; height: 48px; border-radius: 14px; flex: none; display: grid; place-items: center; color: #fff; font-weight: 800; letter-spacing: -.03em;
+          font-size: 17px; background: linear-gradient(140deg, color-mix(in srgb, var(--a) 82%, #fff), var(--a) 45%, color-mix(in srgb, var(--a) 70%, #000));
+          box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 8px 18px -8px color-mix(in srgb, var(--a) 70%, transparent); }
+  .tile.l3 { font-size: 13.5px; } .tile .i { width: 22px; height: 22px; }
+  .tile.big { width: 72px; height: 72px; border-radius: 20px; font-size: 25px; } .tile.big.l3 { font-size: 19px; } .tile.big .i { width: 32px; height: 32px; }
+  .tile.sm { width: 36px; height: 36px; border-radius: 11px; font-size: 13px; } .tile.sm.l3 { font-size: 10.5px; } .tile.sm .i { width: 17px; height: 17px; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 99px;
+          background: var(--surface2); color: var(--muted); white-space: nowrap; }
+  .chip.ok { background: var(--okbg); color: var(--ok); }
+  .chip.ok::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .chip.admin { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+  .chip.warn { background: var(--warnbg); color: var(--warn); }
+  /* switch */
+  .sw { position: relative; width: 44px; height: 26px; border-radius: 99px; border: 0; padding: 0; cursor: pointer; flex: none;
+        background: color-mix(in srgb, var(--ink) 16%, transparent); transition: background .2s; }
+  .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff;
+               box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .22s cubic-bezier(.3,1.4,.5,1); }
+  .sw[aria-checked="true"] { background: linear-gradient(135deg, var(--accent), var(--accent2)); }
+  .sw[aria-checked="true"]::after { transform: translateX(18px); }
+  .sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .lock { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; color: var(--accent);
+          background: color-mix(in srgb, var(--accent) 12%, transparent); flex: none; }
+  /* skeleton */
+  .sk { height: 168px; border-radius: 20px; background: linear-gradient(100deg, var(--surface) 40%, var(--surface2) 50%, var(--surface) 60%) 0 0 / 300% 100%;
+        border: 1px solid var(--line); animation: shimmer 1.4s linear infinite; }
+  @keyframes shimmer { to { background-position: -150% 0; } }
+  .empty { text-align: center; padding: 56px 20px; color: var(--muted); }
+  .empty img { width: 120px; } .empty h3 { margin: 10px 0 4px; color: var(--ink); font-size: 18px; } .empty p { margin: 0 0 14px; }
+
+  /* ---------- buttons */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 16px; border-radius: 12px; border: 0; cursor: pointer;
+         font-size: 14px; font-weight: 600; text-decoration: none; color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent2));
+         box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--accent) 80%, transparent); transition: transform .12s, filter .12s; }
+  .btn:hover { filter: brightness(1.07); } .btn:active { transform: scale(.98); }
+  .btn.ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--line); box-shadow: none; }
+  .btn.ghost:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
+  .btn.danger { background: transparent; color: var(--no); border: 1px solid color-mix(in srgb, var(--no) 35%, var(--line)); box-shadow: none; }
+  .btn.wide { width: 100%; padding: 12px; }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .spacer { flex: 1; }
+
+  /* ---------- drawer */
+  .scrim { position: fixed; inset: 0; z-index: 20; background: rgba(10,8,28,.45); backdrop-filter: blur(3px); animation: fade .2s ease; }
+  @keyframes fade { from { opacity: 0; } }
+  .drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 21; width: min(540px, 100vw); background: var(--surface); display: flex; flex-direction: column;
+            box-shadow: -30px 0 80px -30px rgba(0,0,0,.5); animation: slide .28s cubic-bezier(.2,.8,.2,1); }
+  .drawer.wide { width: min(820px, 100vw); }
+  @keyframes slide { from { transform: translateX(40px); opacity: 0; } }
+  .banner { --a:#6366f1; position: relative; height: 128px; flex: none;
+            background: radial-gradient(400px 160px at 15% 0%, color-mix(in srgb, var(--a) 85%, #fff), transparent 70%), linear-gradient(135deg, var(--a), color-mix(in srgb, var(--a) 55%, #000)); }
+  .banner::after { content: ""; position: absolute; inset: 0; opacity: .22; background-image: radial-gradient(rgba(255,255,255,.9) 1px, transparent 1px); background-size: 18px 18px;
+                   mask-image: linear-gradient(200deg, #000, transparent 70%); }
+  .x { position: absolute; top: 14px; right: 14px; z-index: 1; border: 0; width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; cursor: pointer;
+       background: rgba(255,255,255,.2); color: #fff; backdrop-filter: blur(6px); }
+  .x:hover { background: rgba(255,255,255,.32); }
+  .dhead { padding: 0 26px; margin-top: -40px; position: relative; display: flex; align-items: flex-end; gap: 16px; }
+  .dhead .tile { border: 4px solid var(--surface); box-sizing: content-box; }
+  .dtitle { padding: 12px 26px 0; }
+  .dtitle h2 { margin: 0; font-size: 23px; letter-spacing: -.02em; }
+  .dtitle .meta { color: var(--muted); font-size: 13.5px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+  .dbody { flex: 1; overflow: auto; padding: 8px 26px 26px; }
+  .dbody h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--faint); margin: 22px 0 10px; }
+  .dbody > p { margin: 0; color: var(--muted); }
+  .dcta { padding: 18px 26px 0; }
+  .dcta:empty { display: none; }
+  .tries { display: grid; gap: 8px; }
+  .try { text-align: left; padding: 11px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface2); cursor: pointer;
+         display: flex; gap: 10px; align-items: center; font-size: 14px; transition: border-color .15s, transform .12s; }
+  .try:hover:not(:disabled) { border-color: var(--accent); transform: translateX(2px); }
+  .try:disabled { cursor: default; opacity: .7; }
+  .try .go { margin-left: auto; color: var(--faint); }
+  .caps { display: grid; gap: 8px; }
+  .cap { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); }
+  .cap .ic { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; flex: none; background: var(--surface2); color: var(--muted); }
+  .cap b { font-size: 14px; } .cap div { font-size: 13px; color: var(--muted); }
+  .note { display: flex; gap: 10px; padding: 12px 14px; border-radius: 14px; background: var(--surface2); color: var(--muted); font-size: 13.5px; margin-top: 14px; }
+  .note .i { color: var(--accent); margin-top: 1px; }
+
+  /* ---------- manage */
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 22px; }
+  .kpi { padding: 16px 18px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+  .kpi span { font-size: 12.5px; color: var(--faint); font-weight: 600; } .kpi b { display: block; font-size: 26px; letter-spacing: -.02em; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .rows { margin-top: 14px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); overflow: hidden; }
+  .row { display: grid; grid-template-columns: minmax(220px, 2fr) 1.2fr 1.4fr 70px 120px 76px; gap: 14px; align-items: center; padding: 12px 18px; border-top: 1px solid var(--line); font-size: 13.5px; }
+  .row:first-child { border-top: 0; }
+  .row.head { font-size: 11.5px; font-weight: 700; color: var(--faint); text-transform: uppercase; letter-spacing: .07em; background: var(--surface2); padding: 10px 18px; }
+  .row .nmc { display: flex; gap: 11px; align-items: center; min-width: 0; } .row .nmc b { display: block; } .row .nmc small { color: var(--faint); }
+  .row .who { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ---------- editor */
+  .ebody { flex: 1; overflow: auto; padding: 22px 26px 26px; display: grid; gap: 16px; align-content: start; }
+  .ehead { padding: 22px 26px 16px; border-bottom: 1px solid var(--line); display: flex; gap: 14px; align-items: center; }
+  .ehead h2 { margin: 0; font-size: 20px; } .ehead span { color: var(--muted); font-size: 13.5px; }
+  .ehead .x { position: static; background: var(--surface2); color: var(--ink); }
+  .preview { display: flex; gap: 14px; align-items: center; padding: 16px; border-radius: 18px; border: 1px dashed var(--line); background: var(--surface2); }
+  .preview b { font-size: 16px; } .preview p { margin: 2px 0 0; color: var(--muted); font-size: 13.5px; }
+  .f { display: grid; gap: 5px; font-size: 13px; font-weight: 600; align-content: start; }
+  .f small { font-weight: 400; color: var(--faint); }
+  .f input, .f textarea, .f select { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; font-weight: 400; outline: none; }
+  .f input:focus, .f textarea:focus, .f select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+  .f textarea { resize: vertical; min-height: 92px; }
+  .f textarea.code { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; min-height: 200px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } .three { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px; }
+  .swatches, .icons { display: flex; flex-wrap: wrap; gap: 7px; }
+  .swatches button { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--line); cursor: pointer; }
+  .swatches button.on { box-shadow: 0 0 0 2px var(--ink); }
+  .swatches input[type=color] { width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+  .swatches input[type=color]::-webkit-color-swatch-wrapper { padding: 0; } .swatches input[type=color]::-webkit-color-swatch { border: 0; border-radius: 50%; }
+  .swatches input[type=color]::-moz-color-swatch { border: 0; border-radius: 50%; }
+  .swatches input[type=color] { box-shadow: 0 0 0 1px var(--line); background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red); border-radius: 50%; }
+  .icons button { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); display: grid; place-items: center; cursor: pointer; }
+  .icons button.on { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .panel { border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: grid; gap: 14px; }
+  .panel > header { display: flex; gap: 12px; align-items: center; }
+  .panel > header b { font-size: 15px; } .panel > header small { color: var(--faint); display: block; font-size: 12.5px; }
+  .tpl { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 14px;
+         background: color-mix(in srgb, var(--accent) 9%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent); font-size: 13.5px; }
+  .tpl > .i { color: var(--accent); margin-top: 2px; } .tpl p { margin: 3px 0 10px; color: var(--muted); }
+  .check { display: flex; gap: 9px; align-items: center; font-size: 13.5px; font-weight: 400; cursor: pointer; }
+  .check input { width: 17px; height: 17px; accent-color: var(--accent); }
+  .wsearch { display: flex; gap: 8px; } .wsearch select { width: auto; }
+  .results { display: grid; gap: 4px; } .results:empty { display: none; }
+  .results button { text-align: left; padding: 9px 12px; border-radius: 11px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-size: 13.5px; }
+  .results button:hover { border-color: var(--accent); } .results small { color: var(--faint); margin-left: 6px; }
+  .people { display: flex; flex-wrap: wrap; gap: 6px; }
+  .person { display: inline-flex; align-items: center; gap: 7px; padding: 5px 6px 5px 10px; border-radius: 99px; background: var(--surface2); border: 1px solid var(--line); font-size: 13px; }
+  .person button { border: 0; background: none; color: var(--faint); cursor: pointer; display: grid; place-items: center; padding: 2px; border-radius: 50%; }
+  .person button:hover { color: var(--no); }
+  .srv { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--okbg); color: var(--ok); font-size: 13.5px; font-weight: 600; }
+  .tools { display: grid; gap: 6px; max-height: 360px; overflow: auto; padding-right: 2px; }
+  .tool { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); }
+  .tool.off { opacity: .55; }
+  .tool b { font: 600 13px/1.3 ui-monospace, Consolas, monospace; } .tool div div { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .tool .ask { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .tool input { width: 16px; height: 16px; accent-color: var(--accent); }
+  .toolhead { display: flex; gap: 10px; align-items: center; font-size: 13px; color: var(--muted); }
+  .toolhead button { border: 0; background: none; color: var(--accent); cursor: pointer; font-weight: 600; font-size: 13px; padding: 0; }
+  details.adv summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .acct { display: flex; gap: 12px; align-items: center; padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface2); }
+  .acct img, .acct .av { width: 40px; height: 40px; border-radius: 50%; flex: none; object-fit: cover; display: grid; place-items: center; font-weight: 700;
+                         background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
+  .acct b { display: block; font-size: 14.5px; } .acct small { color: var(--muted); font-size: 13px; }
+  .acct.need { background: color-mix(in srgb, var(--warn) 9%, var(--surface)); border-color: color-mix(in srgb, var(--warn) 30%, var(--line)); }
+  .copy { display: flex; gap: 8px; } .copy input { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; }
+  .seg2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+  .seg2 label { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border-radius: 14px; border: 1px solid var(--line); cursor: pointer; font-weight: 400; font-size: 13px; color: var(--muted); }
+  .seg2 label b { display: block; color: var(--ink); font-size: 13.5px; }
+  .seg2 label:has(input:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+  .seg2 input { accent-color: var(--accent); margin-top: 2px; width: auto !important; flex: none; padding: 0; }
+  .seg2.two-up { grid-template-columns: 1fr 1fr; }
+  @media (max-width: 640px) { .seg2 { grid-template-columns: 1fr; } }
+  .add { margin-top: 22px; padding: 20px; border-radius: 22px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+  .add h2 { margin: 0; font-size: 18px; } .add > p { margin: 2px 0 14px; color: var(--muted); font-size: 13.5px; }
+  .gsearch { position: relative; } .gsearch .i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--faint); }
+  .gsearch input { width: 100%; padding: 13px 14px 13px 42px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface2); color: var(--ink); font: inherit; outline: none; }
+  .gsearch input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+  .ggrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; margin-top: 14px; max-height: 470px; overflow: auto; padding: 2px; }
+  .gcard { display: flex; gap: 11px; align-items: flex-start; padding: 12px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); }
+  .gcard b { display: block; font-size: 14px; } .gcard p { margin: 2px 0 8px; color: var(--muted); font-size: 12.5px; line-height: 1.4; }
+  .gcard .row2 { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .gcard .btn { padding: 6px 11px; font-size: 13px; border-radius: 10px; }
+  .ghead { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 8px; margin: 8px 2px 0; font-size: 12px; font-weight: 700;
+           text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .ghead small { font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--faint); }
+  .ghead:first-child { margin-top: 0; }
+  .gcard .owner { display: block; margin: -4px 0 8px; font-size: 11.5px; color: var(--faint); }
+  .chip.prio { background: color-mix(in srgb, #f59e0b 16%, transparent); color: #b45309; }
+  #eTplHelp { white-space: pre-line; max-height: 340px; overflow: auto; }
+  .draft { margin-top: 14px; padding: 16px; border-radius: 18px; border: 1px dashed color-mix(in srgb, var(--accent) 45%, var(--line)); background: color-mix(in srgb, var(--accent) 5%, var(--surface)); }
+  .draft .top { display: flex; gap: 14px; align-items: center; } .draft h3 { margin: 0; font-size: 17px; } .draft .top p { margin: 2px 0 0; color: var(--muted); font-size: 13.5px; }
+  .draft ul { margin: 12px 0 0; padding-left: 18px; color: var(--muted); font-size: 13.5px; } .draft details { margin-top: 10px; font-size: 13.5px; color: var(--muted); }
+  .draft .acts2 { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  .suggest { display: flex; gap: 12px; align-items: center; margin-top: 18px; padding: 14px 16px; border-radius: 16px; border: 1px dashed var(--line); color: var(--muted); font-size: 14px; }
+  .durs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .durs button { padding: 8px 13px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: 13.5px; cursor: pointer; }
+  .durs button.on { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); font-weight: 600; }
+  .reqform { display: grid; gap: 12px; padding: 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface2); }
+  .reqform textarea, .reqform input[type=date] { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; }
+  .reqform textarea { min-height: 70px; resize: vertical; }
+  .reqform label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }
+  .reqs { margin-top: 22px; padding: 18px 20px; border-radius: 22px; background: var(--surface); border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line)); box-shadow: var(--shadow); }
+  .reqs h2 { margin: 0 0 12px; font-size: 18px; display: flex; gap: 10px; align-items: center; }
+  .req { display: grid; grid-template-columns: minmax(200px, 1.2fr) minmax(160px, 1fr) 1.5fr auto; gap: 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+  .req:first-of-type { border-top: 0; }
+  .req .who b { display: block; } .req .who small, .req .why { color: var(--muted); }
+  .req .acts3 { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+  .req select, .req input[type=date] { padding: 7px 9px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 13px; }
+  .req.done { opacity: .7; }
+  @media (max-width: 900px) { .req { grid-template-columns: 1fr; } .req .acts3 { justify-content: flex-start; } }
+  /* ---------- plugin studio (editor) */
+  .studio { position: fixed; inset: 14px; z-index: 21; display: flex; flex-direction: column; overflow: hidden; border-radius: 24px; background: var(--bg);
+            box-shadow: 0 40px 120px -30px rgba(0,0,0,.6); animation: pop .26s cubic-bezier(.2,.8,.2,1); }
+  @keyframes pop { from { transform: scale(.98) translateY(8px); opacity: 0; } }
+  .shead { display: flex; gap: 14px; align-items: center; padding: 14px 20px; background: var(--surface); border-bottom: 1px solid var(--line); }
+  .shead .st { min-width: 0; } .shead h2 { margin: 0; font-size: 19px; letter-spacing: -.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46vw; }
+  .crumb { display: flex; gap: 4px; align-items: center; font-size: 12px; color: var(--faint); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+  .stat { display: flex; gap: 10px; align-items: center; padding: 6px 8px 6px 14px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface2); font-size: 13px; font-weight: 600; color: var(--muted); }
+  .shead .x { position: static; background: var(--surface2); color: var(--ink); }
+  .sgrid { flex: 1; min-height: 0; display: grid; grid-template-columns: 210px minmax(0, 1fr) 300px; }
+  .rail { padding: 18px 12px; display: flex; flex-direction: column; gap: 4px; border-right: 1px solid var(--line); background: var(--surface); }
+  .rail a { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 600; transition: background .15s, color .15s; }
+  .rail a:hover { background: var(--surface2); color: var(--ink); }
+  .rail a.on { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
+  .rail .n { width: 24px; height: 24px; border-radius: 8px; display: grid; place-items: center; font-size: 12px; background: var(--surface2); color: var(--muted); flex: none; }
+  .rail a.on .n { background: var(--accent); color: #fff; }
+  .rail i { margin-left: auto; width: 8px; height: 8px; border-radius: 50%; background: transparent; flex: none; }
+  .rail i.done { background: var(--ok); } .rail i.todo { background: var(--warn); }
+  .studio .ebody { padding: 22px 26px 40px; overflow: auto; display: grid; gap: 16px; align-content: start; scroll-behavior: smooth; }
+  .scard { display: grid; gap: 14px; padding: 20px 22px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); scroll-margin-top: 16px; }
+  .sh2 { display: flex; gap: 12px; align-items: flex-start; }
+  .sh2 .ic { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; flex: none; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .sh2 h3 { margin: 0; font-size: 16px; letter-spacing: -.01em; } .sh2 p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+  .tog { position: relative; display: inline-block; width: 44px; height: 26px; flex: none; cursor: pointer; }
+  .tog input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; z-index: 1; }
+  .tog span { position: absolute; inset: 0; border-radius: 99px; background: color-mix(in srgb, var(--ink) 16%, transparent); transition: background .2s; }
+  .tog span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .22s cubic-bezier(.3,1.4,.5,1); }
+  .tog input:checked + span { background: linear-gradient(135deg, var(--accent), var(--accent2)); }
+  .tog input:checked + span::after { transform: translateX(18px); }
+  .tog input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .later { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--surface2); color: var(--muted); font-size: 13.5px; }
+  .pv { padding: 20px 18px; overflow: auto; border-left: 1px solid var(--line); background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 6%, var(--surface)), var(--surface) 280px); }
+  .pvl { font-size: 11.5px; font-weight: 700; color: var(--faint); text-transform: uppercase; letter-spacing: .08em; margin: 18px 0 8px; }
+  .pvl:first-child { margin-top: 0; }
+  .pv .card { cursor: default; animation: none; } .pv .card:hover { transform: none; }
+  .pvst { display: grid; gap: 6px; }
+  .pvst span { display: flex; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 12.5px; color: var(--ink); }
+  .pvst em { color: var(--faint); font-size: 12.5px; font-style: normal; }
+  .checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .checks li { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: var(--muted); }
+  .checks li b { display: block; color: var(--ink); font-size: 13px; }
+  .checks .dot { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--surface2); color: var(--faint); margin-top: 1px; }
+  .checks .ok .dot { background: var(--okbg); color: var(--ok); } .checks .todo .dot { background: var(--warnbg); color: var(--warn); }
+  .studio .efoot { padding: 12px 20px; align-items: center; }
+  .kbd-hint { font: 600 11.5px/1 ui-monospace, monospace; color: var(--faint); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; margin-right: 4px; }
+  @media (max-width: 1150px) { .sgrid { grid-template-columns: 190px minmax(0, 1fr); } .pv { display: none; } }
+  @media (max-width: 760px) { .studio { inset: 0; border-radius: 0; } .sgrid { grid-template-columns: 1fr; } .rail { display: none; } .stat span { display: none; } .kbd-hint { display: none; } }
+  .err { color: var(--no); font-size: 13.5px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--no) 9%, transparent); }
+  .efoot { display: flex; gap: 8px; padding: 14px 26px; border-top: 1px solid var(--line); background: var(--surface); }
+  .toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 40; display: flex; gap: 9px; align-items: center; max-width: calc(100vw - 32px);
+           background: var(--ink); color: var(--bg); padding: 11px 16px; border-radius: 14px; font-size: 14px; box-shadow: 0 20px 40px -16px rgba(0,0,0,.5); animation: rise .25s ease; }
+  @media (max-width: 1020px) { .rig { display: none; } }
+  @media (max-width: 900px) { .row { grid-template-columns: 1fr 110px 76px; } .row .hide-m { display: none; } .kpis { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 640px) { .hero { padding: 26px 20px 22px; border-radius: 20px; } .two, .three { grid-template-columns: 1fr; } .grid { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+__ICONS__
+<div class="wrap">
+  <section class="hero">
+    <div class="rig" id="rig" aria-hidden="true">
+      <svg viewBox="0 0 430 214">
+        <defs><path id="cableOn" d="M133,93 C158,172 224,162 264,119"/></defs>
+        <rect class="dev" x="308" y="72" width="108" height="94" rx="22"/>
+        <circle class="led" cx="396" cy="91" r="4.5"/>
+        <text class="label" x="328" y="106">MCP</text>
+        <text class="sub" x="328" y="121">SERVER</text>
+        <line class="bar" x1="328" y1="139" x2="358" y2="139"/><line class="bar b2" x1="366" y1="139" x2="380" y2="139"/><line class="bar b3" x1="328" y1="151" x2="346" y2="151"/>
+        <rect x="305" y="106" width="11" height="26" rx="3" fill="#120f2c"/>
+        <path id="cable" class="cable" d="M133,93 C146,178 172,168 210,119"><animate id="cableIn" attributeName="d" begin="indefinite" dur="0.7s" fill="freeze" calcMode="spline" keySplines=".2 .8 .2 1"
+            values="M133,93 C146,178 172,168 210,119;M133,93 C158,172 224,162 264,119"/><animate id="cableOut" attributeName="d" begin="indefinite" dur="0.35s" fill="freeze"
+            values="M133,93 C158,172 224,162 264,119;M133,93 C146,178 172,168 210,119"/></path>
+        <g id="plug" transform="translate(-54 0)">
+          <rect x="303" y="111" width="14" height="4.5" rx="1.5" fill="#d9d6ee"/><rect x="303" y="122.5" width="14" height="4.5" rx="1.5" fill="#d9d6ee"/>
+          <rect x="273" y="104" width="32" height="30" rx="8" fill="#f5c542" stroke="#c99512" stroke-width="1.5"/>
+          <rect x="290" y="110" width="3" height="18" rx="1.5" fill="#c99512" opacity=".6"/><rect x="296" y="110" width="3" height="18" rx="1.5" fill="#c99512" opacity=".6"/>
+          <rect x="263" y="111" width="11" height="16" rx="4" fill="#e9e6ff"/>
+          <animateTransform id="plugIn" attributeName="transform" type="translate" begin="indefinite" dur="0.7s" fill="freeze" calcMode="spline" keySplines=".2 .8 .2 1" values="-54 0;0 0"/>
+          <animateTransform id="plugOut" attributeName="transform" type="translate" begin="indefinite" dur="0.35s" fill="freeze" values="0 0;-54 0"/>
+        </g>
+        <circle class="spark" cx="308" cy="119" r="4"><animate attributeName="r" begin="plugIn.end" dur="0.6s" values="4;30"/><animate attributeName="opacity" begin="plugIn.end" dur="0.6s" values="1;0"/></circle>
+        <circle class="pulse" r="3.6"><animateMotion dur="1.8s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#cableOn"/></animateMotion></circle>
+        <circle class="pulse" r="3.6"><animateMotion dur="1.8s" begin="0.6s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#cableOn"/></animateMotion></circle>
+        <circle class="pulse" r="3.6"><animateMotion dur="1.8s" begin="1.2s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#cableOn"/></animateMotion></circle>
+      </svg>
+      <div class="vira"><img src="/static/brand/vira-pose-point.png" alt=""></div>
+    </div>
+    <span class="eyebrow"><svg class="i xs"><use href="#i-plug"/></svg>VIRA Plugins</span>
+    <h1>Give VIRA new skills</h1>
+    <p>Add expert help for the tools you use every day, and plug VIRA into your company's systems through MCP. Switch a plugin on, then just ask in the chat.</p>
+    <label class="hsearch"><svg class="i"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Search plugins, apps and skills…" aria-label="Search plugins" autocomplete="off"><kbd>/</kbd></label>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <div class="bar">
+    <div class="seg" role="tablist" id="tabs">
+      <button type="button" role="tab" data-tab="discover" class="on" aria-selected="true"><svg class="i sm"><use href="#i-sparkles"/></svg>Discover</button>
+      <button type="button" role="tab" data-tab="mine" aria-selected="false"><svg class="i sm"><use href="#i-circle-check"/></svg>My plugins <em id="mineCount">0</em></button>
+      <button type="button" role="tab" data-tab="manage" aria-selected="false" hidden><svg class="i sm"><use href="#i-settings"/></svg>Manage <em id="manageCount" hidden></em></button>
+    </div>
+    <div class="cats" id="cats"></div>
+  </div>
+
+  <main id="discover"><div class="grid" id="skeleton" style="margin-top:22px"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+    <div id="sections"></div>
+    <div class="empty" id="empty" hidden><img src="/static/brand/vira-pose-sit.png" alt=""><h3 id="emptyTitle"></h3><p id="emptyText"></p><button class="btn ghost" type="button" id="emptyBtn" hidden>Discover plugins</button></div>
+    <div class="suggest" id="suggest" hidden><svg class="i"><use href="#i-plus"/></svg><span style="flex:1" id="suggestText"></span><button class="btn" type="button" id="suggestBtn">Add it to VIRA</button></div>
+  </main>
+
+  <main id="manage" hidden>
+    <section class="reqs" id="reqBox" hidden><h2>Plugin requests <span class="chip warn" id="reqCount"></span></h2><div id="reqList"></div></section>
+    <div class="kpis" id="kpis"></div>
+    <section class="add" id="addBox">
+      <h2>Add a plugin</h2>
+      <p>Pick a ready-made MCP plugin, or type any product name: if it isn't here, VIRA drafts a plugin for you to check and add. New plugins start switched off for everyone until you choose who gets them.</p>
+      <label class="gsearch"><svg class="i"><use href="#i-search"/></svg><input id="gq" type="search" placeholder="Search the gallery or type a product, e.g. Notion, Stripe, Workday…" autocomplete="off" aria-label="Find or type a plugin"></label>
+      <div class="ggrid" id="ggrid"></div>
+      <div id="gextra"></div>
+    </section>
+    <div class="bar" style="margin-top:24px"><div class="sec-h" style="margin:0"><h2>All plugins</h2><span>Edit a plugin to set up its connection or switch it on for people</span></div><span class="spacer"></span>
+      <button class="btn" type="button" id="newPlugin"><svg class="i sm"><use href="#i-plus"/></svg>New plugin</button></div>
+    <div class="rows" id="adminRows"></div>
+  </main>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+
+<!-- plugin details -->
+<aside class="drawer" id="detail" role="dialog" aria-modal="true" aria-labelledby="dName" hidden>
+  <div class="banner" id="dBanner"><button class="x" type="button" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="dhead" id="dTile"></div>
+  <div class="dtitle"><h2 id="dName" data-no-i18n></h2><div class="meta" id="dMeta"></div></div>
+  <div class="dcta" id="dCta"></div>
+  <div class="dbody" id="dBody"></div>
+</aside>
+
+<!-- create / edit (administrators) -->
+<aside class="studio" id="editor" role="dialog" aria-modal="true" aria-labelledby="eHeadName" hidden>
+  <header class="shead">
+    <span id="eHeadTile"></span>
+    <div class="st"><span class="crumb">Plugins <svg class="i xs"><use href="#i-chevron-right"/></svg> <span id="eTitle">New plugin</span></span>
+      <h2 id="eHeadName" data-no-i18n>New plugin</h2></div>
+    <span class="spacer"></span>
+    <div class="stat"><span id="eStatLbl">On</span><button class="sw" type="button" role="switch" id="eEnabledSw" aria-checked="true" aria-label="Plugin on or off"></button></div>
+    <select id="eEnabled" hidden><option value="1">On</option><option value="0">Off</option></select>
+    <button class="x" type="button" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
+  </header>
+  <div class="sgrid">
+    <nav class="rail" id="eNav" aria-label="Sections">
+      <a href="#sec-basics" data-sec="sec-basics" class="on"><span class="n">1</span><span>Basics</span><i></i></a>
+      <a href="#sec-look" data-sec="sec-look"><span class="n">2</span><span>Look</span><i></i></a>
+      <a href="#sec-behaviour" data-sec="sec-behaviour"><span class="n">3</span><span>What VIRA does</span><i></i></a>
+      <a href="#sec-connection" data-sec="sec-connection"><span class="n">4</span><span>Connection</span><i></i></a>
+      <a href="#sec-access" data-sec="sec-access"><span class="n">5</span><span>Who gets it</span><i></i></a>
+    </nav>
+    <div class="ebody" id="eBody">
+      <section class="scard" id="sec-basics">
+        <div class="sh2"><span class="ic"><svg class="i"><use href="#i-file-text"/></svg></span><div><h3>Basics</h3><p>The name and what this plugin is for.</p></div></div>
+        <div class="two">
+          <label class="f">Name<input id="eName" maxlength="80" placeholder="Procurement helper"></label>
+          <label class="f"><span>Category</span><input id="eCat" maxlength="60" list="catList" placeholder="Finance"></label>
+        </div>
+        <datalist id="catList"></datalist>
+        <label class="f"><span>Short description <small>Shown on the card</small></span><input id="eSummary" maxlength="300" placeholder="Purchase requests, vendor rules and approval limits."></label>
+        <label class="f"><span>Longer description <small>Optional, shown on the plugin's page</small></span><textarea id="eDesc" maxlength="2000" rows="3"></textarea></label>
+      </section>
+
+      <section class="scard" id="sec-look">
+        <div class="sh2"><span class="ic"><svg class="i"><use href="#i-palette"/></svg></span><div><h3>Look</h3><p>How the plugin's tile looks. A monogram replaces the icon.</p></div></div>
+        <div class="two">
+          <label class="f"><span>Monogram <small>1–3 letters, optional</small></span><input id="eMono" maxlength="3" placeholder="Pr"></label>
+          <div class="f">Colour<div class="swatches" id="eColors"></div></div>
+        </div>
+        <div class="f"><span>Icon</span><div class="icons" id="eIcons"></div></div>
+      </section>
+
+      <section class="scard" id="sec-behaviour">
+        <div class="sh2"><span class="ic"><svg class="i"><use href="#i-sparkles"/></svg></span><div><h3>What VIRA does</h3><p>How VIRA works when a request is about this plugin.</p></div></div>
+        <label class="f"><span>Instructions for VIRA <small>Steps, tone, rules and what to ask. <span id="eInstrCount"></span></small></span>
+          <textarea id="eInstr" maxlength="6000" rows="8" placeholder="When the user asks about purchase requests: ask for the item, quantity, budget code and needed-by date…"></textarea></label>
+        <div class="two">
+          <label class="f"><span>Example prompts <small>One per line, up to 6</small></span><textarea id="eStarters" rows="4"></textarea></label>
+          <label class="f"><span>Knowledge folder <small>Optional SharePoint folder VIRA searches</small></span><input id="eKnow" maxlength="200" placeholder="Procurement">
+            <small style="font-weight:400;color:var(--faint);margin-top:4px">VIRA answers from it with each person's own permissions.</small></label>
+        </div>
+      </section>
+
+      <section class="scard" id="sec-connection">
+        <div class="sh2"><span class="ic"><svg class="i"><use href="#i-plug"/></svg></span><div style="flex:1"><h3>Connection</h3><p>Let VIRA use another system: an MCP server, or a built-in connection for Gmail, Outlook or LinkedIn. Optional.</p></div>
+          <label class="tog"><input type="checkbox" id="eConnOn"><span></span></label></div>
+      <div class="tpl" id="eTpl" hidden><svg class="i"><use href="#i-sparkles"/></svg><div><b id="eTplTitle">A ready-made connection is available</b><p id="eTplHelp"></p>
+        <button class="btn ghost" type="button" id="eTplUse"><svg class="i sm"><use href="#i-download"/></svg>Use the ready-made connection</button></div></div>
+      <div id="eConn" style="display:grid;gap:14px" hidden>
+        <div class="seg2" id="eKind">
+          <label><input type="radio" name="eKind" value="mcp" checked><span><b>MCP server</b>Any server that speaks the Model Context Protocol</span></label>
+          <label><input type="radio" name="eKind" value="google"><span><b>Gmail</b>Built-in: each person connects their Google account</span></label>
+          <label><input type="radio" name="eKind" value="microsoft"><span><b>Outlook</b>Built-in: each person connects their Microsoft account</span></label>
+          <label><input type="radio" name="eKind" value="linkedin"><span><b>LinkedIn</b>Built-in: each person connects their LinkedIn</span></label>
+        </div>
+
+        <div id="eMcp" style="display:grid;gap:14px">
+          <label class="f"><span>MCP server address <small>Streamable HTTP endpoint, https only, on the internet (e.g. https://mcp.example.com/mcp)</small></span><input id="eUrl" placeholder="https://mcp.example.com/mcp"></label>
+          <div class="f">Who signs in to the server
+            <div class="seg2 two-up" id="eSignin">
+              <label><input type="radio" name="eSignin" value="user"><span><b>Each person, with their own account</b>People connect their account on the Plugins page (OAuth). VIRA sees only what they can see.</span></label>
+              <label><input type="radio" name="eSignin" value="shared" checked><span><b>One shared token</b>Everyone uses the same service account you enter here.</span></label>
+            </div></div>
+          <div id="eShared" style="display:grid;gap:14px">
+            <div class="two">
+              <label class="f">How VIRA signs in<select id="eAuth">
+                <option value="none">No key</option><option value="bearer">Bearer token</option><option value="api_key_header">API key in a header</option><option value="basic">Basic (user:password)</option></select></label>
+              <label class="f" id="eHeaderBox"><span>Key header name</span><input id="eHeader" value="X-API-Key"></label>
+            </div>
+            <label class="f" id="eSecretBox"><span id="eSecretLbl">Token</span><input id="eSecret" type="password" autocomplete="new-password" placeholder="Paste the token"></label>
+            <small style="color:var(--faint);margin-top:-8px" id="eSecretHint"></small>
+            <label class="check"><input type="checkbox" id="eSendUser"> Send the signed-in user's email to the server (header X-VIRA-User-Email)</label>
+          </div>
+          <details class="adv" id="eOauthBox"><summary>OAuth app (only if the server can't register VIRA automatically)</summary>
+            <div style="display:grid;gap:12px;margin-top:10px">
+              <div class="two"><label class="f">Client ID<input id="eMcpClient" autocomplete="off"></label>
+                <label class="f">Client secret <input id="eMcpSecret" type="password" autocomplete="new-password" placeholder="Leave empty to keep the saved one"></label></div>
+              <label class="f"><span>Scopes <small>Space separated. Empty: everything the server lists. Ask only for what VIRA needs.</small></span><input id="eMcpScopes" autocomplete="off" placeholder="repo read:user"></label>
+              <div class="f">Redirect URI to register<div class="copy"><input class="redir" readonly><button class="btn ghost" type="button" data-copy-redir>Copy</button></div></div>
+            </div></details>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" type="button" id="eDiscover"><svg class="i sm"><use href="#i-plug"/></svg><span id="eDiscoverLbl">Connect and find tools</span></button>
+            <span style="font-size:13px;color:var(--faint)" id="eDiscoverNote">VIRA connects to the server and lists its tools.</span></div>
+        </div>
+
+        <div id="eBuiltin" style="display:grid;gap:14px" hidden>
+          <div class="note" style="margin:0"><svg class="i sm"><use href="#i-lightbulb"/></svg><span id="eBuiltinHelp"></span></div>
+          <div class="f">Redirect URI to add to the app<div class="copy"><input class="redir" readonly><button class="btn ghost" type="button" data-copy-redir>Copy</button></div></div>
+          <div class="two"><label class="f">OAuth client ID<input id="eClientId" autocomplete="off"></label>
+            <label class="f"><span>Client secret <small id="eClientHint"></small></span><input id="eClientSecret" type="password" autocomplete="new-password"></label></div>
+        </div>
+
+        <div id="eToolsBox" hidden style="display:grid;gap:10px">
+          <div class="srv" id="eServer"></div>
+          <div class="toolhead"><span id="eToolCount"></span><span class="spacer"></span><button type="button" id="eAll">Use all</button>·<button type="button" id="eNone">None</button></div>
+          <div class="tools" id="eTools"></div>
+          <details class="adv" id="eFixedBox"><summary>Fixed arguments (advanced)</summary>
+            <label class="f" style="margin-top:8px"><span><small>Values VIRA always sends to a tool; the AI can't change them. {user_email} and {user_name} are filled from the signed-in user. Example: {"search_incidents": {"caller": "{user_email}"}}</small></span>
+              <textarea id="eFixed" class="code" style="min-height:90px" spellcheck="false" placeholder="{}"></textarea></label></details>
+        </div>
+      </div>
+      </section>
+
+      <section class="scard" id="sec-access">
+        <div class="sh2"><span class="ic"><svg class="i"><use href="#i-users"/></svg></span><div><h3>Who gets it</h3><p>Who can add it themselves, and who has it switched on.</p></div></div>
+        <select id="eAvail" hidden><option value="everyone">Anyone</option><option value="assigned">Only people it's on for</option></select>
+        <div class="seg2 two-up" id="eAvailR">
+          <label><input type="radio" name="eAvailR" value="everyone"><span><b>Anyone</b>Everyone sees it and can switch it on.</span></label>
+          <label><input type="radio" name="eAvailR" value="assigned"><span><b>On request</b>Only people you switch it on for. Others can ask for it.</span></label>
+        </div>
+        <div id="eAccess" hidden style="display:grid;gap:12px">
+          <b style="font-size:13.5px">Switch it on for</b>
+          <div class="wsearch f"><select id="eWhoType" aria-label="Type"><option value="user">Person</option><option value="group">Group</option><option value="department">Department</option></select>
+            <input id="eWhoQ" placeholder="Type a name…" style="flex:1"></div>
+          <div class="wsearch f" style="align-items:center"><span style="font-weight:600;font-size:13px;white-space:nowrap">For how long</span>
+            <select id="eWhoDur"><option value="ongoing">No end date</option><option value="day">1 day</option><option value="week">1 week</option><option value="month">1 month</option><option value="custom">Until a date</option></select>
+            <input type="date" id="eWhoDate" hidden style="width:auto"></div>
+          <div class="results" id="eWhoResults"></div>
+          <div class="people" id="eWho"></div>
+        </div>
+        <p class="later" id="eAccessLater">Save the plugin first, then switch it on for people, groups or departments.</p>
+      </section>
+      <div class="err" id="eErr" hidden></div>
+    </div>
+    <aside class="pv" aria-label="Preview">
+      <div class="pvl">Live preview</div>
+      <div id="ePreview"></div>
+      <div class="pvl">Try asking</div>
+      <div id="ePvStarters" class="pvst"></div>
+      <div class="pvl">Setup</div>
+      <ul class="checks" id="eChecks"></ul>
+    </aside>
+  </div>
+  <footer class="efoot"><button class="btn danger" type="button" id="eDelete" hidden><svg class="i sm"><use href="#i-trash-2"/></svg>Delete</button><span class="spacer"></span>
+    <span class="kbd-hint">Ctrl S</span>
+    <button class="btn ghost" type="button" data-close>Cancel</button><button class="btn" type="button" id="eSave"><svg class="i sm"><use href="#i-check"/></svg>Save plugin</button></footer>
+</aside>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const icon = (n, c = "") => `<svg class="i ${c}"><use href="#i-${esc(n)}"/></svg>`;
+const T = s => (window.ViraUI && ViraUI.t ? ViraUI.t(s) : s);
+try { const t = localStorage.getItem("vira_theme"); if (t && t !== "system") document.documentElement.dataset.theme = t; } catch {}
+const EMBEDDED = window.self !== window.top;
+const COLORS = ["#6366f1", "#8b5cf6", "#ec4899", "#ef4444", "#f97316", "#d49b00", "#10b981", "#0ea5e9", "#0066ff", "#24292f"];
+let plugins = [], admin = false, icons = [], tab = "discover", cat = "", adminList = [], editing = null, open = null;
+
+async function api(url, opts = {}) {
+  const r = await fetch(url, { credentials: "same-origin", headers: { "Content-Type": "application/json" }, ...opts });
+  if (r.status === 401) { location.href = "/auth/login?next=/plugins"; throw new Error("sign in"); }
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || `Something went wrong (${r.status}).`);
+  return data;
+}
+function toast(text, ic = "circle-check") {
+  document.querySelectorAll(".toast").forEach(t => t.remove());
+  const t = document.createElement("div"); t.className = "toast"; t.innerHTML = icon(ic, "sm") + `<span>${esc(T(text))}</span>`;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 3400);
+}
+function tellApp() { if (EMBEDDED) try { window.parent.postMessage({ type: "vira-plugins" }, location.origin); } catch {} }
+function tile(p, size = "") {
+  const m = (p.monogram || "").trim();
+  return `<span class="tile ${size} ${m.length > 2 ? "l3" : ""}" style="--a:${esc(p.accent || "#6366f1")}">${m ? `<span data-no-i18n>${esc(m)}</span>` : icon(p.icon)}</span>`;
+}
+const isOn = p => p.status === "installed" || p.status === "activated";
+const fmtDay = iso => iso ? new Date(iso).toLocaleDateString(undefined, { timeZone: "UTC", day: "numeric", month: "short",   // end dates are stored as the end of a UTC day
+  year: new Date(iso).getUTCFullYear() !== new Date().getUTCFullYear() ? "numeric" : undefined }) : "";
+const HOW_LONG = { day: "for a day", week: "for a week", month: "for a month", ongoing: "with no end date" };
+const howLong = r => r.duration === "custom" ? `${T("until")} ${fmtDay(r.until)}` : T(HOW_LONG[r.duration] || "");
+
+// ================================================================ discover / my plugins
+function control(p) {
+  if (p.status === "activated") return `<span class="lock" title="${esc(T("Added by your administrator"))}">${icon("lock", "sm")}</span>`;
+  if (p.status === "requestable") return `<button class="btn ghost" type="button" data-open="${p.id}" style="padding:6px 12px;font-size:13px">${esc(T("Request"))}</button>`;
+  if (p.status === "requested") return `<span class="lock" title="${esc(T("Waiting for approval"))}">${icon("clock", "sm")}</span>`;
+  return `<button class="sw" type="button" role="switch" aria-checked="${isOn(p)}" data-toggle="${p.id}" aria-label="${esc(T(isOn(p) ? "Turn off" : "Turn on"))} ${esc(p.name)}"></button>`;
+}
+function card(p, i) {
+  const chips = [p.status === "activated" ? `<span class="chip admin">${icon("shield-check", "xs")}${esc(T(p.until ? "Until" : "Added by admin"))}${p.until ? " " + esc(fmtDay(p.until)) : ""}</span>` : "",
+                 p.status === "requested" ? `<span class="chip warn">${icon("clock", "xs")}${esc(T("Waiting for approval"))}</span>` : "",
+                 p.status === "requestable" ? `<span class="chip">${icon("lock", "xs")}${esc(T("Ask to use it"))}</span>` : "",
+                 p.status === "installed" ? `<span class="chip ok">${esc(T("On"))}</span>` : "",
+                 p.account_needed ? (p.account ? `<span class="chip ok" title="${esc(p.account.email)}">${esc(p.account.name || p.account.email || T("Account connected"))}</span>`
+                   : `<span class="chip warn">${icon("key-round", "xs")}${esc(T("Connect your"))} ${esc(p.provider || T("account"))}</span>`)
+                 : p.connected ? `<span class="chip">${icon("plug", "xs")}${esc(T("Connected"))}</span>` : "",
+                 p.knowledge ? `<span class="chip">${icon("library", "xs")}${esc(T("Knowledge"))}</span>` : ""].join("");
+  return `<article class="card ${isOn(p) ? "on" : ""}" tabindex="0" data-id="${p.id}" style="--a:${esc(p.accent)};animation-delay:${Math.min(i, 12) * 30}ms">
+    <div class="top">${tile(p)}<div class="nm"><b data-no-i18n>${esc(p.name)}</b><span class="meta">${esc(p.category || T("Skill"))}</span></div>${control(p)}</div>
+    <p>${esc(p.summary)}</p>${chips ? `<div class="foot">${chips}</div>` : ""}</article>`;
+}
+function filtered() {
+  const q = $("q").value.trim().toLowerCase();
+  return plugins.filter(p => (tab !== "mine" || isOn(p) || p.status === "requested") && (!cat || p.category === cat)
+    && (!q || [p.name, p.summary, p.category, p.description].join(" ").toLowerCase().includes(q)));
+}
+function section(title, sub, list, offset = 0) {
+  return `<section class="sec"><div class="sec-h"><h2>${esc(T(title))}</h2><span>${esc(T(sub))}</span></div>
+    <div class="grid">${list.map((p, i) => card(p, i + offset)).join("")}</div></section>`;
+}
+function render() {
+  const list = filtered(), q = $("q").value.trim();
+  let html = "";
+  if (tab === "discover" && !q && !cat) {
+    const apps = list.filter(p => p.monogram), skills = list.filter(p => !p.monogram);
+    if (apps.length) html += section("Apps and systems", "Expert help for the tools you use, and connections to them", apps);
+    if (skills.length) html += section("Everyday skills", "Writing, IT help, meetings and more", skills, apps.length);
+  } else if (list.length) {
+    html = `<section class="sec"><div class="grid">${list.map(card).join("")}</div></section>`;
+  }
+  $("sections").innerHTML = html;
+  $("empty").hidden = list.length > 0;
+  $("suggest").hidden = !(admin && q.length >= 2 && tab === "discover");
+  if (!$("suggest").hidden) $("suggestText").textContent = list.length ? `${T("Looking for something else?")} ${T("Add")} “${q}” ${T("to VIRA from the gallery, or let VIRA draft it.")}`
+                                                                        : `“${q}” ${T("isn't in VIRA yet. Add it from the gallery, or let VIRA draft it.")}`;
+  if (!list.length) {
+    const mine = tab === "mine" && !q && !cat;
+    $("emptyTitle").textContent = T(mine ? "No plugins yet" : plugins.length ? "Nothing matches" : "No plugins yet");
+    $("emptyText").textContent = T(mine ? "Switch on a plugin in Discover and it shows here, and in the VIRA menu." : plugins.length ? "Try another word or category." : "Your administrator hasn't added any plugins yet.");
+    $("emptyBtn").hidden = !mine;
+  }
+}
+function renderChrome() {
+  const cats = [...new Set(plugins.map(p => p.category).filter(Boolean))].sort();
+  $("cats").innerHTML = cats.length > 1 ? [`<button type="button" data-cat="" class="${cat ? "" : "on"}">${esc(T("All"))}</button>`]
+    .concat(cats.map(c => `<button type="button" data-cat="${esc(c)}" class="${c === cat ? "on" : ""}">${esc(c)}</button>`)).join("") : "";
+  const mine = plugins.filter(isOn).length, conn = plugins.filter(p => p.connected).length;
+  $("mineCount").textContent = mine;
+  $("stats").innerHTML = `<span><b>${plugins.length}</b>${esc(T("plugins"))}</span><span><b>${mine}</b>${esc(T("on for you"))}</span>`
+    + (conn ? `<span><b>${conn}</b>${esc(T("connected to company systems"))}</span>` : "");
+  $("cats").hidden = tab === "manage";
+}
+async function load() {
+  const d = await api("/api/web/plugins");
+  plugins = d.plugins; admin = d.admin; icons = d.icons;
+  $("manageCount").hidden = !d.requests_waiting; $("manageCount").textContent = d.requests_waiting || "";
+  document.querySelector('[data-tab="manage"]').hidden = !admin;
+  $("skeleton").hidden = true; renderChrome(); render();
+  if (open && !$("detail").hidden) showDetail(open);
+}
+async function setOn(id, on) {
+  const p = plugins.find(x => x.id === id); if (!p || p.status === "activated") return;
+  const before = p.status; p.status = on ? "installed" : "available"; renderChrome(); render(); if (open === id) showDetail(id);   // feels instant
+  try {
+    await api(`/api/web/plugins/${id}/install`, { method: on ? "POST" : "DELETE" });
+    tellApp(); toast(on ? `${p.name} is on. Ask VIRA in the chat.` : `${p.name} is off.`, on ? "circle-check" : "x");
+    if (on) plugIn(p.accent);
+  } catch (e) { p.status = before; renderChrome(); render(); if (open === id) showDetail(id); toast(e.message, "x"); }
+}
+function tryPrompt(text) {
+  if (EMBEDDED) { window.parent.postMessage({ type: "vira-fill", text }, location.origin); return; }
+  try { sessionStorage.setItem("vira_prompt", text); } catch {}
+  location.href = "/app";
+}
+const actionName = n => n.replace(/[_.-]/g, " ").replace(/^./, c => c.toUpperCase());
+function showDetail(id) {
+  const p = plugins.find(x => x.id === id); if (!p) return;
+  open = id;
+  $("dBanner").style.setProperty("--a", p.accent); $("dTile").innerHTML = tile(p, "big");
+  $("dName").textContent = p.name;
+  $("dMeta").innerHTML = [p.category && `<span>${esc(p.category)}</span>`, p.status === "activated" ? `<span class="chip admin">${icon("shield-check", "xs")}${esc(T("Added by your administrator"))}${p.until ? " · " + esc(T("until")) + " " + esc(fmtDay(p.until)) : ""}</span>`
+    : p.status === "requested" ? `<span class="chip warn">${icon("clock", "xs")}${esc(T("Waiting for approval"))}</span>`
+    : p.status === "installed" ? `<span class="chip ok">${esc(T("On"))}</span>` : "", p.connected ? `<span class="chip">${icon("plug", "xs")}${esc(T("Connected"))}</span>` : ""].filter(Boolean).join("");
+  $("dCta").innerHTML = p.status === "activated" ? "" : p.status === "requestable" ? requestForm(p)
+    : p.status === "requested" ? `<div class="acct need"><span class="av">${icon("clock", "sm")}</span><div style="flex:1"><b>${esc(T("Waiting for approval"))}</b>
+        <small>${esc(T("You asked for it"))} ${esc(howLong(p.request))}. ${esc(T("You'll get a message when an administrator decides."))}</small></div>
+        <button class="btn ghost" type="button" data-cancelreq="${p.id}" style="padding:7px 12px">${esc(T("Cancel request"))}</button></div>`
+    : p.status === "installed"
+    ? `<button class="btn ghost wide" type="button" data-toggle-btn="${p.id}">${icon("x", "sm")}${esc(T("Turn off"))}</button>`
+    : `<button class="btn wide" type="button" data-toggle-btn="${p.id}">${icon("plus", "sm")}${esc(T("Add to VIRA"))}</button>`;
+  const usable = isOn(p), writes = p.actions.some(a => a.confirm);
+  const prov = p.provider || T("account");
+  const setup = !p.setup_needed ? "" : `<h3>${esc(T("Your account"))}</h3><div class="acct need"><span class="av">${icon("plug", "sm")}</span>
+        <div style="flex:1"><b>${esc(T("The connection isn't set up yet"))}</b><small>${esc(T(admin
+          ? "Set up the ready-made connection, then everyone who has this plugin can connect their own account."
+          : "Your administrator hasn't connected this plugin yet. Until then VIRA helps from its own knowledge."))}</small></div>
+        ${admin ? `<button class="btn" type="button" data-setup="${p.id}" style="padding:8px 14px">${icon("settings", "sm")}${esc(T("Set it up"))}</button>` : ""}</div>`;
+  const acct = !p.account_needed ? setup : p.account
+    ? `<h3>${esc(T("Your account"))}</h3><div class="acct">${p.account.picture ? `<img src="${esc(p.account.picture)}" alt="" referrerpolicy="no-referrer">` : `<span class="av">${esc((p.account.name || p.account.email || "?")[0].toUpperCase())}</span>`}
+        <div style="flex:1;min-width:0"><b data-no-i18n>${esc(p.account.name || p.account.email || T("Connected"))}</b><small data-no-i18n>${esc(p.account.email || prov)}</small></div>
+        <button class="btn ghost" type="button" data-disconnect="${p.id}" style="padding:7px 12px">${esc(T("Disconnect"))}</button></div>`
+    : `<h3>${esc(T("Your account"))}</h3><div class="acct need"><span class="av">${icon("key-round", "sm")}</span>
+        <div style="flex:1"><b>${esc(T("Connect your"))} ${esc(prov)}</b><small>${esc(T("Sign in once. VIRA can then use it for you from the chat, without you opening"))} ${esc(prov)}.</small></div>
+        <button class="btn" type="button" data-connect="${p.id}" style="padding:8px 14px">${icon("plug", "sm")}${esc(T("Connect"))}</button></div>`;
+  $("dBody").innerHTML = acct + `<h3>${esc(T("About"))}</h3><p>${esc(p.description || p.summary)}</p>`
+    + (p.starters.length ? `<h3>${esc(T(usable ? "Try asking" : "Things you can ask"))}</h3><div class="tries">${p.starters.map(s =>
+        `<button class="try" type="button" data-try="${esc(s)}" ${usable ? "" : "disabled"}>${icon("message-square", "sm")}<span>${esc(s)}</span>${usable ? `<span class="go">${icon("arrow-right", "sm")}</span>` : ""}</button>`).join("")}</div>` : "")
+    + (p.actions.length ? `<h3>${esc(T(p.account_needed ? "What VIRA can do with your account" : "Connected tools (MCP)"))}</h3><div class="caps">${p.actions.map(a => {
+        const w = a.confirm;
+        return `<div class="cap"><span class="ic">${icon(w ? "square-pen" : "eye", "sm")}</span><span><b>${esc(a.title || actionName(a.name))}</b>
+          <div>${esc(a.description)}${w ? ` · <span style="color:var(--warn)">${esc(T("asks you first"))}</span>` : ""}</div></span></div>`; }).join("")}</div>
+        <div class="note">${icon("shield-check", "sm")}<span>${esc(T(writes ? "VIRA reads what you ask about, and always asks you before it changes anything." : "VIRA only reads information here; it can't change anything."))}</span></div>` : "")
+    + (p.knowledge ? `<h3>${esc(T("Knowledge"))}</h3><div class="cap"><span class="ic">${icon("library", "sm")}</span><span><b data-no-i18n>${esc(p.knowledge)}</b><div>${esc(T("VIRA answers from this SharePoint folder, with your own permissions."))}</div></span></div>` : "")
+    + (p.account_needed ? `<div class="note">${icon("lock", "sm")}<span>${esc(T("Your sign-in is stored encrypted and only used when you ask VIRA. Disconnect any time."))}</span></div>` : "")
+    + (p.status === "available" ? `<div class="note">${icon("lightbulb", "sm")}<span>${esc(T("Add it to VIRA, then ask in the chat or pick a prompt above. It also shows under My plugins in the menu."))}</span></div>` : "");
+  openDrawer("detail");
+}
+function requestForm(p) {
+  const tomorrow = new Date(Date.now() + 864e5).toISOString().slice(0, 10), max = new Date(Date.now() + 365 * 864e5).toISOString().slice(0, 10);
+  return `<form class="reqform" id="reqForm" data-id="${p.id}"><div><b style="font-size:14.5px">${esc(T("Ask to use this plugin"))}</b>
+      <div style="color:var(--muted);font-size:13px">${esc(T("An administrator approves it. Choose how long you need it."))}</div></div>
+    <div class="durs" id="reqDur">${[["day", "1 day"], ["week", "1 week"], ["month", "1 month"], ["custom", "Until a date"], ["ongoing", "Ongoing"]]
+      .map(([v, l], i) => `<button type="button" data-dur="${v}" class="${i === 1 ? "on" : ""}">${esc(T(l))}</button>`).join("")}</div>
+    <label id="reqDateBox" hidden>${esc(T("Until"))}<input type="date" id="reqDate" min="${tomorrow}" max="${max}" value="${new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10)}"></label>
+    <label>${esc(T("Why do you need it?"))}<textarea id="reqWhy" maxlength="1000" placeholder="${esc(T("e.g. I'm preparing the Q1 sales review and need our CRM data"))}"></textarea></label>
+    <button class="btn wide" type="submit">${icon("send", "sm")}${esc(T("Send request"))}</button></form>`;
+}
+document.addEventListener("click", e => {
+  const d = e.target.closest("#reqDur [data-dur]"); if (!d) return;
+  document.querySelectorAll("#reqDur button").forEach(b => b.classList.toggle("on", b === d)); $("reqDateBox").hidden = d.dataset.dur !== "custom";
+});
+document.addEventListener("submit", async e => {
+  if (e.target.id !== "reqForm") return;
+  e.preventDefault();
+  const id = +e.target.dataset.id, duration = document.querySelector("#reqDur .on").dataset.dur, btn = e.target.querySelector("[type=submit]");
+  btn.disabled = true;
+  try {
+    await api(`/api/web/plugins/${id}/request`, { method: "POST", body: JSON.stringify({ duration, until: $("reqDate").value, reason: $("reqWhy").value }) });
+    await load(); showDetail(id); toast("Request sent. You'll get a message when it's decided.", "send");
+  } catch (err) { toast(err.message, "x"); btn.disabled = false; }
+});
+function openDrawer(id) { $("scrim").hidden = false; $(id).hidden = false; }
+function closeDrawers() { $("scrim").hidden = true; $("detail").hidden = true; $("editor").hidden = true; open = null; }
+
+// ================================================================ VIRA plugs the cable in
+let plugged = false;
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function plugIn(color) {
+  const rig = $("rig"); if (!rig || getComputedStyle(rig).display === "none") return;
+  if (color) rig.style.setProperty("--led", color);
+  if (calm) { $("plug").setAttribute("transform", "translate(0 0)"); $("cable").setAttribute("d", $("cableOn").getAttribute("d")); rig.classList.add("live"); plugged = true; return; }
+  const go = () => {
+    rig.classList.add("tug"); $("plugIn").beginElement(); $("cableIn").beginElement();
+    setTimeout(() => { rig.classList.add("live"); rig.classList.remove("tug"); plugged = true; }, 680);
+  };
+  if (plugged) { rig.classList.remove("live"); $("plugOut").beginElement(); $("cableOut").beginElement(); plugged = false; setTimeout(go, 420); }
+  else go();
+}
+setTimeout(() => plugIn(), 650);
+
+// ================================================================ add a plugin (administrators): gallery and drafts
+let gallery = [], catalogue = null, lastDraft = null;
+async function loadGallery() {
+  try { const r = await api("/api/admin/plugins/gallery"); gallery = r.gallery; catalogue = r.catalogue || null; } catch (e) { gallery = []; }
+  renderGallery();
+}
+const signinChip = g => g.auth === "none" && g.signin !== "user" ? `<span class="chip">${esc(T("No sign-in"))}</span>`
+  : g.signin === "user" ? `<span class="chip">${icon("key-round", "xs")}${esc(T("Each person signs in"))}</span>` : `<span class="chip">${icon("key-round", "xs")}${esc(T("Shared key"))}</span>`;
+const HEADS = { "Priority": "Priority systems", "Additional enterprise": "More enterprise systems", "Existing catalogue": "Productivity and collaboration", "More plugins": "More plugins" };
+function galleryHead(g) {
+  const label = HEADS[g.priority] || g.priority || "More plugins";
+  const note = g.catalogue && catalogue && g.priority === "Priority" ? ` <small>${esc(T("Enterprise app catalogue"))} v${esc(catalogue.version)} · ${esc(catalogue.updated_on)} · ${esc(T("added switched off; only reviewed read tools are approved"))}</small>` : "";
+  return `<div class="ghead">${esc(T(label))}${note}</div>`;
+}
+function renderGallery() {
+  const q = $("gq").value.trim().toLowerCase();
+  const list = gallery.filter(g => !q || [g.name, g.category, g.summary].join(" ").toLowerCase().includes(q));
+  const existing = q ? adminList.filter(p => p.name.toLowerCase().includes(q) && !gallery.some(g => g.slug === p.slug)) : [];
+  $("ggrid").innerHTML = existing.map(p => `<div class="gcard">${tile(p, "sm")}<div style="flex:1;min-width:0"><b data-no-i18n>${esc(p.name)}</b><p>${esc(p.summary)}</p>
+      <div class="row2"><span class="chip ok">${esc(T("In VIRA"))}</span><span class="spacer"></span><button class="btn ghost" type="button" data-edit="${p.id}">${esc(T("Edit"))}</button></div></div></div>`).join("")
+    + list.map((g, i) => (i === 0 || list[i - 1].priority !== g.priority ? galleryHead(g) : "")
+      + `<div class="gcard">${tile(g, "sm")}<div style="flex:1;min-width:0"><b data-no-i18n>${esc(g.name)}</b><p>${esc(g.summary)}</p>
+      ${g.owner ? `<span class="owner">${esc(T("Owner"))}: ${esc(g.owner)}</span>` : ""}
+      <div class="row2">${g.priority === "Priority" ? `<span class="chip prio">${icon("star", "xs")}${esc(T("Priority"))}</span>` : ""}
+        <span class="chip${g.needs_adapter ? " warn" : ""}" title="${esc(g.needs_adapter ? T("Needs an approved MCP address for this system first") : "")}">${esc(g.route ? T(g.route) : "MCP")}</span>${signinChip(g)}<span class="spacer"></span>${g.added
+        ? `<button class="btn ghost" type="button" data-edit="${g.plugin_id}">${esc(T("Added · Edit"))}</button>`
+        : `<button class="btn" type="button" data-gadd="${esc(g.slug)}">${icon("plus", "sm")}${esc(T("Add"))}</button>`}</div></div></div>`).join("");
+  const exact = q && (list.some(g => g.name.toLowerCase() === q) || existing.some(p => p.name.toLowerCase() === q));
+  if (lastDraft && lastDraft.q === q) return renderDraft();
+  $("gextra").innerHTML = q.length >= 2 && !exact
+    ? `<div class="suggest">${icon("sparkles", "sm")}<span style="flex:1">${list.length + existing.length ? esc(T("Not the one you want?")) + " " : ""}<b data-no-i18n>“${esc($("gq").value.trim())}”</b> ${esc(T("isn't in the gallery. VIRA can draft a plugin for it."))}</span>
+        <button class="btn" type="button" id="gDraft">${icon("sparkles", "sm")}${esc(T("Draft it with VIRA"))}</button></div>`
+    : (!list.length && !existing.length ? `<p style="color:var(--faint);margin:12px 0 0">${esc(T("Every gallery plugin is already in VIRA."))}</p>` : "");
+}
+function renderDraft() {
+  const d = lastDraft.draft;
+  $("gextra").innerHTML = `<div class="draft"><div class="top">${tile(d)}<div style="flex:1"><h3 data-no-i18n>${esc(d.name)}</h3><p>${esc(d.category)} · ${esc(d.summary)}</p></div>
+      <span class="chip admin">${icon("sparkles", "xs")}${esc(T("Drafted by VIRA"))}</span></div>
+    ${d.known ? "" : `<div class="note" style="margin-top:12px">${icon("lightbulb", "sm")}<span>${esc(T("VIRA isn't sure what this product is. Check the text before adding it."))}</span></div>`}
+    <ul>${d.starters.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+    <details><summary>${esc(T("Instructions VIRA will follow"))}</summary><p style="white-space:pre-wrap">${esc(d.instructions)}</p></details>
+    <div class="acts2"><button class="btn" type="button" id="dAdd">${icon("plus", "sm")}${esc(T("Add to VIRA"))}</button>
+      <button class="btn ghost" type="button" id="dEdit">${icon("square-pen", "sm")}${esc(T("Edit before adding"))}</button>
+      <button class="btn ghost" type="button" id="dRetry">${icon("rotate-ccw", "sm")}${esc(T("Draft again"))}</button></div>
+    <p style="color:var(--faint);font-size:12.5px;margin:10px 0 0">${esc(T("To connect it, add an MCP server in its editor after adding it."))}</p></div>`;
+}
+async function draftIt() {
+  const name = $("gq").value.trim(); if (name.length < 2) return;
+  $("gextra").innerHTML = `<div class="suggest">${icon("sparkles", "sm")}<span>${esc(T("VIRA is drafting a plugin for"))} <b data-no-i18n>${esc(name)}</b>…</span></div>`;
+  try { const r = await api("/api/admin/plugins/draft", { method: "POST", body: JSON.stringify({ name }) }); lastDraft = { q: name.toLowerCase(), draft: r.draft }; renderDraft(); }
+  catch (e) { $("gextra").innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+}
+async function createPlugin(fields, template) {
+  const off = !!fields.start_off; delete fields.start_off;            // the catalogue's policy: added switched off
+  const body = { ...fields, availability: "assigned", enabled: !off, connector: null, secret: "" };
+  const r = await api("/api/admin/plugins", { method: "POST", body: JSON.stringify(body) });
+  await Promise.all([loadAdmin(), load(), loadGallery()]); tellApp();
+  const p = adminList.find(x => x.id === r.id);
+  openEditor(p);
+  if (template && p.template) $("eTplUse").click();
+  setTimeout(() => (template ? $("eConn") : $("eAccess")).scrollIntoView({ block: "center", behavior: "smooth" }), 250);
+  toast(off ? `${p.name} added, switched off. Finish its connection, review its tools, then give it to people and switch it on.`
+    : template ? `${p.name} added. Finish its connection, then choose who gets it.` : `${p.name} added. Choose who gets it, and add an MCP server if it has one.`, "plus");
+  return p;
+}
+$("gq").addEventListener("input", renderGallery);
+$("gq").addEventListener("keydown", e => { if (e.key === "Enter" && document.getElementById("gDraft")) { e.preventDefault(); draftIt(); } });
+$("addBox").addEventListener("click", async e => {
+  const t = e.target;
+  const add = t.closest("[data-gadd]");
+  if (add) {
+    const g = gallery.find(x => x.slug === add.dataset.gadd); add.disabled = true;
+    try { await createPlugin({ slug: g.slug, name: g.name, monogram: g.monogram, accent: g.accent, icon: g.icon, category: g.category, summary: g.summary,
+                               description: g.description, instructions: g.instructions, starters: g.starters, start_off: !!g.start_off }, true); }
+    catch (err) { toast(err.message, "x"); add.disabled = false; }
+    return;
+  }
+  if (t.closest("#gDraft") || t.closest("#dRetry")) { lastDraft = null; return draftIt(); }
+  if (t.closest("#dAdd")) {
+    t.closest("#dAdd").disabled = true;
+    try { await createPlugin(lastDraft.draft, false); lastDraft = null; $("gq").value = ""; renderGallery(); }
+    catch (err) { toast(err.message, "x"); t.closest("#dAdd").disabled = false; }
+    return;
+  }
+  if (t.closest("#dEdit")) {
+    const d = lastDraft.draft; openEditor(null);
+    $("eName").value = d.name; $("eCat").value = d.category; $("eMono").value = d.monogram; $("eSummary").value = d.summary; $("eDesc").value = d.description;
+    $("eInstr").value = d.instructions; $("eStarters").value = d.starters.join("\n"); $("eAvail").value = "assigned"; setColor(d.accent);
+    document.querySelectorAll("#eIcons button").forEach(b => b.classList.toggle("on", b.dataset.icon === d.icon)); preview();
+  }
+});
+$("suggestBtn").onclick = () => {
+  const q = $("q").value.trim();
+  document.querySelector('[data-tab="manage"]').click(); $("gq").value = q; $("q").value = "";
+  setTimeout(() => { renderGallery(); $("addBox").scrollIntoView({ block: "start", behavior: "smooth" }); $("gq").focus(); }, 300);
+};
+
+// ================================================================ requests (administrators)
+const DUR_OPTS = [["ongoing", "No end date"], ["day", "1 day"], ["week", "1 week"], ["month", "1 month"], ["custom", "Until a date"]];
+const durSelect = (sel, cls) => `<select class="${cls}">${DUR_OPTS.map(([v, l]) => `<option value="${v}" ${v === sel ? "selected" : ""}>${esc(T(l))}</option>`).join("")}</select>`;
+const dateInput = (iso, cls, hidden) => `<input type="date" class="${cls}" ${hidden ? "hidden" : ""} min="${new Date(Date.now() + 864e5).toISOString().slice(0, 10)}" value="${(iso || new Date(Date.now() + 14 * 864e5).toISOString()).slice(0, 10)}">`;
+async function loadRequests() {
+  let list = [];
+  try { list = (await api("/api/admin/plugins/requests")).requests; } catch { }
+  const waiting = list.filter(r => r.status === "pending");
+  $("reqBox").hidden = !list.length; $("reqCount").textContent = waiting.length ? `${waiting.length} ${T("waiting")}` : T("none waiting");
+  $("manageCount").hidden = !waiting.length; $("manageCount").textContent = waiting.length || "";
+  $("reqList").innerHTML = list.map(r => `<div class="req ${r.status === "pending" ? "" : "done"}" data-rid="${r.id}">
+      <div class="who" style="display:flex;gap:10px;align-items:center">${tile(r.plugin, "sm")}<div><b data-no-i18n>${esc(r.user.name || r.user.email)}</b><small data-no-i18n>${esc(r.plugin.name)} · ${esc(r.user.email || "")}</small></div></div>
+      <div><b>${esc(howLong(r))}</b><div style="color:var(--faint);font-size:12px">${esc(T("asked"))} ${esc(fmtDay(r.at))}</div></div>
+      <div class="why">“${esc(r.reason || "")}”</div>
+      <div class="acts3">${r.status === "pending"
+        ? `${durSelect(r.duration, "rDur")}${dateInput(r.until, "rDate", r.duration !== "custom")}
+           <button class="btn" type="button" data-decide="approve" style="padding:7px 12px">${esc(T("Approve"))}</button>
+           <button class="btn ghost" type="button" data-decide="decline" style="padding:7px 12px">${esc(T("Decline"))}</button>`
+        : `<span class="chip ${r.status === "approved" ? "ok" : ""}">${esc(T(r.status === "approved" ? "Approved" : r.status === "declined" ? "Declined" : "Cancelled"))}${r.status === "approved" && r.granted ? " · " + esc(T("until")) + " " + esc(fmtDay(r.granted)) : ""}</span>`}</div></div>`).join("");
+}
+document.addEventListener("change", e => {
+  if (e.target.classList.contains("rDur")) e.target.closest(".req").querySelector(".rDate").hidden = e.target.value !== "custom";
+  if (e.target.id === "eWhoDur") $("eWhoDate").hidden = e.target.value !== "custom";
+});
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-decide]"); if (!b) return;
+  const row = b.closest(".req"), approve = b.dataset.decide === "approve";
+  let note = null;
+  if (!approve && (note = prompt(T("Reason for declining (optional, sent to the person):"), "")) === null) return;
+  b.disabled = true;
+  try {
+    await api(`/api/admin/plugins/requests/${row.dataset.rid}`, { method: "POST", body: JSON.stringify({ decision: approve ? "approve" : "decline",
+      duration: row.querySelector(".rDur").value, until: row.querySelector(".rDate").value, note }) });
+    toast(approve ? "Approved. They have the plugin now." : "Declined.", approve ? "circle-check" : "x");
+    await Promise.all([loadRequests(), loadAdmin()]); tellApp();
+  } catch (err) { toast(err.message, "x"); b.disabled = false; }
+});
+
+// ================================================================ manage (administrators)
+async function loadAdmin() {
+  const d = await api("/api/admin/plugins"); adminList = d.plugins; icons = d.icons; adminInfo = { builtin: d.builtin || {}, redirect_uri: d.redirect_uri || "" };
+  const on = adminList.filter(p => p.enabled).length, conn = adminList.filter(p => p.connector).length;
+  const setup = adminList.filter(p => p.template && !p.connector).length, inst = adminList.reduce((n, p) => n + p.installs, 0);
+  $("kpis").innerHTML = [["Plugins", adminList.length], ["On", on],
+      ["Connected", conn + (setup ? ` <small style="font-size:13px;font-weight:600;color:var(--warn)">+${setup} ${esc(T("ready to set up"))}</small>` : "")], ["People who added one", inst]]
+    .map(([l, v]) => `<div class="kpi"><span>${esc(T(l))}</span><b>${v}</b></div>`).join("");
+  $("adminRows").innerHTML = `<div class="row head"><span>${esc(T("Plugin"))}</span><span class="hide-m">${esc(T("Who can add it"))}</span><span class="hide-m">${esc(T("Switched on for"))}</span><span class="hide-m">${esc(T("Added"))}</span><span>${esc(T("Status"))}</span><span></span></div>`
+    + (adminList.map(p => `<div class="row">
+      <span class="nmc">${tile(p, "sm")}<span style="min-width:0"><b data-no-i18n>${esc(p.name)}</b><small>${esc(p.category)}${p.connector ? " · " + esc(T("Connected")) : ""}</small></span></span>
+      <span class="hide-m who">${esc(T(p.availability === "everyone" ? "Anyone" : "Only people it's on for"))}</span>
+      <span class="hide-m who">${p.access.length ? p.access.slice(0, 3).map(a => esc(a.name)).join(", ") + (p.access.length > 3 ? ` +${p.access.length - 3}` : "") : `<span style="color:var(--faint)">—</span>`}</span>
+      <span class="hide-m">${p.installs}</span>
+      <span>${!p.enabled ? `<span class="chip">${esc(T("Off"))}</span>` : p.template && !p.connector ? `<span class="chip warn">${icon("plug", "xs")}${esc(T("Can connect"))}</span>` : `<span class="chip ok">${esc(T("On"))}</span>`}</span>
+      <span style="text-align:right"><button class="btn ghost" type="button" data-edit="${p.id}" style="padding:7px 12px">${esc(T("Edit"))}</button></span></div>`).join("")
+    || `<div class="row"><span style="color:var(--muted)">${esc(T("No plugins yet. Create the first one."))}</span></div>`);
+}
+const chosenColor = () => (document.querySelector("#eColors button.on") || {}).dataset?.color || $("eColorPick").value;
+const chosenIcon = () => (document.querySelector("#eIcons .on") || {}).dataset?.icon || "sparkles";
+function preview() {
+  const p = { name: $("eName").value.trim() || T("New plugin"), monogram: $("eMono").value, accent: chosenColor(), icon: chosenIcon(),
+              summary: $("eSummary").value.trim(), category: $("eCat").value.trim() };
+  $("eHeadTile").innerHTML = tile(p); $("eHeadName").textContent = p.name;
+  const conn = $("eConnOn").checked;
+  $("ePreview").innerHTML = `<article class="card on" style="--a:${esc(p.accent)}"><div class="top">${tile(p)}<div class="nm"><b data-no-i18n>${esc(p.name)}</b>
+      <span class="meta">${esc(p.category || T("Skill"))}</span></div><button class="sw" type="button" aria-checked="true" tabindex="-1" aria-hidden="true"></button></div>
+      <p>${esc(p.summary || T("A short description people see on the card."))}</p>
+      <div class="foot"><span class="chip ok">${esc(T("On"))}</span>${conn ? `<span class="chip">${icon("plug", "xs")}${esc(T("Connected"))}</span>` : ""}</div></article>`;
+  const starters = $("eStarters").value.split("\n").map(x => x.trim()).filter(Boolean).slice(0, 6);
+  $("ePvStarters").innerHTML = starters.length ? starters.map(x => `<span>${icon("message-square", "xs")}${esc(x)}</span>`).join("") : `<em>${esc(T("Add example prompts so people know what to ask."))}</em>`;
+  const n = $("eInstr").value.length; $("eInstrCount").textContent = n ? `${n.toLocaleString()} / 6,000` : "";
+  // setup checklist and section dots
+  const basics = $("eName").value.trim().length >= 2 && !!p.summary, behaviour = n >= 40;
+  const connOk = !conn || (kind() !== "mcp" ? !!$("eClientId").value.trim() && !!(found && found.enabled.size) : signin() === "user" ? !!$("eUrl").value.trim() : !!(found && found.enabled.size));
+  const assigned = $("eAvail").value === "assigned", people = editing ? editing.access.length : 0;
+  const items = [
+    [basics, "Name and description", basics ? "Done" : "Add a name and a short description"],
+    [behaviour, "Instructions", behaviour ? "VIRA knows what to do" : "Tell VIRA how to help (a few sentences)"],
+    [conn ? connOk : null, "Connection", !conn ? "None: VIRA helps from its instructions" : connOk ? (kind() === "mcp" ? (signin() === "user" ? "Each person signs in" : "Tools chosen") : "Client ID set") : "Finish the connection"],
+    [assigned ? people > 0 : true, "Who gets it", assigned ? (people ? `${people} ${T(people === 1 ? "person or group" : "people or groups")} · others can ask` : (editing ? "Switch it on for someone, or wait for requests" : "Save, then switch it on for people")) : "Anyone can switch it on"],
+    [$("eEnabled").value === "1" ? true : null, "Status", $("eEnabled").value === "1" ? "On" : "Off: hidden from everyone"]];
+  $("eChecks").innerHTML = items.map(([ok, title, text]) => `<li class="${ok === true ? "ok" : ok === false ? "todo" : ""}"><span class="dot">${icon(ok === true ? "check" : ok === false ? "circle-help" : "x", "xs")}</span>
+      <span><b>${esc(T(title))}</b>${esc(T(text))}</span></li>`).join("");
+  const dots = { "sec-basics": basics, "sec-look": true, "sec-behaviour": behaviour, "sec-connection": conn ? connOk : null, "sec-access": assigned ? people > 0 : true };
+  document.querySelectorAll("#eNav a").forEach(a => { const v = dots[a.dataset.sec]; a.querySelector("i").className = v === true ? "done" : v === false ? "todo" : ""; });
+  const on = $("eEnabled").value === "1";
+  $("eEnabledSw").setAttribute("aria-checked", on); $("eStatLbl").textContent = T(on ? "On" : "Off");
+  document.querySelectorAll('input[name="eAvailR"]').forEach(r => r.checked = r.value === $("eAvail").value);
+}
+function setColor(c) {
+  $("eColors").innerHTML = COLORS.map(x => `<button type="button" data-color="${x}" class="${x === c ? "on" : ""}" style="background:${x}" aria-label="${x}"></button>`).join("")
+    + `<input type="color" id="eColorPick" value="${COLORS.includes(c) ? "#6366f1" : esc(c)}" title="${esc(T("Custom colour"))}">`;
+  $("eColorPick").oninput = () => { document.querySelectorAll("#eColors button").forEach(b => b.classList.remove("on")); preview(); };
+}
+let found = null, adminInfo = { builtin: {}, redirect_uri: "" };   // the tools: {server, tools, enabled, confirm}
+const kind = () => (document.querySelector('input[name="eKind"]:checked') || {}).value || "mcp";
+const signin = () => (document.querySelector('input[name="eSignin"]:checked') || {}).value || "shared";
+function setRadio(name, value) { const r = document.querySelector(`input[name="${name}"][value="${value}"]`); if (r) r.checked = true; }
+function builtinFound(provider, c) {
+  const b = adminInfo.builtin[provider]; if (!b) return null;
+  return { server: { title: b.label }, tools: b.tools, enabled: new Set(c && c.enabled_tools ? c.enabled_tools : b.tools.map(t => t.name)),
+           confirm: new Set(c && c.confirm_tools ? c.confirm_tools : b.tools.filter(t => !t.read_only).map(t => t.name)) };
+}
+function fillConnector(c) {
+  const k = c && c.type === "builtin" ? c.provider : "mcp";
+  setRadio("eKind", k); setRadio("eSignin", c && c.signin === "user" ? "user" : "shared");
+  $("eUrl").value = c && c.url || ""; $("eAuth").value = c && c.auth && c.auth !== "none" ? c.auth : (c ? "none" : "bearer"); $("eHeader").value = c && c.auth_header || "X-API-Key";
+  $("eSendUser").checked = !!(c && c.send_user); $("eFixed").value = c && c.fixed && Object.keys(c.fixed).length ? JSON.stringify(c.fixed, null, 2) : "";
+  $("eMcpClient").value = c && c.oauth_client_id || ""; $("eMcpSecret").value = ""; $("eMcpScopes").value = c && c.oauth_scopes || ""; $("eClientId").value = c && c.client_id || ""; $("eClientSecret").value = "";
+  $("eOauthBox").open = !!(c && (c.oauth_client_id || c.oauth_scopes));
+  found = k !== "mcp" ? builtinFound(k, c) : c && c.tools && c.tools.length ? { server: c.server || {}, tools: c.tools, enabled: new Set(c.enabled_tools || []), confirm: new Set(c.confirm_tools || []) } : null;
+  connUi(); renderTools();
+}
+function connUi() {
+  const k = kind(), user = signin() === "user", a = $("eAuth").value;
+  $("eMcp").hidden = k !== "mcp"; $("eBuiltin").hidden = k === "mcp"; $("eFixedBox").hidden = k !== "mcp";
+  $("eShared").hidden = user; $("eOauthBox").hidden = !user;
+  $("eHeaderBox").hidden = a !== "api_key_header";
+  $("eSecretBox").hidden = $("eSecretHint").hidden = a === "none";
+  $("eSecretLbl").textContent = T(a === "basic" ? "user:password" : a === "bearer" ? "Token" : "API key");
+  $("eDiscoverLbl").textContent = T(user ? "Sign in and find tools" : "Connect and find tools");
+  if ($("eDiscoverNote").dataset.fixed !== "1")
+    $("eDiscoverNote").textContent = T(user ? (editing ? "You sign in with your own account to see the server's tools." : "Save the plugin first, then sign in to see its tools. Or save now: the tools are found when the first person connects.")
+                                            : "VIRA connects to the server and lists its tools.");
+  document.querySelectorAll(".redir").forEach(i => i.value = adminInfo.redirect_uri);
+  if (k !== "mcp") {
+    const b = adminInfo.builtin[k] || {};
+    $("eBuiltinHelp").textContent = b.setup || "";
+    $("eClientHint").textContent = T(editing && editing.has_secret && editing.connector && editing.connector.provider === k ? "A secret is saved. Leave empty to keep it." : "Stored encrypted.");
+  }
+}
+function renderTools() {
+  $("eToolsBox").hidden = !found;
+  if (!found) return preview();
+  const srv = found.server || {};
+  $("eServer").innerHTML = kind() === "mcp" ? `${icon("circle-check", "sm")}<span>${esc(T("Connected to"))} <span data-no-i18n>${esc(srv.title || srv.name || $("eUrl").value)}</span>${srv.version ? ` · v${esc(srv.version)}` : ""}</span>`
+    : `${icon("plug", "sm")}<span>${esc(T("Built-in tools for"))} ${esc(srv.title)}</span>`;
+  $("eToolCount").textContent = `${found.enabled.size} ${T("of")} ${found.tools.length} ${T("tools on")}`;
+  $("eTools").innerHTML = found.tools.map(t => `<div class="tool ${found.enabled.has(t.name) ? "" : "off"}">
+      <input type="checkbox" data-tool-use="${esc(t.name)}" ${found.enabled.has(t.name) ? "checked" : ""} aria-label="${esc(T("VIRA may use"))} ${esc(t.name)}">
+      <div><b data-no-i18n>${esc(t.name)}</b>${t.read_only ? ` <span class="chip" style="margin-left:4px">${esc(T("read-only"))}</span>` : ""}<div>${esc(t.description || t.title || "")}</div></div>
+      <label class="ask"><input type="checkbox" data-tool-ask="${esc(t.name)}" ${found.confirm.has(t.name) ? "checked" : ""}>${esc(T("Ask user first"))}</label></div>`).join("");
+  preview();
+}
+function signInPopup(id) {
+  const w = window.open(`/plugins/${id}/connect?popup=1`, "vira-connect", "width=520,height=700");
+  if (!w) (EMBEDDED ? window.top : window).location.href = `/plugins/${id}/connect`;   // pop-ups blocked: sign-in pages can't load inside a frame
+}
+async function discover() {
+  const url = $("eUrl").value.trim(); if (!url) return fail("Enter the MCP server address.");
+  const user = signin() === "user";
+  if (user && !editing) return fail("Save the plugin first, then sign in to find its tools.");
+  $("eDiscover").disabled = true; $("eDiscoverNote").dataset.fixed = "1"; $("eDiscoverNote").textContent = T("Connecting…"); $("eErr").hidden = true;
+  try {
+    const r = await api("/api/admin/plugins/mcp/discover", { method: "POST", body: JSON.stringify({ url, signin: signin(), auth: $("eAuth").value, auth_header: $("eHeader").value.trim(),
+      secret: $("eSecret").value.trim() || null, plugin_id: editing ? editing.id : null }) });
+    const before = found;
+    const tpl = (editing && editing.template && editing.template.connector) || {};
+    const review = !before && tpl.review;                 // catalogue plugin, first discovery: only reviewed read tools
+    const want = new Set((tpl.suggested_tools || []).map(n => n.toLowerCase())), ask = new Set((tpl.ask_tools || []).map(n => n.toLowerCase()));
+    const firstPick = t => review ? (want.size ? want.has(t.name.toLowerCase()) : !!t.read_only) : true;
+    found = { server: r.server, tools: r.tools,
+      enabled: new Set(before ? r.tools.filter(t => before.enabled.has(t.name)).map(t => t.name) : r.tools.filter(firstPick).map(t => t.name)),
+      confirm: new Set(r.tools.filter(t => before && before.tools.some(b => b.name === t.name) ? before.confirm.has(t.name)
+                                         : !t.read_only || ask.has(t.name.toLowerCase())).map(t => t.name)) };
+    renderTools();
+    $("eDiscoverNote").textContent = review ? T(`Only the catalogue's reviewed read tools are ticked (${found.enabled.size} of ${r.tools.length}). Review any other tool before ticking it, then save.`)
+                                            : T("Choose the tools VIRA may use, then save.");
+    toast(`Found ${r.tools.length} tools.`, "plug");
+  } catch (e) {
+    if (user && /Sign in to the MCP server first/.test(e.message)) {
+      $("eDiscoverNote").textContent = T("Sign in in the window that opened, then press the button again.");
+      const saved = editing.connector || {};               // the pop-up signs in with the SAVED connection, not the form
+      const unsaved = saved.type !== "mcp" || saved.signin !== "user" || saved.url !== url
+        || (saved.oauth_client_id || "") !== $("eMcpClient").value.trim() || $("eMcpSecret").value.trim() !== "";
+      if (unsaved) { $("eDiscoverNote").textContent = ""; fail("Save the plugin first, then open it again and press Sign in and find tools."); }
+      else signInPopup(editing.id);
+    } else { $("eDiscoverNote").textContent = ""; fail(e.message); }
+  } finally { $("eDiscover").disabled = false; }
+}
+function openEditor(p) {
+  editing = p || null;
+  $("eTitle").textContent = T(p ? "Edit plugin" : "New plugin");
+  $("eName").value = p ? p.name : ""; $("eCat").value = p ? p.category : ""; $("eMono").value = p ? p.monogram : ""; $("eSummary").value = p ? p.summary : "";
+  $("eInstr").value = p ? p.instructions : ""; $("eStarters").value = p ? p.starters.join("\n") : ""; $("eDesc").value = p ? p.description : "";
+  $("eKnow").value = p ? p.knowledge : ""; $("eAvail").value = p ? p.availability : "everyone"; $("eEnabled").value = p && !p.enabled ? "0" : "1";
+  $("catList").innerHTML = [...new Set(adminList.map(x => x.category).filter(Boolean))].map(c => `<option value="${esc(c)}">`).join("");
+  setColor(p ? p.accent : COLORS[0]);
+  const ic = p ? p.icon : "sparkles";
+  $("eIcons").innerHTML = icons.map(n => `<button type="button" data-icon="${n}" class="${n === ic ? "on" : ""}" title="${n}">${icon(n, "sm")}</button>`).join("");
+  const c = p && p.connector;
+  $("eConnOn").checked = !!c; $("eConn").hidden = !c; fillConnector(c);
+  // the ready-made connection's setup steps stay visible next to the connection (catalogue: setup, scope check, pilot tests)
+  $("eTpl").hidden = !(p && p.template); $("eTplUse").hidden = !!c;
+  $("eTplTitle").textContent = T(c ? "Setup steps for this connection" : "A ready-made connection is available");
+  if (p && p.template) $("eTplHelp").textContent = p.template.help;
+  $("eSecret").value = ""; $("eDiscoverNote").dataset.fixed = "";
+  $("eSecretHint").textContent = T(p && p.has_secret ? "A token is saved. Leave empty to keep it, or paste a new one." : "Stored encrypted; never shown again.");
+  $("eWhoDur").value = "ongoing"; $("eWhoDate").hidden = true; $("eWhoDate").min = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
+  $("eWhoDate").value = new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10);
+  $("eAccess").hidden = !p; $("eAccessLater").hidden = !!p; $("eDelete").hidden = !p; $("eErr").hidden = true; $("eWhoResults").innerHTML = ""; $("eWhoQ").value = "";
+  renderWho(); preview(); openDrawer("editor"); $("editor").querySelector(".ebody").scrollTop = 0; $("eName").focus();
+}
+function renderWho() {
+  const list = editing ? editing.access : [];
+  $("eWho").innerHTML = list.map(a => `<span class="person">${icon(a.type === "user" ? "user" : a.type === "group" ? "users" : "building-2", "xs")}<span data-no-i18n>${esc(a.name)}</span>${a.until ? `<small style="color:var(--faint)">${esc(T("until"))} ${esc(fmtDay(a.until))}</small>` : ""}
+    <button type="button" data-unwho="${a.id}" aria-label="${esc(T("Switch off for"))} ${esc(a.name)}">${icon("x", "xs")}</button></span>`).join("")
+    || `<span style="color:var(--faint);font-size:13px">${esc(T("Not switched on for anyone yet."))}</span>`;
+}
+async function save() {
+  $("eErr").hidden = true;
+  let connector = null, secret = null;
+  if ($("eConnOn").checked) {
+    const k = kind();
+    if (k !== "mcp") {
+      if (!found || !found.enabled.size) return fail("Choose at least one tool VIRA may use.");
+      connector = { type: "builtin", provider: k, client_id: $("eClientId").value.trim(), enabled_tools: [...found.enabled], confirm_tools: [...found.confirm] };
+      if ($("eClientSecret").value.trim()) secret = $("eClientSecret").value.trim();
+      else if (!(editing && editing.has_secret && editing.connector && editing.connector.provider === k)) return fail("Enter the OAuth client secret.");
+    } else {
+      const user = signin() === "user";
+      if (!found && !user) return fail("Press Connect and find tools first, so VIRA knows what the MCP server can do.");
+      let fixed = {};
+      if ($("eFixed").value.trim()) { try { fixed = JSON.parse($("eFixed").value); } catch { return fail("The fixed arguments aren't valid JSON."); } }
+      connector = { type: "mcp", url: $("eUrl").value.trim(), signin: signin(), auth: user ? "none" : $("eAuth").value, auth_header: $("eHeader").value.trim(),
+                    send_user: !user && $("eSendUser").checked, oauth_client_id: user ? $("eMcpClient").value.trim() : "", oauth_scopes: user ? $("eMcpScopes").value.trim() : "",
+                    server: found ? found.server : {}, tools: found ? found.tools : [], enabled_tools: found ? [...found.enabled] : [],
+                    confirm_tools: found ? [...found.confirm] : [], fixed };
+      const key = user ? $("eMcpSecret").value.trim() : $("eSecret").value.trim();
+      if (key) secret = key;
+    }
+  } else secret = "";
+  const body = { name: $("eName").value, category: $("eCat").value, monogram: $("eMono").value, accent: chosenColor(), summary: $("eSummary").value,
+    instructions: $("eInstr").value, starters: $("eStarters").value.split("\n").map(s => s.trim()).filter(Boolean), description: $("eDesc").value,
+    knowledge: $("eKnow").value, availability: $("eAvail").value, enabled: $("eEnabled").value === "1", icon: chosenIcon(),
+    slug: editing ? editing.slug : undefined, connector, secret };
+  $("eSave").disabled = true;
+  try {
+    const r = await api(editing ? `/api/admin/plugins/${editing.id}` : "/api/admin/plugins", { method: editing ? "PUT" : "POST", body: JSON.stringify(body) });
+    await Promise.all([loadAdmin(), load()]); tellApp();
+    if (!editing) { openEditor(adminList.find(p => p.id === r.id)); toast("Plugin created. Now choose who gets it, or leave it for people to add."); }
+    else { closeDrawers(); toast("Plugin saved."); }
+  } catch (e) { fail(e.message); } finally { $("eSave").disabled = false; }
+}
+function fail(text) { $("eErr").textContent = T(text); $("eErr").hidden = false; $("eErr").scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+let whoTimer = null;
+$("eWhoQ").addEventListener("input", () => {
+  clearTimeout(whoTimer);
+  const q = $("eWhoQ").value.trim(); if (q.length < 2) { $("eWhoResults").innerHTML = ""; return; }
+  whoTimer = setTimeout(async () => {
+    try {
+      const type = $("eWhoType").value, found = await api(`/api/admin/directory?type=${type}&q=${encodeURIComponent(q)}`);
+      $("eWhoResults").innerHTML = found.map(f => `<button type="button" data-who='${esc(JSON.stringify({ type, key: f.key, name: f.name, detail: f.detail || "" }))}'><span data-no-i18n>${esc(f.name)}</span><small>${esc(f.detail || "")}</small></button>`).join("")
+        || `<span style="color:var(--faint);font-size:13px">${esc(T("No one found."))}</span>`;
+    } catch (e) { $("eWhoResults").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+  }, 300);
+});
+$("eWhoType").onchange = () => $("eWhoQ").dispatchEvent(new Event("input"));
+["eName", "eMono", "eSummary", "eCat", "eInstr", "eStarters", "eUrl", "eClientId"].forEach(id => $(id).addEventListener("input", preview));
+$("eEnabledSw").onclick = () => { $("eEnabled").value = $("eEnabled").value === "1" ? "0" : "1"; preview(); };
+document.querySelectorAll('input[name="eAvailR"]').forEach(r => r.onchange = () => { $("eAvail").value = r.value; preview(); });
+$("eNav").addEventListener("click", e => {
+  const a = e.target.closest("a[data-sec]"); if (!a) return;
+  e.preventDefault(); document.getElementById(a.dataset.sec).scrollIntoView({ block: "start", behavior: "smooth" });
+});
+$("eBody").addEventListener("scroll", () => {                // highlight the section in view
+  const top = $("eBody").scrollTop + 60; let cur = "sec-basics";
+  document.querySelectorAll("#eBody .scard").forEach(sec => { if (sec.offsetTop - $("eBody").offsetTop <= top) cur = sec.id; });
+  if ($("eBody").scrollTop + $("eBody").clientHeight >= $("eBody").scrollHeight - 4) cur = "sec-access";
+  document.querySelectorAll("#eNav a").forEach(a => a.classList.toggle("on", a.dataset.sec === cur));
+});
+document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s" && !$("editor").hidden) { e.preventDefault(); save(); }
+});
+$("eAuth").onchange = connUi;
+document.querySelectorAll('input[name="eKind"]').forEach(r => r.onchange = () => {
+  const k = kind(); const c = editing && editing.connector;
+  found = k !== "mcp" ? builtinFound(k, c && c.provider === k ? c : null) : (c && c.type === "mcp" && c.tools && c.tools.length ? { server: c.server || {}, tools: c.tools, enabled: new Set(c.enabled_tools), confirm: new Set(c.confirm_tools) } : null);
+  connUi(); renderTools();
+});
+document.querySelectorAll('input[name="eSignin"]').forEach(r => r.onchange = connUi);
+document.addEventListener("click", e => {
+  const c = e.target.closest("[data-copy-redir]"); if (!c) return;
+  navigator.clipboard.writeText(adminInfo.redirect_uri).then(() => toast("Redirect URI copied."), () => {});
+});
+$("eDiscover").onclick = discover;
+$("eAll").onclick = () => { found.tools.forEach(t => found.enabled.add(t.name)); renderTools(); };
+$("eNone").onclick = () => { found.enabled.clear(); renderTools(); };
+$("eTools").addEventListener("change", e => {
+  const use = e.target.dataset.toolUse, ask = e.target.dataset.toolAsk;
+  if (use) { e.target.checked ? found.enabled.add(use) : found.enabled.delete(use); renderTools(); }
+  if (ask) e.target.checked ? found.confirm.add(ask) : found.confirm.delete(ask);
+});
+$("eConnOn").onchange = () => { $("eConn").hidden = !$("eConnOn").checked; preview(); };
+$("eTplUse").onclick = () => {
+  const t = editing.template.connector;
+  fillConnector(t); $("eConnOn").checked = true; $("eConn").hidden = false;
+  $("eTplUse").hidden = true; $("eTplTitle").textContent = T("Setup steps for this connection");
+  if (t.type === "builtin") { toast("Ready-made connection added. Enter your app's client ID and secret, then save.", "sparkles"); $("eClientId").focus(); }
+  else { toast("Ready-made connection added. Replace any YOUR-… part, then connect.", "sparkles"); $("eUrl").focus(); }
+};
+
+// ================================================================ events
+document.addEventListener("click", async e => {
+  const t = e.target;
+  const tabBtn = t.closest("[data-tab]");
+  if (tabBtn) {
+    tab = tabBtn.dataset.tab; document.querySelectorAll("#tabs button").forEach(b => { b.classList.toggle("on", b === tabBtn); b.setAttribute("aria-selected", b === tabBtn); });
+    $("discover").hidden = tab === "manage"; $("manage").hidden = tab !== "manage"; renderChrome();
+    if (tab === "manage") { loadRequests(); loadAdmin().then(loadGallery).catch(err => toast(err.message, "x")); } else render();
+    return;
+  }
+  if (t.closest("#emptyBtn")) return document.querySelector('[data-tab="discover"]').click();
+  const c = t.closest("[data-cat]"); if (c) { cat = c.dataset.cat; renderChrome(); render(); return; }
+  const tg = t.closest("[data-toggle]"); if (tg) { e.stopPropagation(); const p = plugins.find(x => x.id === +tg.dataset.toggle); return setOn(p.id, !isOn(p)); }
+  const tb = t.closest("[data-toggle-btn]"); if (tb) { const p = plugins.find(x => x.id === +tb.dataset.toggleBtn); return setOn(p.id, !isOn(p)); }
+  const tr = t.closest("[data-try]"); if (tr && !tr.disabled) return tryPrompt(tr.dataset.try);
+  const cn = t.closest("[data-connect]"); if (cn) return signInPopup(+cn.dataset.connect);
+  const su = t.closest("[data-setup]");
+  if (su) {                                          // administrators: straight to the plugin's ready-made connection
+    const id = +su.dataset.setup; closeDrawers();
+    document.querySelector('[data-tab="manage"]').click();
+    try {
+      await loadAdmin(); const p = adminList.find(x => x.id === id); openEditor(p);
+      if (p.template) $("eTplUse").click();
+      setTimeout(() => $("eConn").scrollIntoView({ block: "center", behavior: "smooth" }), 250);
+    } catch (err) { toast(err.message, "x"); }
+    return;
+  }
+  const cr = t.closest("[data-cancelreq]");
+  if (cr) { try { await api(`/api/web/plugins/${cr.dataset.cancelreq}/request`, { method: "DELETE" }); await load(); showDetail(+cr.dataset.cancelreq); toast("Request cancelled.", "x"); } catch (err) { toast(err.message, "x"); } return; }
+  const dc = t.closest("[data-disconnect]");
+  if (dc) {
+    const p = plugins.find(x => x.id === +dc.dataset.disconnect);
+    if (!confirm(T(`Disconnect your ${p.provider || "account"} from VIRA?`))) return;
+    try { await api(`/api/web/plugins/${p.id}/account`, { method: "DELETE" }); await load(); tellApp(); toast("Disconnected.", "x"); } catch (err) { toast(err.message, "x"); }
+    return;
+  }
+  const op = t.closest("[data-open]"); if (op) { e.stopPropagation(); return showDetail(+op.dataset.open); }
+  const crd = t.closest(".card[data-id]"); if (crd) return showDetail(+crd.dataset.id);
+  if (t.closest("[data-close]") || t === $("scrim")) return closeDrawers();
+  const ed = t.closest("[data-edit]"); if (ed) return openEditor(adminList.find(p => p.id === +ed.dataset.edit));
+  const ic = t.closest("[data-icon]"); if (ic) { document.querySelectorAll("#eIcons button").forEach(b => b.classList.toggle("on", b === ic)); return preview(); }
+  const co = t.closest("[data-color]"); if (co) { document.querySelectorAll("#eColors button").forEach(b => b.classList.toggle("on", b === co)); return preview(); }
+  const who = t.closest("[data-who]");
+  if (who && editing) {
+    try {
+      await api(`/api/admin/plugins/${editing.id}/access`, { method: "POST", body: JSON.stringify({ ...JSON.parse(who.dataset.who), duration: $("eWhoDur").value, until: $("eWhoDate").value }) });
+      await loadAdmin(); editing = adminList.find(p => p.id === editing.id); renderWho(); $("eWhoResults").innerHTML = ""; $("eWhoQ").value = "";
+      load().catch(() => {}); tellApp(); toast("Switched on.");
+    } catch (err) { fail(err.message); }
+    return;
+  }
+  const un = t.closest("[data-unwho]");
+  if (un && editing) {
+    try {
+      await api(`/api/admin/plugins/access/${un.dataset.unwho}`, { method: "DELETE" });
+      await loadAdmin(); editing = adminList.find(p => p.id === editing.id); renderWho(); load().catch(() => {}); tellApp();
+    } catch (err) { fail(err.message); }
+  }
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") return closeDrawers();
+  if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); $("q").focus(); }
+  if ((e.key === "Enter" || e.key === " ") && document.activeElement.matches(".card[data-id]")) { e.preventDefault(); showDetail(+document.activeElement.dataset.id); }
+});
+$("newPlugin").onclick = () => openEditor(null);
+$("eSave").onclick = save;
+$("eDelete").onclick = async () => {
+  if (!editing || !confirm(T(`Delete ${editing.name}? Everyone who has it loses it.`))) return;
+  try { await api(`/api/admin/plugins/${editing.id}`, { method: "DELETE" }); closeDrawers(); await Promise.all([loadAdmin(), load()]); tellApp(); toast("Plugin deleted."); }
+  catch (e) { fail(e.message); }
+};
+addEventListener("message", async e => {            // back from signing in (pop-up)
+  if (e.origin !== location.origin || !e.data || e.data.type !== "vira-plugin-account") return;
+  if (e.data.ok) {
+    await load(); tellApp();
+    const p = plugins.find(x => x.slug === e.data.slug);
+    toast(`${p ? p.name : "Account"} connected. Ask VIRA in the chat.`, "plug"); plugIn(p && p.accent);
+    if (!$("editor").hidden && editing && editing.slug === e.data.slug) discover();
+  } else toast(e.data.error || "Not connected.", "x");
+});
+$("q").addEventListener("input", () => { if (tab === "manage") document.querySelector('[data-tab="discover"]').click(); render(); });
+const params = new URLSearchParams(location.search);
+load().then(() => {                                 // /plugins?open=gmail (from the chat), &connected=1 or &error=… (back from signing in)
+  const want = params.get("tab");
+  if (want && (want !== "manage" || admin)) document.querySelector(`[data-tab="${want}"]`)?.click();
+  const p = params.get("open") && plugins.find(x => x.slug === params.get("open"));
+  if (p) showDetail(p.id);
+  if (params.get("connected")) { toast(`${p ? p.name : "Account"} connected. Ask VIRA in the chat.`, "plug"); plugIn(p && p.accent); tellApp(); }
+  if (params.get("error")) toast(params.get("error"), "x");
+  if (params.toString()) history.replaceState(null, "", location.pathname);
+}).catch(e => { $("skeleton").hidden = true; $("empty").hidden = false; $("emptyTitle").textContent = T("Couldn't load plugins"); $("emptyText").textContent = e.message; });
+</script>
+</body>
+</html>

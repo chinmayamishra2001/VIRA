@@ -1,0 +1,74 @@
+# VIRA with Docker Compose.
+#
+#   With your own SQL Server (RDS, on-premises, ...), set MSSQL_* in .env, then:
+#       docker compose up -d --build
+#
+#   With a SQL Server container too (local testing; set MSSQL_SERVER=db, MSSQL_USER=sa and
+#   MSSQL_PASSWORD / MSSQL_SA_PASSWORD in .env):
+#       docker compose --profile localdb up -d --build
+#
+#   With Ollama too, which fills in receipts for Reimbursements (set OLLAMA_BASE_URL=http://ollama:11434 in .env):
+#       docker compose --profile ollama up -d --build
+#       docker compose exec ollama ollama pull qwen2.5:3b
+#   See docs/REIMBURSEMENT.md.
+#
+# Settings are read from .env next to this file; it isn't copied into the image. See docs/docker.md.
+
+name: vira
+
+services:
+  vira:
+    build: .
+    image: vira:latest
+    env_file: .env
+    environment:                       # container paths; these win over the same names in .env
+      HOST: 0.0.0.0
+      PORT: "8082"
+      FLIPBOOK_STORAGE: /data/flipbooks
+      WEBCHAT_STORAGE: /data/webchat_files
+      LIBREOFFICE_PATH: /usr/bin/soffice
+      TZ: ${TZ:-Africa/Lagos}
+    ports:
+      - "8082:8082"
+    volumes:
+      - vira-data:/data                # flipbooks and web chat uploads: keep across updates
+    depends_on:
+      db:
+        condition: service_healthy
+        required: false                # only when started with --profile localdb
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+  # SQL Server for local testing (Developer edition by default; set MSSQL_PID=Express for the free Express limits).
+  db:
+    profiles: ["localdb"]
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:-}
+      MSSQL_PID: ${MSSQL_PID:-Developer}
+    volumes:
+      - mssql-data:/var/opt/mssql
+    # ports: ["1433:1433"]             # uncomment to connect with SSMS from this computer
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q 'SELECT 1' -b -o /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+
+  # The local AI model for Reimbursements. Reachable only from the vira container: Ollama has no sign-in, so don't publish its port.
+  ollama:
+    profiles: ["ollama"]
+    image: ollama/ollama:latest
+    volumes:
+      - ollama-data:/root/.ollama      # the downloaded models
+    restart: unless-stopped
+
+volumes:
+  vira-data:
+  mssql-data:
+  ollama-data:

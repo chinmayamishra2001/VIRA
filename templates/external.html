@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>External · VIRA</title>
+<script src="/static/js/vira-ui.js?v=5"></script>
+<link rel="icon" href="/static/pwa/favicon-32.png?v=2" sizes="32x32">
+<style>
+  /* ---------------------------------------------------------------- colours: light, dark (system or chosen) */
+  :root {
+    --bg:#f4f7fb; --glow1:#22d3ee33; --glow2:#34d39929; --glow3:#818cf826; --grid:rgba(15,40,60,.045);
+    --surface:rgba(255,255,255,.82); --solid:#ffffff; --surface2:#eef3f8; --hover:#e6eef6;
+    --ink:#0f1f2b; --muted:#566778; --faint:#93a2b1; --line:rgba(15,40,60,.09); --line2:rgba(15,40,60,.14);
+    --accent:#0891b2; --accent2:#10b981; --onaccent:#ffffff;
+    --botbg:#ffffff; --botline:rgba(15,40,60,.08);
+    --no:#b45309; --nobg:#fff7ed; --noline:#fed7aa; --red:#dc2626;
+    --shadow:0 1px 2px rgba(15,31,43,.05), 0 16px 40px -22px rgba(15,31,43,.35);
+    --shadow-lg:0 2px 6px rgba(15,31,43,.05), 0 30px 60px -28px rgba(15,31,43,.45);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg:#060d14; --glow1:#0891b240; --glow2:#05966933; --glow3:#4f46e533; --grid:rgba(255,255,255,.035);
+    --surface:rgba(16,27,38,.78); --solid:#101b26; --surface2:#172634; --hover:#1c2e3e;
+    --ink:#e6f0f6; --muted:#9fb2c2; --faint:#62778a; --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.12);
+    --accent:#22d3ee; --accent2:#34d399; --onaccent:#04202a;
+    --botbg:#111e2a; --botline:rgba(255,255,255,.06);
+    --no:#fdba74; --nobg:#2a1a0c; --noline:#7c4a1a; --red:#f87171;
+    --shadow:0 1px 2px rgba(0,0,0,.35), 0 16px 40px -22px rgba(0,0,0,.9);
+    --shadow-lg:0 2px 6px rgba(0,0,0,.35), 0 30px 60px -28px rgba(0,0,0,.95);
+    color-scheme: dark; } }
+  :root[data-theme="dark"] {
+    --bg:#060d14; --glow1:#0891b240; --glow2:#05966933; --glow3:#4f46e533; --grid:rgba(255,255,255,.035);
+    --surface:rgba(16,27,38,.78); --solid:#101b26; --surface2:#172634; --hover:#1c2e3e;
+    --ink:#e6f0f6; --muted:#9fb2c2; --faint:#62778a; --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.12);
+    --accent:#22d3ee; --accent2:#34d399; --onaccent:#04202a;
+    --botbg:#111e2a; --botline:rgba(255,255,255,.06);
+    --no:#fdba74; --nobg:#2a1a0c; --noline:#7c4a1a; --red:#f87171;
+    --shadow:0 1px 2px rgba(0,0,0,.35), 0 16px 40px -22px rgba(0,0,0,.9);
+    --shadow-lg:0 2px 6px rgba(0,0,0,.35), 0 30px 60px -28px rgba(0,0,0,.95);
+    color-scheme: dark; }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body { margin: 0; display: flex; color: var(--ink); background: var(--bg); transition: background .3s, color .3s;
+         font: 15px/1.6 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(42% 38% at 18% 8%, var(--glow1), transparent 70%), radial-gradient(40% 40% at 92% 18%, var(--glow3), transparent 70%),
+                radial-gradient(45% 45% at 70% 100%, var(--glow2), transparent 70%); }
+  body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background-image: radial-gradient(var(--grid) 1px, transparent 1px); background-size: 22px 22px;
+    mask-image: radial-gradient(70% 60% at 50% 30%, #000, transparent); }
+  .i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .i.sm { width: 15px; height: 15px; } .i.xs { width: 13px; height: 13px; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; } ::-webkit-scrollbar-thumb { background: var(--line2); border-radius: 10px; border: 3px solid transparent; background-clip: padding-box; }
+
+  /* ---------------------------------------------------------------- side panel */
+  aside { width: 296px; flex: none; display: flex; flex-direction: column; background: var(--surface); border-right: 1px solid var(--line);
+          backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 16px 16px 12px; }
+  .brand img { width: 36px; height: 36px; filter: drop-shadow(0 6px 10px rgba(8,145,178,.3)); }
+  .brand b { font-size: 17px; letter-spacing: .02em; }
+  .pill { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 3px 9px; border-radius: 99px;
+          color: var(--accent); background: color-mix(in srgb, var(--accent) 13%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); }
+  .newchat { margin: 4px 14px 12px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 11px; border-radius: 14px; border: 0; cursor: pointer;
+             font-weight: 700; color: var(--onaccent); background: linear-gradient(135deg, var(--accent), var(--accent2));
+             box-shadow: 0 10px 24px -12px var(--accent); transition: transform .15s, box-shadow .15s; }
+  .newchat:hover { transform: translateY(-1px); box-shadow: 0 14px 28px -12px var(--accent); }
+  .hsearch { margin: 0 14px 6px; position: relative; }
+  .hsearch .i { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--faint); }
+  .hsearch input { width: 100%; padding: 9px 12px 9px 34px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface2); color: var(--ink);
+                   font: inherit; font-size: 13.5px; transition: border-color .15s, box-shadow .15s; }
+  .hsearch input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent); }
+  .hlist { flex: 1; overflow-y: auto; padding: 2px 10px 10px; }
+  .hgroup { font-size: 11px; font-weight: 700; color: var(--faint); text-transform: uppercase; letter-spacing: .07em; padding: 14px 8px 5px; }
+  .hitem { position: relative; display: flex; align-items: center; border-radius: 11px; transition: background .12s; }
+  .hitem:hover { background: var(--hover); }
+  .hitem.on { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .hitem.on::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 3px; background: var(--accent); }
+  .hitem button.q { flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; text-align: left; border: 0; background: transparent; padding: 8px 10px; cursor: pointer; font-size: 13.5px; }
+  .hitem button.q span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hitem button.q .i { color: var(--faint); }
+  .hitem.blocked button.q, .hitem.blocked button.q .i { color: var(--no); }
+  .hitem .del { border: 0; background: transparent; color: var(--faint); width: 28px; height: 28px; margin-right: 4px; border-radius: 8px; display: grid; place-items: center; cursor: pointer; opacity: 0; transition: opacity .12s; }
+  .hitem:hover .del, .hitem .del:focus-visible { opacity: 1; }
+  .hitem .del:hover { color: var(--red); background: color-mix(in srgb, var(--red) 12%, transparent); }
+  .hempty { color: var(--faint); font-size: 13px; padding: 22px 12px; text-align: center; }
+  .hempty .i { width: 28px; height: 28px; display: block; margin: 0 auto 8px; opacity: .6; }
+  .me { margin: 8px 12px 12px; padding: 10px; border-radius: 14px; background: var(--surface2); display: flex; align-items: center; gap: 10px; }
+  .me .av { width: 34px; height: 34px; border-radius: 11px; flex: none; display: grid; place-items: center; font-weight: 800; font-size: 13px; color: #fff;
+            background: linear-gradient(135deg, #6366f1, #0ea5e9); }
+  .me .who { flex: 1; min-width: 0; line-height: 1.3; }
+  .me b { display: block; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .me small { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .iconbtn { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 10px; border: 1px solid transparent; background: transparent;
+             color: var(--muted); cursor: pointer; text-decoration: none; transition: background .12s, color .12s, border-color .12s; }
+  .iconbtn:hover { background: var(--hover); color: var(--ink); }
+  .iconbtn.danger:hover { color: var(--red); background: color-mix(in srgb, var(--red) 12%, transparent); }
+  .shade { display: none; }
+
+  /* ---------------------------------------------------------------- main */
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  header { position: relative; z-index: 5; display: flex; align-items: center; gap: 8px; padding: 10px 18px; border-bottom: 1px solid var(--line);
+           background: color-mix(in srgb, var(--bg) 70%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+  header .t { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; }
+  header .t b { font-size: 15.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); padding: 4px 10px; border-radius: 99px; background: var(--surface2); white-space: nowrap; }
+  .status .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent2) 25%, transparent); }
+  .ctl { display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface);
+         color: var(--ink); font-size: 14px; cursor: pointer; text-decoration: none; white-space: nowrap; transition: border-color .15s, color .15s, background .15s; }
+  .ctl:hover { border-color: var(--accent); color: var(--accent); }
+  .ctl.icon { width: 38px; padding: 0; justify-content: center; }
+  /* Internal / External switch */
+  .modesw { display: inline-flex; align-items: center; padding: 4px; gap: 2px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); flex: none; }
+  .modesw a { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 13px; border-radius: 10px; font-size: 13.5px; font-weight: 700; color: var(--muted); text-decoration: none; transition: background .15s, color .15s; }
+  .modesw a:hover { color: #4f46e5; background: var(--surface2); }
+  .modesw a.on { color: #fff; background: linear-gradient(135deg, #0891b2, #10b981); box-shadow: 0 6px 16px -8px #0891b2; }
+  .langbtn { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 10px 0 11px; border-radius: 12px; border: 1px solid var(--line);
+             background: var(--surface); color: var(--ink); font-size: 14px; cursor: pointer; transition: border-color .15s; max-width: 190px; }
+  .langbtn:hover, .langbtn[aria-expanded="true"] { border-color: var(--accent); }
+  .langbtn .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .langbtn .chev { color: var(--faint); transition: transform .15s; }
+  .langbtn[aria-expanded="true"] .chev { transform: rotate(180deg); }
+  .flag { display: inline-block; }
+  .menu-btn { display: none; }
+
+  #scroll { flex: 1; overflow-y: auto; scroll-behavior: smooth; }
+  .col { max-width: 840px; margin: 0 auto; padding: 26px 20px 12px; }
+
+  /* welcome */
+  .welcome { text-align: center; padding: 5vh 0 16px; animation: rise .5s ease both; }
+  .hero-img { position: relative; width: 132px; height: 132px; margin: 0 auto; }
+  .hero-img::before { content: ""; position: absolute; inset: 12px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--accent) 45%, transparent), transparent 70%); filter: blur(14px); }
+  .hero-img img { position: relative; width: 132px; height: 132px; object-fit: contain; animation: float 5s ease-in-out infinite; }
+  @keyframes float { 50% { transform: translateY(-8px); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+  .welcome h1 { margin: 14px 0 8px; font-size: clamp(26px, 4vw, 36px); letter-spacing: -.03em; line-height: 1.15;
+                background: linear-gradient(120deg, var(--ink) 30%, var(--accent) 70%, var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .welcome p { margin: 0 auto; max-width: 580px; color: var(--muted); font-size: 15.5px; }
+  .feats { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .feat { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--muted); padding: 6px 12px; border-radius: 99px;
+          background: var(--surface); border: 1px solid var(--line); }
+  .feat .i { color: var(--accent); }
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 28px auto 0; max-width: 700px; text-align: left; }
+  .card { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface);
+          cursor: pointer; box-shadow: var(--shadow); transition: transform .15s, border-color .15s, box-shadow .15s; animation: rise .5s ease both; }
+  .card:nth-child(2) { animation-delay: .05s; } .card:nth-child(3) { animation-delay: .1s; } .card:nth-child(4) { animation-delay: .15s; }
+  .card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 50%, transparent); box-shadow: var(--shadow-lg); }
+  .card .ic { width: 38px; height: 38px; flex: none; border-radius: 12px; display: grid; place-items: center; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); }
+  .card span { flex: 1; font-size: 14px; font-weight: 600; line-height: 1.35; text-align: left; }
+  .card .go { color: var(--faint); transition: transform .15s, color .15s; }
+  .card:hover .go { color: var(--accent); transform: translateX(3px); }
+
+  /* messages (text can be selected and copied) */
+  #log { -webkit-user-select: text; user-select: text; }
+  .msg { display: flex; gap: 12px; margin: 18px 0; animation: rise .3s ease both; }
+  .msg .av { width: 34px; height: 34px; flex: none; border-radius: 12px; display: grid; place-items: center; background: var(--solid);
+             border: 1px solid var(--line); box-shadow: var(--shadow); }
+  .msg .av img { width: 26px; height: 26px; }
+  .stack { display: flex; flex-direction: column; gap: 6px; max-width: min(660px, 86%); min-width: 0; }
+  .bubble { padding: 12px 16px; border-radius: 18px; overflow-wrap: anywhere; }
+  .bubble p { margin: 0 0 9px; } .bubble p:last-child { margin: 0; }
+  .bubble ul, .bubble ol { margin: 4px 0 9px; padding-left: 22px; } .bubble li { margin: 3px 0; }
+  .bubble li::marker { color: var(--accent); font-weight: 700; }
+  .bubble code { background: var(--surface2); padding: 1px 6px; border-radius: 6px; font-size: 13px; font-family: "Cascadia Code", Consolas, monospace; }
+  .bubble pre { background: var(--surface2); padding: 12px 14px; border-radius: 12px; overflow-x: auto; white-space: pre-wrap; border: 1px solid var(--line); }
+  .bubble pre code { background: none; padding: 0; }
+  .user { flex-direction: row-reverse; }
+  .user .stack { align-items: flex-end; }
+  .user .bubble { color: #fff; white-space: pre-wrap; border-bottom-right-radius: 6px;
+                  background: linear-gradient(135deg, #0891b2, #0d9488); box-shadow: 0 12px 26px -16px #0891b2; }
+  .bot .bubble { background: var(--botbg); border: 1px solid var(--botline); box-shadow: var(--shadow); border-top-left-radius: 6px; }
+  .bot.blocked .bubble { background: var(--nobg); border-color: var(--noline); color: var(--no); display: flex; gap: 10px; align-items: center; font-weight: 600; }
+  .tr-note { font-size: 12px; color: var(--accent); margin-bottom: 8px; display: inline-flex; align-items: center; gap: 6px; font-weight: 600;
+             padding: 2px 9px; border-radius: 99px; background: color-mix(in srgb, var(--accent) 10%, transparent); }
+  .tools { display: flex; gap: 4px; opacity: 0; transform: translateY(-2px); transition: opacity .15s, transform .15s; }
+  .msg:hover .tools, .tools:focus-within, .msg.speaking .tools { opacity: 1; transform: none; }
+  @media (hover: none) { .tools { opacity: 1; transform: none; } }
+  .tool { border: 1px solid var(--line); background: var(--surface); color: var(--muted); padding: 4px 10px; border-radius: 99px; cursor: pointer; font-size: 12.5px;
+          display: inline-flex; align-items: center; gap: 6px; transition: color .12s, border-color .12s; }
+  .tool:hover { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+  .msg.speaking .tool[data-act="read"] { color: var(--accent); border-color: var(--accent); }
+  /* Generate and download (a request for a presentation or document) */
+  .make { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 2px; }
+  .mk { display: inline-flex; align-items: center; gap: 8px; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+        color: var(--accent); padding: 8px 14px; border-radius: 12px; cursor: pointer; font: inherit; font-size: 13.5px; font-weight: 600; transition: background .12s, filter .12s; }
+  .mk:hover { background: color-mix(in srgb, var(--accent) 18%, var(--surface)); }
+  .mk:disabled, .tool:disabled { opacity: .65; cursor: progress; }
+  .spin { animation: spin 0.9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .popover { position: fixed; z-index: 30; overscroll-behavior: contain; background: var(--solid); border: 1px solid var(--line2); border-radius: 14px; box-shadow: var(--shadow-lg); padding: 6px;
+             max-height: 360px; overflow-y: auto; width: 250px; animation: rise .15s ease both; }
+  .popover .ph { font-size: 11px; font-weight: 700; color: var(--faint); text-transform: uppercase; letter-spacing: .06em; padding: 6px 10px 4px; }
+  .popover button { display: flex; width: 100%; border: 0; background: transparent; padding: 8px 10px; border-radius: 9px; cursor: pointer; text-align: left; font-size: 14px; gap: 8px; }
+  .popover button:hover { background: var(--hover); }
+  .popover small { color: var(--accent); margin-left: auto; font-weight: 700; }
+  .typing { display: inline-flex; gap: 5px; padding: 4px 2px; }
+  .typing span { width: 8px; height: 8px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent2)); animation: b 1.2s infinite; }
+  .typing span:nth-child(2) { animation-delay: .15s; } .typing span:nth-child(3) { animation-delay: .3s; }
+  @keyframes b { 0%, 60%, 100% { transform: translateY(0); opacity: .45; } 30% { transform: translateY(-6px); opacity: 1; } }
+
+  /* composer */
+  footer { padding: 8px 20px 16px; }
+  .composer { max-width: 840px; margin: 0 auto; display: flex; gap: 8px; align-items: flex-end; padding: 8px 8px 8px 18px; border-radius: 22px;
+              background: var(--surface); border: 1px solid var(--line2); box-shadow: var(--shadow-lg);
+              backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); transition: border-color .15s, box-shadow .15s; }
+  .composer:focus-within { border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+                           box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 13%, transparent), var(--shadow-lg); }
+  textarea { flex: 1; border: 0; outline: 0; resize: none; background: transparent; color: var(--ink); font: inherit; font-size: 15px; max-height: 180px; padding: 9px 0; }
+  textarea::placeholder { color: var(--faint); }
+  textarea:focus-visible { outline: none; }
+  .round { width: 42px; height: 42px; border-radius: 14px; border: 0; display: grid; place-items: center; cursor: pointer; flex: none; transition: transform .12s, opacity .15s; }
+  .round:active { transform: scale(.94); }
+  .send { color: var(--onaccent); background: linear-gradient(135deg, var(--accent), var(--accent2)); box-shadow: 0 8px 18px -10px var(--accent); }
+  .send:disabled { opacity: .35; cursor: default; box-shadow: none; }
+  .mic { background: var(--surface2); color: var(--ink); }
+  .mic:hover { color: var(--accent); }
+  .mic.on { background: var(--red); color: #fff; animation: pulse 1.4s infinite; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--red) 45%, transparent); } 100% { box-shadow: 0 0 0 16px transparent; } }
+  /* voice conversation */
+  .talk { max-width: 840px; margin: 0 auto; display: flex; align-items: center; gap: 18px; padding: 16px 18px; border-radius: 26px;
+          background: var(--surface); border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); box-shadow: var(--shadow-lg);
+          backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); animation: rise .25s ease both; }
+  .talk-vira { position: relative; width: 96px; height: 96px; flex: none; border: 0; padding: 0; border-radius: 50%; cursor: pointer; display: grid; place-items: center;
+               background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%); }
+  .talk-vira img { position: relative; width: 78px; height: 78px; object-fit: contain; z-index: 1; transition: transform .3s; }
+  .talk-vira:hover img { transform: scale(1.05); }
+  .talk-rings i { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--accent); opacity: 0; }
+  .talk[data-state="listening"] .talk-rings i { animation: ring 2.2s ease-out infinite; }
+  .talk[data-state="listening"] .talk-rings i:nth-child(2) { animation-delay: .7s; } .talk[data-state="listening"] .talk-rings i:nth-child(3) { animation-delay: 1.4s; }
+  .talk[data-state="speaking"] .talk-rings i { border-color: var(--accent2); animation: ring 1.3s ease-out infinite; }
+  .talk[data-state="speaking"] .talk-rings i:nth-child(2) { animation-delay: .43s; } .talk[data-state="speaking"] .talk-rings i:nth-child(3) { animation-delay: .86s; }
+  @keyframes ring { 0% { transform: scale(.75); opacity: .8; } 100% { transform: scale(1.35); opacity: 0; } }
+  .talk[data-state="thinking"] .talk-vira img { animation: ponder 2.4s ease-in-out infinite; }
+  .talk[data-state="speaking"] .talk-vira img { animation: nod .9s ease-in-out infinite; }
+  @keyframes ponder { 50% { transform: rotate(-6deg) translateY(-3px); } }
+  @keyframes nod { 50% { transform: translateY(-4px) scale(1.03); } }
+  .talk[data-state="paused"] .talk-vira { filter: grayscale(.6); opacity: .75; }
+  .talk-info { flex: 1; min-width: 0; }
+  .talk-state { display: flex; align-items: center; gap: 9px; font-size: 15px; }
+  .eq { display: inline-flex; gap: 3px; align-items: flex-end; height: 16px; visibility: hidden; }
+  .eq i { width: 3px; height: 5px; border-radius: 3px; background: linear-gradient(var(--accent), var(--accent2)); animation: w 1s infinite ease-in-out; }
+  .eq i:nth-child(2) { animation-delay: .15s; } .eq i:nth-child(3) { animation-delay: .3s; } .eq i:nth-child(4) { animation-delay: .45s; }
+  @keyframes w { 50% { height: 16px; } }
+  .talk[data-state="listening"] .eq, .talk[data-state="speaking"] .eq { visibility: visible; }
+  .talk[data-state="listening"] .eq i { background: var(--red); }
+  .talk-you, .talk-say { margin-top: 6px; font-size: 14px; line-height: 1.45; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .talk-you { color: var(--muted); font-style: italic; } .talk-you:empty, .talk-say:empty { display: none; }
+  .talk-say { color: var(--ink); font-weight: 500; }
+  .talk-hint { margin-top: 6px; font-size: 12px; color: var(--faint); display: flex; align-items: center; gap: 6px; }
+  .talk-ctrl { display: flex; flex-direction: column; gap: 8px; flex: none; }
+  .tbtn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 104px; height: 40px; padding: 0 14px; border-radius: 13px;
+          border: 1px solid var(--line2); background: var(--surface2); color: var(--ink); cursor: pointer; font-weight: 600; font-size: 14px; }
+  .tbtn:hover { border-color: var(--accent); color: var(--accent); }
+  .tbtn.end { background: var(--red); border-color: var(--red); color: #fff; }
+  .tbtn.end:hover { filter: brightness(1.08); color: #fff; }
+  .bot.speaking .bubble { border-color: color-mix(in srgb, var(--accent) 55%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent), var(--shadow); }
+  /* language list (header picker and Translate) */
+  .popover .lsearch { width: 100%; margin: 2px 0 6px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface2); color: var(--ink); font: inherit; font-size: 13.5px; }
+  .popover .lsearch:focus { outline: none; border-color: var(--accent); }
+  .popover .lrow { align-items: center; }
+  .popover .lrow .en { color: var(--faint); font-size: 12px; margin-left: 2px; }
+  .popover .lrow.on { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .note { max-width: 840px; margin: 8px auto 0; display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--faint); }
+  .note span { display: inline-flex; align-items: center; gap: 5px; }
+  .note .allow i { display: inline-block; width: 54px; height: 5px; border-radius: 5px; background: var(--line); overflow: hidden; position: relative; }
+  .note .allow i b { position: absolute; inset: 0 auto 0 0; border-radius: 5px; background: #0f9d58; }
+  .note .allow.warn i b { background: #d97706; } .note .allow.out { color: #dc2626; font-weight: 600; } .note .allow.out i b { background: #dc2626; }
+  .note .allow button { border: 0; background: none; color: var(--accent); font: inherit; font-weight: 650; cursor: pointer; padding: 0 2px; text-decoration: underline; }
+  /* asking for more tokens */
+  .ask { max-width: 560px; margin: 4px 0 6px 46px; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface);
+         box-shadow: 0 10px 30px -18px rgba(0,0,0,.35); display: grid; gap: 10px; font-size: 14px; animation: askin .25s ease; }
+  @keyframes askin { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .ask h4 { margin: 0; font-size: 14.5px; display: flex; gap: 8px; align-items: center; }
+  .ask .opts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ask .opts button { border: 1px solid var(--line); background: var(--surface2); color: var(--ink); font: inherit; font-size: 13px; padding: 7px 12px; border-radius: 999px; cursor: pointer; }
+  .ask .opts button.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--ink); font-weight: 650; }
+  .ask input, .ask textarea { width: 100%; box-sizing: border-box; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface2); color: var(--ink); font: inherit; font-size: 13.5px; }
+  .ask textarea { min-height: 60px; resize: vertical; } .ask input:focus, .ask textarea:focus { outline: none; border-color: var(--accent); }
+  .ask .row { display: flex; gap: 8px; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
+  .ask .go { border: 0; border-radius: 12px; padding: 9px 16px; font: inherit; font-weight: 650; cursor: pointer; color: var(--onaccent); background: linear-gradient(135deg, var(--accent), var(--accent2)); }
+  .ask .go:disabled { opacity: .55; cursor: default; }
+  .ask .wait { color: var(--muted); } .ask .err { color: #dc2626; font-size: 13px; }
+  @media (max-width: 640px) { .ask { margin-left: 0; } }
+  .kbd { font-size: 11px; padding: 0 5px; border-radius: 5px; border: 1px solid var(--line2); background: var(--surface2); }
+  .toast { position: fixed; bottom: 104px; left: 50%; transform: translateX(-50%); z-index: 40; display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 14px;
+           background: var(--ink); color: var(--bg); font-size: 14px; box-shadow: var(--shadow-lg); animation: rise .2s ease both; }
+
+  @media (max-width: 900px) {
+    aside { position: fixed; inset: 0 auto 0 0; z-index: 25; transform: translateX(-105%); transition: transform .22s ease; box-shadow: var(--shadow-lg); background: var(--solid); }
+    body.side aside { transform: none; }
+    body.side .shade { display: block; position: fixed; inset: 0; z-index: 24; background: rgba(0,0,0,.4); }
+    .menu-btn { display: inline-flex; }
+    .hide-md { display: none !important; }
+  }
+  @media (max-width: 600px) {
+    header { padding: 8px 10px; gap: 6px; }
+    .status, .hide-sm { display: none !important; }
+    .langbtn .nm { display: none; } .langbtn { padding: 0 8px; }
+    .ctl { padding: 0 10px; } .ctl.icon { width: 36px; } .ctl, .langbtn { height: 36px; } .modesw a { padding: 0 9px; font-size: 12.5px; gap: 5px; height: 28px; }
+    .col { padding: 16px 12px 8px; }
+    .cards { grid-template-columns: 1fr; }
+    .stack { max-width: 88%; }
+    footer { padding: 6px 10px 12px; }
+    .note .tip { display: none; }
+    .talk { gap: 12px; padding: 12px; } .talk-vira { width: 72px; height: 72px; } .talk-vira img { width: 58px; height: 58px; }
+    .tbtn { min-width: 0; padding: 0 11px; } .tbtn span, .talk-hint { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+__ICONS__
+<aside id="side">
+  <div class="brand"><img src="/static/brand/vira-head.png" alt=""><b>VIRA</b><span class="pill">External</span></div>
+  <button class="newchat" id="newChat"><svg class="i sm"><use href="#i-plus"/></svg> New chat</button>
+  <div class="hsearch"><svg class="i sm"><use href="#i-search"/></svg><input type="search" id="hq" placeholder="Search my questions…" aria-label="Search my questions"></div>
+  <div class="hlist" id="hlist" data-no-i18n></div>
+  <div class="me">
+    <span class="av" id="meAv" data-no-i18n></span>
+    <div class="who"><b id="meName" data-no-i18n></b><small id="meEmail" data-no-i18n></small></div>
+    <button class="iconbtn danger" id="clearAll" title="Clear my history" aria-label="Clear my history"><svg class="i sm"><use href="#i-trash-2"/></svg></button>
+  </div>
+</aside>
+<div class="shade" id="shade"></div>
+
+<div class="main">
+  <header>
+    <button class="ctl icon menu-btn" id="menuBtn" aria-label="History" title="History"><svg class="i sm"><use href="#i-menu"/></svg></button>
+    <div class="t"><b>Ask VIRA</b><span class="status"><span class="dot"></span>General questions · no company data</span></div>
+    <button class="langbtn" id="langBtn" type="button" aria-haspopup="listbox" aria-expanded="false" title="Language" data-no-i18n></button>
+    <button class="ctl icon" id="themeBtn" aria-label="Theme" title="Theme"><svg class="i sm"><use href="#i-monitor" id="themeIcon"/></svg></button>
+    <nav class="modesw" aria-label="Switch between VIRA Internal and VIRA External">
+      <a href="/app" title="VIRA Internal: company data and tools"><svg class="i sm"><use href="#i-building-2"/></svg>Internal</a>
+      <a class="on" href="/external" aria-current="page" title="VIRA External: general questions, no company data"><svg class="i sm"><use href="#i-globe"/></svg>External</a>
+    </nav>
+    <a class="ctl icon" href="/auth/logout" title="Sign out" aria-label="Sign out"><svg class="i sm"><use href="#i-log-out"/></svg></a>
+  </header>
+  <div id="scroll">
+    <div class="col">
+      <section class="welcome" id="welcome">
+        <div class="hero-img"><img src="/static/brand/vira-hello.png" alt=""></div>
+        <h1 id="title">Ask VIRA anything</h1>
+        <p id="intro"></p>
+        <div class="feats">
+          <span class="feat"><svg class="i xs"><use href="#i-languages"/></svg>Any language</span>
+          <span class="feat"><svg class="i xs"><use href="#i-mic"/></svg>Talk or type</span>
+          <span class="feat"><svg class="i xs"><use href="#i-history"/></svg>Your history, only for you</span>
+          <span class="feat"><svg class="i xs"><use href="#i-lock"/></svg>No company data</span>
+        </div>
+        <div class="cards" id="chips"></div>
+      </section>
+      <div id="log" data-no-i18n></div>
+    </div>
+  </div>
+  <footer>
+    <div class="talk" id="talk" hidden data-state="listening">
+      <button type="button" class="talk-vira" id="talkVira" title="Tap to interrupt VIRA, or to talk">
+        <span class="talk-rings"><i></i><i></i><i></i></span><img id="talkImg" src="/static/brand/vira-hello.png" alt=""></button>
+      <div class="talk-info">
+        <div class="talk-state"><span class="eq"><i></i><i></i><i></i><i></i></span><b id="talkState">Listening…</b></div>
+        <div class="talk-you" id="talkYou" data-no-i18n></div>
+        <div class="talk-say" id="talkSay" data-no-i18n></div>
+        <div class="talk-hint" id="talkHint"><span data-no-i18n id="talkFlag"></span><span>Speak naturally. Tap VIRA to interrupt. Say "goodbye" to finish.</span></div>
+      </div>
+      <div class="talk-ctrl">
+        <button type="button" class="tbtn" id="talkPause" title="Pause listening"><svg class="i sm"><use href="#i-pause"/></svg><span>Pause</span></button>
+        <button type="button" class="tbtn end" id="talkEnd" title="End the voice conversation"><svg class="i sm"><use href="#i-phone-off"/></svg><span>End</span></button>
+      </div>
+    </div>
+    <form class="composer" id="form">
+      <textarea id="input" rows="1" placeholder="Ask VIRA a question…" maxlength="4000" aria-label="Your question"></textarea>
+      <button class="round mic" id="mic" type="button" title="Talk to VIRA" aria-label="Talk to VIRA" hidden><svg class="i"><use href="#i-mic"/></svg></button>
+      <button class="round send" id="send" type="submit" aria-label="Send" disabled><svg class="i"><use href="#i-arrow-up"/></svg></button>
+    </form>
+    <div class="note">
+      <span class="tip"><span class="kbd">Enter</span> to send · <span class="kbd">Shift</span>+<span class="kbd">Enter</span> new line</span>
+      <span>VIRA can make mistakes. Files can't be shared here.</span>
+      <span class="allow" id="allow" hidden></span>
+    </div>
+  </footer>
+</div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const T = s => ViraUI.t(s);
+const KEY = "vira.external.chat";
+const LOCALES = { en: "en-US", fr: "fr-FR", es: "es-ES", pt: "pt-BR", ar: "ar-SA", ha: "ha-NG", yo: "yo-NG", ig: "ig-NG", hi: "hi-IN",
+                  bn: "bn-BD", mr: "mr-IN", te: "te-IN", ta: "ta-IN", gu: "gu-IN", kn: "kn-IN", ml: "ml-IN", pa: "pa-IN", ur: "ur-PK" };
+const CARD_STYLE = [["lightbulb", "#f59e0b"], ["square-pen", "#6366f1"], ["sparkles", "#ec4899"], ["map-pin", "#10b981"],
+                    ["book-open", "#0ea5e9"], ["calculator", "#8b5cf6"], ["globe", "#14b8a6"], ["message-square", "#f97316"]];
+let chat = [];
+try { chat = JSON.parse(sessionStorage.getItem(KEY) || "[]"); } catch (e) { chat = []; }
+let busy = false, cfg = null;
+
+const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+function toast(text) { const t = document.createElement("div"); t.className = "toast"; t.textContent = text; document.body.appendChild(t); setTimeout(() => t.remove(), 2800); }
+async function api(path, opts = {}) {
+  const r = await fetch(path, { credentials: "same-origin", ...opts, headers: opts.body ? { "Content-Type": "application/json" } : {} });
+  if (r.status === 401) { location.href = "/auth/login?next=/external"; throw new Error("signed out"); }
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || T("Something went wrong. Please try again."));
+  return data;
+}
+function md(text) {                      // small, safe Markdown: code blocks, `code`, **bold**, *italic*, lists, paragraphs
+  const blocks = [];
+  let s = esc(text).replace(/```[a-z]*\n?([\s\S]*?)```/g, (_, c) => { blocks.push(c); return `\u0000${blocks.length - 1}\u0000`; });
+  s = s.replace(/`([^`\n]+)`/g, "<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>").replace(/(^|\W)\*([^*\n]+)\*(?=\W|$)/g, "$1<i>$2</i>");
+  const out = []; let list = null;
+  for (const line of s.split("\n")) {
+    const m = line.match(/^\s*(?:([-*•])|(\d+)[.)])\s+(.*)$/);
+    if (m) {
+      const tag = m[1] ? "ul" : "ol";
+      if (!list || list.tag !== tag) { if (list) out.push(`</${list.tag}>`); list = { tag }; out.push(`<${tag}>`); }
+      out.push(`<li>${m[3]}</li>`); continue;
+    }
+    if (list) { out.push(`</${list.tag}>`); list = null; }
+    if (line.trim()) out.push(`<p>${line.replace(/^#{1,6}\s*/, "")}</p>`);
+  }
+  if (list) out.push(`</${list.tag}>`);
+  return out.join("").replace(/\u0000(\d+)\u0000/g, (_, i) => `<pre><code>${blocks[i]}</code></pre>`);
+}
+const plain = text => String(text).replace(/```[\s\S]*?```/g, " ").replace(/[*_`#>]/g, "").replace(/\s+/g, " ").trim();
+
+// ================================================================ theme: system, light or dark (the same setting as Internal)
+const THEMES = ["system", "light", "dark"], THEME_ICON = { system: "monitor", light: "sun", dark: "moon" };
+const THEME_LABEL = { system: "Theme: same as my device", light: "Theme: light", dark: "Theme: dark" };
+function showTheme() {
+  const t = ViraUI.prefs.theme || "system";
+  $("themeIcon").setAttribute("href", "#i-" + THEME_ICON[t]);
+  $("themeBtn").title = T(THEME_LABEL[t]); $("themeBtn").setAttribute("aria-label", T(THEME_LABEL[t]));
+}
+$("themeBtn").onclick = () => {
+  const next = THEMES[(THEMES.indexOf(ViraUI.prefs.theme || "system") + 1) % THEMES.length];
+  ViraUI.set("theme", next); showTheme(); toast(T(THEME_LABEL[next]));
+};
+window.addEventListener("storage", e => { if (e.key === "vira_theme") showTheme(); });
+showTheme();
+
+// ================================================================ no files (text can be copied)
+["dragover", "drop"].forEach(ev => document.addEventListener(ev, e => {
+  if (e.dataTransfer && [...e.dataTransfer.types].includes("Files")) { e.preventDefault(); if (ev === "drop") toast(T("Files can't be shared on External.")); }
+}));
+$("input").addEventListener("paste", e => {
+  const cd = e.clipboardData;
+  if (cd && (cd.files.length || [...cd.items].some(i => i.kind === "file"))) { e.preventDefault(); toast(T("Files can't be shared on External.")); }
+});
+
+// ================================================================ language (with flags)
+const langName = code => ViraUI.LANGUAGES[code] || code;
+function showLang() {
+  const c = ViraUI.prefs.lang;
+  $("langBtn").innerHTML = `${ViraUI.flag(c)}<span class="nm">${esc(langName(c))}</span><svg class="i xs chev"><use href="#i-chevron-down"/></svg>`;
+  $("langBtn").title = langName(c);
+}
+$("langBtn").onclick = e => {
+  e.stopPropagation();
+  if (document.querySelector(".popover")) { document.querySelectorAll(".popover").forEach(p => p.remove()); $("langBtn").setAttribute("aria-expanded", "false"); return; }
+  $("langBtn").setAttribute("aria-expanded", "true");
+  languageMenu($("langBtn"), "Language for VIRA and this screen", code => {
+    ViraUI.set("lang", code); showLang(); Talk.end(); stopReading(); renderAll(); showTheme();
+  }, () => $("langBtn").setAttribute("aria-expanded", "false"));
+};
+showLang();
+
+// ================================================================ messages
+function bubbleHtml(turn) {
+  if (turn.blocked) return `<svg class="i"><use href="#i-lock"/></svg><span>${esc(turn.content)}</span>`;
+  const shown = turn.translated ? turn.translated.text : turn.content;
+  return (turn.translated ? `<div class="tr-note"><svg class="i xs"><use href="#i-languages"/></svg>${esc(T("Translated to"))} ${esc(langName(turn.translated.lang))}</div>` : "") + md(shown);
+}
+function add(turn, index) {
+  const row = document.createElement("div");
+  row.className = "msg " + (turn.role === "user" ? "user" : "bot") + (turn.blocked ? " blocked" : "");
+  if (index !== undefined) row.dataset.i = index;
+  if (turn.role !== "user") row.innerHTML = `<div class="av"><img src="/static/brand/vira-head.png" alt=""></div>`;
+  const stack = document.createElement("div"); stack.className = "stack";
+  const b = document.createElement("div"); b.className = "bubble";
+  if (turn.role === "user") b.textContent = turn.content; else b.innerHTML = bubbleHtml(turn);
+  stack.appendChild(b);
+  if (turn.role !== "user" && !turn.blocked && turn.content && index !== undefined) {
+    const tools = document.createElement("div"); tools.className = "tools";
+    tools.innerHTML = `<button class="tool" data-act="copy"><svg class="i xs"><use href="#i-copy"/></svg>${esc(T("Copy"))}</button>
+      <button class="tool" data-act="read"><svg class="i xs"><use href="#i-volume-2"/></svg>${esc(T("Read aloud"))}</button>
+      <button class="tool" data-act="translate"><svg class="i xs"><use href="#i-languages"/></svg>${esc(T("Translate"))}</button>
+      <button class="tool" data-act="download" aria-haspopup="menu"><svg class="i xs"><use href="#i-download"/></svg>${esc(T("Download"))}</button>`
+      + (turn.translated ? `<button class="tool" data-act="original"><svg class="i xs"><use href="#i-rotate-ccw"/></svg>${esc(T("Show original"))}</button>` : "");
+    stack.appendChild(tools);
+    if ((turn.offer || []).length) {                  // asked for a presentation or document: generate and download it
+      const make = document.createElement("div"); make.className = "make";
+      make.innerHTML = turn.offer.map(k => `<button class="mk" data-make="${k}"><svg class="i xs"><use href="#i-${FILES[k].icon}"/></svg>${esc(T(FILES[k].make))}</button>`).join("");
+      stack.insertBefore(make, tools);
+    }
+  }
+  row.appendChild(stack);
+  $("log").appendChild(row);
+  $("welcome").hidden = true;
+  $("scroll").scrollTop = $("scroll").scrollHeight;
+  return row;
+}
+function renderAll() { $("log").innerHTML = ""; chat.forEach((t, i) => add(t, i)); if (!chat.length) $("welcome").hidden = false; }
+function save() { sessionStorage.setItem(KEY, JSON.stringify(chat.slice(-40))); }
+
+async function ask(text, { voice = false } = {}) {
+  text = text.trim();
+  if (!text || busy) return;
+  busy = true; $("send").disabled = true;
+  $("input").value = ""; grow();
+  const prior = chat.slice(-12).map(t => ({ role: t.role, content: t.content, blocked: t.blocked }));
+  chat.push({ role: "user", content: text }); add(chat[chat.length - 1], chat.length - 1); save();
+  const typing = add({ role: "assistant", content: "" });
+  typing.querySelector(".bubble").innerHTML = `<span class="typing"><span></span><span></span><span></span></span>`;
+  try {
+    const data = await api("/api/external/chat", { method: "POST", body: JSON.stringify({ message: text, history: prior, lang: ViraUI.prefs.lang }) });
+    typing.remove();
+    if (data.blocked) chat[chat.length - 1].blocked = true;      // never sent back as history
+    chat.push({ role: "assistant", content: data.reply || "", blocked: !!data.blocked, offer: data.blocked ? [] : (data.offer || []) }); save();
+    if (data.allowance !== undefined) showAllowance(data.allowance);
+    const row = add(chat[chat.length - 1], chat.length - 1);
+    if (data.limit) askPanel(data.allowance);
+    loadHistory();
+    if (voice) Talk.reply(plain(data.reply || ""), row);                   // voice conversation: answer aloud, then listen again
+  } catch (err) {
+    typing.remove();
+    add({ role: "assistant", content: err.message || T("VIRA couldn't be reached. Check your connection and try again.") });
+    if (voice) Talk.reply(T("Sorry, I couldn't get an answer. Please try again."), null);
+  } finally {
+    busy = false; $("send").disabled = !$("input").value.trim(); if (!voice && $("talk").hidden) $("input").focus();
+  }
+}
+
+// download: the answer as a Word, PDF or PowerPoint file (made on the server from this question and answer only)
+const FILES = {
+  pptx: { label: "PowerPoint", icon: "presentation", make: "Generate and download PowerPoint" },
+  docx: { label: "Word", icon: "file-text", make: "Generate and download Word" },
+  pdf: { label: "PDF", icon: "file-text", make: "Generate and download PDF" },
+};
+function questionFor(i) {
+  for (let k = i - 1; k >= 0; k--) if (chat[k].role === "user") return chat[k].content;
+  return "";
+}
+async function makeFile(kind, i, button) {
+  const turn = chat[i]; if (!turn || button.disabled) return;
+  const before = button.innerHTML; button.disabled = true;
+  button.innerHTML = `<svg class="i xs spin"><use href="#i-rotate-ccw"/></svg>${esc(T(kind === "pptx" ? "Creating the slides…" : "Creating the file…"))}`;
+  try {
+    const r = await fetch("/api/external/file", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ kind, question: questionFor(i), answer: turn.translated ? turn.translated.text : turn.content }) });
+    if (r.status === 401) { location.href = "/auth/login?next=/external"; return; }
+    if (!r.ok) { const d = await r.json().catch(() => ({})); if (d.allowance !== undefined) showAllowance(d.allowance); throw new Error(d.error || T("Something went wrong. Please try again.")); }
+    const blob = await r.blob(), name = r.headers.get("X-File-Name") || ("VIRA." + kind);
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast(T("Downloaded") + ": " + name);
+    if (kind === "pptx") api("/api/external/config").then(c => showAllowance(c.allowance)).catch(() => {});
+  } catch (err) { toast(err.message); }
+  finally { button.disabled = false; button.innerHTML = before; }
+}
+function downloadMenu(anchor, i) {
+  document.querySelectorAll(".popover").forEach(p => p.remove());
+  const pop = document.createElement("div"); pop.className = "popover"; pop.setAttribute("role", "menu"); pop.style.width = "210px";
+  pop.innerHTML = `<div class="ph">${esc(T("Download as"))}</div>` + ["docx", "pdf", "pptx"].map(k =>
+    `<button role="menuitem" data-k="${k}"><svg class="i xs"><use href="#i-${FILES[k].icon}"/></svg>${esc(T(FILES[k].label))}</button>`).join("");
+  document.body.appendChild(pop);
+  const r = anchor.getBoundingClientRect(), h = 150;
+  pop.style.left = Math.max(8, Math.min(r.left, innerWidth - 218)) + "px";
+  pop.style.top = (r.bottom + h + 8 > innerHeight ? Math.max(8, r.top - h - 6) : r.bottom + 6) + "px";
+  const close = () => { pop.remove(); document.removeEventListener("click", off); };
+  const off = ev => { if (!pop.contains(ev.target)) close(); };
+  pop.onclick = e => { const x = e.target.closest("button[data-k]"); if (x) { close(); makeFile(x.dataset.k, i, anchor); } };
+  setTimeout(() => document.addEventListener("click", off), 0);
+}
+
+// copy / read aloud / translate / original
+async function copyText(text, html) {
+  try {
+    if (html && window.ClipboardItem) await navigator.clipboard.write([new ClipboardItem({ "text/plain": new Blob([text], { type: "text/plain" }), "text/html": new Blob([html], { type: "text/html" }) })]);
+    else await navigator.clipboard.writeText(text);
+    return true;
+  } catch {                                            // older browsers / no clipboard permission: copy through a hidden box
+    const t = document.createElement("textarea"); t.value = text; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;opacity:0;left:-9999px";
+    document.body.appendChild(t); t.select(); let ok = false; try { ok = document.execCommand("copy"); } catch {} t.remove(); return ok;
+  }
+}
+$("log").addEventListener("click", async e => {
+  const mk = e.target.closest(".mk");
+  if (mk) { const row = mk.closest(".msg"); return makeFile(mk.dataset.make, +row.dataset.i, mk); }
+  const b = e.target.closest(".tool"); if (!b) return;
+  const row = b.closest(".msg"), turn = chat[+row.dataset.i]; if (!turn) return;
+  if (b.dataset.act === "copy") {
+    const box = row.querySelector(".bubble").cloneNode(true); box.querySelector(".tr-note")?.remove();
+    const html = box.innerHTML;                                             // formatted copy (Word, Outlook) as shown
+    box.querySelectorAll("li").forEach(li => {                              // list markers aren't part of the text: add them
+      const ol = li.parentElement && li.parentElement.tagName === "OL";
+      li.prepend(ol ? `${[...li.parentElement.children].indexOf(li) + (+li.parentElement.getAttribute("start") || 1)}. ` : "• ");
+    });
+    box.style.cssText = "position:fixed;left:-9999px;top:0;white-space:normal"; document.body.appendChild(box);
+    const text = box.innerText.replace(/\n{3,}/g, "\n\n").trim(); box.remove();      // as shown: paragraphs, lists and code kept
+    const ok = await copyText(text, html);
+    if (!ok) return toast(T("Couldn't copy"));
+    b.innerHTML = `<svg class="i xs"><use href="#i-check"/></svg>${esc(T("Copied"))}`;
+    setTimeout(() => { b.innerHTML = `<svg class="i xs"><use href="#i-copy"/></svg>${esc(T("Copy"))}`; }, 1600);
+    return;
+  }
+  if (b.dataset.act === "read") {
+    if (row.classList.contains("speaking")) return stopReading();
+    Talk.end();
+    return readAloud(plain(turn.translated ? turn.translated.text : turn.content), row, turn.translated ? turn.translated.lang : null);
+  }
+  if (b.dataset.act === "download") return downloadMenu(b, +row.dataset.i);
+  if (b.dataset.act === "original") { delete turn.translated; save(); renderAll(); return; }
+  if (b.dataset.act === "translate") return languageMenu(b, "Translate to", async lang => {
+    b.disabled = true; b.lastChild.textContent = T("Translating…");
+    try {
+      const r = await api("/api/external/translate", { method: "POST", body: JSON.stringify({ text: turn.content, lang }) });
+      turn.translated = { lang, text: r.text }; save(); renderAll();
+    } catch (err) { toast(err.message); b.disabled = false; b.lastChild.textContent = T("Translate"); }
+  });
+});
+function languageMenu(anchor, heading, pick, closed) {
+  document.querySelectorAll(".popover").forEach(p => p.remove());
+  const pop = document.createElement("div"); pop.className = "popover"; pop.setAttribute("role", "listbox");
+  const rows = Object.entries(ViraUI.LANGUAGES).map(([c, n]) => {
+    const en = ViraUI.ENGLISH_NAMES[c] && ViraUI.ENGLISH_NAMES[c] !== n ? ViraUI.ENGLISH_NAMES[c] : "";
+    return `<button class="lrow${c === ViraUI.prefs.lang ? " on" : ""}" role="option" data-l="${c}" data-find="${esc((n + " " + en + " " + c).toLowerCase())}">
+      ${ViraUI.flag(c)}<span>${esc(n)}</span>${en ? `<span class="en">${esc(en)}</span>` : ""}${c === ViraUI.prefs.lang ? `<small>✓</small>` : ""}</button>`;
+  }).join("");
+  pop.innerHTML = `<div class="ph">${esc(T(heading))}</div><input class="lsearch" type="search" placeholder="${esc(T("Find a language…"))}" aria-label="${esc(T("Find a language"))}"><div data-no-i18n class="lrows">${rows}</div>`;
+  document.body.appendChild(pop);
+  const r = anchor.getBoundingClientRect(), w = 250, h = Math.min(360, innerHeight - 16);
+  pop.style.left = Math.max(8, Math.min(r.right - w, innerWidth - w - 8, Math.max(r.left, 8))) + "px";
+  pop.style.top = (r.bottom + h + 8 > innerHeight ? Math.max(8, r.top - h - 6) : r.bottom + 6) + "px";
+  const find = pop.querySelector(".lsearch");
+  find.oninput = () => { const q = find.value.trim().toLowerCase(); pop.querySelectorAll(".lrow").forEach(b => { b.hidden = q && !b.dataset.find.includes(q); }); };
+  find.onkeydown = e => { if (e.key === "Enter") { const first = [...pop.querySelectorAll(".lrow")].find(b => !b.hidden); if (first) first.click(); } if (e.key === "Escape") close(); };
+  if (matchMedia("(hover: hover)").matches) find.focus();
+  const close = () => { pop.remove(); document.removeEventListener("click", off); if (closed) closed(); };
+  const off = ev => { if (!pop.contains(ev.target)) close(); };
+  pop.onclick = e => { const x = e.target.closest("button[data-l]"); if (x) { close(); pick(x.dataset.l); } };
+  setTimeout(() => document.addEventListener("click", off), 0);
+}
+
+// ================================================================ voice
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition, synth = window.speechSynthesis;
+const locale = lang => LOCALES[lang || ViraUI.prefs.lang] || "en-US";
+let speakGen = 0;
+function voiceFor(loc) {
+  const all = synth ? synth.getVoices() : [], two = loc.slice(0, 2).toLowerCase();
+  return all.find(v => v.lang === loc && /natural|online|neural/i.test(v.name)) || all.find(v => v.lang === loc)
+      || all.find(v => (v.lang || "").toLowerCase().startsWith(two));
+}
+function sentences(text) {                            // short pieces, so captions follow VIRA and interrupting is quick
+  const parts = String(text).match(/[^.!?。！？\n]+[.!?。！？]*[\s]*/g) || [String(text)];
+  const out = []; let cur = "";
+  for (const p of parts) { if ((cur + p).length > 220 && cur) { out.push(cur.trim()); cur = ""; } cur += p; }
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+}
+function say(text, lang) {                            // one piece; resolves when spoken or cut off
+  return new Promise(res => {
+    if (!synth || !text) return res();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = locale(lang); const v = voiceFor(u.lang); if (v) u.voice = v;
+    u.rate = 1.02; u.onend = u.onerror = () => res();
+    synth.speak(u);
+  });
+}
+async function speakAll(text, lang, onPiece) {       // returns false when interrupted
+  const gen = ++speakGen;
+  if (synth) synth.cancel();
+  for (const piece of sentences(text).slice(0, 40)) {
+    if (gen !== speakGen) return false;
+    if (onPiece) onPiece(piece);
+    await say(piece, lang);
+  }
+  return gen === speakGen;
+}
+function stopSpeech() { speakGen++; if (synth) synth.cancel(); }
+if (synth && synth.onvoiceschanged !== undefined) synth.onvoiceschanged = () => {};
+
+// "Read aloud" under an answer
+let readingRow = null;
+function stopReading() { if (readingRow) { readingRow.classList.remove("speaking"); readingRow = null; stopSpeech(); } }
+async function readAloud(text, row, lang) {
+  stopReading(); readingRow = row; row.classList.add("speaking");
+  await speakAll(text, lang);
+  if (readingRow === row) { row.classList.remove("speaking"); readingRow = null; }
+}
+
+// the voice conversation: listen -> VIRA answers aloud, sentence by sentence -> listen again, until "goodbye" or End
+const Talk = (() => {
+  const END_RE = /^(stop|goodbye|good bye|bye|bye bye|end( the)? (call|conversation)|that'?s all|that is all|thanks?,? bye|thank you,? (bye|goodbye)|au revoir|adiós|adios|tchau|alvida|khuda hafiz|sai an jima|o dabo|ka o)\b/i;
+  const IMG = { listening: "vira-hello", thinking: "vira-thinking", speaking: "vira-happy", paused: "vira-pose-sit" };
+  let state = "off", recog = null, misses = 0, row = null, thinkTimer = null;
+  const el = $("talk");
+  if (SR) $("mic").hidden = false;
+  function setState(s, label) {
+    state = s; el.dataset.state = s;
+    if (IMG[s]) $("talkImg").src = `/static/brand/${IMG[s]}.png`;
+    $("talkState").textContent = T(label || { listening: "Listening… speak now", thinking: "Thinking…", speaking: "VIRA is speaking. Tap VIRA to interrupt.",
+                                             paused: "Paused. Tap Resume or VIRA to talk." }[s] || "");
+    $("talkPause").innerHTML = s === "paused"
+      ? `<svg class="i sm"><use href="#i-mic"/></svg><span>${esc(T("Resume"))}</span>`
+      : `<svg class="i sm"><use href="#i-pause"/></svg><span>${esc(T("Pause"))}</span>`;
+  }
+  function markRow(r) { if (row) row.classList.remove("speaking"); row = r; if (row) row.classList.add("speaking"); }
+  function start() {
+    if (!SR) { toast(T("Voice conversations need Edge, Chrome or Safari.")); return; }
+    stopReading(); stopSpeech();
+    el.hidden = false; $("form").hidden = true;
+    $("talkYou").textContent = ""; $("talkSay").textContent = ""; $("talkFlag").innerHTML = ViraUI.flag(ViraUI.prefs.lang);
+    misses = 0; state = "starting"; listen();
+  }
+  function end() {
+    if (state === "off") return;
+    clearTimeout(thinkTimer);
+    state = "off"; if (recog) { recog.onend = null; try { recog.abort(); } catch (e) {} recog = null; }
+    stopSpeech(); markRow(null);
+    el.hidden = true; $("form").hidden = false; $("input").focus();
+  }
+  function listen() {
+    if (state === "off") return;
+    stopSpeech(); markRow(null);
+    setState("listening"); $("talkYou").textContent = "";
+    recog = new SR(); recog.lang = locale(); recog.interimResults = true; recog.continuous = false;
+    let finalText = "";
+    recog.onresult = e => {
+      let t = ""; finalText = "";
+      for (const r of e.results) { t += r[0].transcript; if (r.isFinal) finalText += r[0].transcript; }
+      $("talkYou").textContent = "“" + t.trim() + "”";
+    };
+    recog.onerror = e => {
+      if (e.error === "not-allowed" || e.error === "service-not-allowed") { toast(T("Allow the microphone for this site to talk to VIRA.")); end(); }
+      else if (e.error === "language-not-supported") { toast(T("Voice input doesn't work in this language on this browser yet. Please type instead.")); end(); }
+    };
+    recog.onend = () => {
+      recog = null; if (state !== "listening") return;
+      const said = (finalText || $("talkYou").textContent.replace(/[“”]/g, "")).trim();
+      if (!said) { misses++; return misses >= 2 ? setState("paused") : listen(); }   // silence: try again once, then pause
+      misses = 0;
+      if (END_RE.test(said.replace(/[.!?,]/g, "").trim())) { toast(T("Voice conversation ended.")); return end(); }
+      setState("thinking"); $("talkSay").textContent = "";
+      ask(said, { voice: true });
+      clearTimeout(thinkTimer); thinkTimer = setTimeout(() => { if (state === "thinking") listen(); }, 90000);
+    };
+    try { recog.start(); } catch (e) { setState("paused"); }
+  }
+  async function reply(text, msgRow) {
+    if (state === "off") return;
+    clearTimeout(thinkTimer);
+    setState("speaking"); markRow(msgRow);
+    const finished = await speakAll(text, null, piece => { if (state === "speaking") $("talkSay").textContent = piece; });
+    if (finished && state === "speaking") listen();
+  }
+  $("mic").onclick = () => (state === "off" ? start() : end());
+  $("talkEnd").onclick = end;
+  $("talkPause").onclick = () => {
+    if (state === "paused") return listen();
+    if (recog) { recog.onend = null; try { recog.abort(); } catch (e) {} recog = null; }
+    stopSpeech(); markRow(null); setState("paused");
+  };
+  $("talkVira").onclick = () => { if (state === "speaking" || state === "paused") listen(); };   // interrupt VIRA / talk again
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && state !== "off" && !document.querySelector(".popover")) end(); });
+  return { start, end, reply, get on() { return state !== "off"; } };
+})();
+
+// ================================================================ saved history (on the server, only yours)
+let histTimer = null, histItems = [];
+async function loadHistory() {
+  const q = $("hq").value.trim();
+  try {
+    const data = await api("/api/external/history" + (q ? "?q=" + encodeURIComponent(q) : ""));
+    renderHistory(data.items || [], q);
+  } catch (e) { $("hlist").innerHTML = `<div class="hempty">${esc(e.message)}</div>`; }
+}
+function renderHistory(items, q) {
+  histItems = items;
+  if (!items.length) {
+    $("hlist").innerHTML = `<div class="hempty"><svg class="i"><use href="#i-${q ? "search" : "message-square"}"/></svg>${esc(T(q ? "No question matches your search." : "Your questions will appear here."))}</div>`;
+    return;
+  }
+  const day = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x.getTime(); };
+  const today = day(new Date()), label = t => t === today ? T("Today") : t === today - 864e5 ? T("Yesterday") : new Date(t).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
+  let html = "", last = null;
+  for (const h of items) {
+    const g = day(h.at);
+    if (g !== last) { html += `<div class="hgroup">${esc(label(g))}</div>`; last = g; }
+    html += `<div class="hitem${h.blocked ? " blocked" : ""}" data-id="${h.id}"><button class="q" title="${esc(h.question)}">
+        <svg class="i xs"><use href="#i-${h.blocked ? "lock" : "message-square"}"/></svg><span>${esc(h.question)}</span></button>
+      <button class="del" aria-label="${esc(T("Delete"))}" title="${esc(T("Delete"))}"><svg class="i xs"><use href="#i-trash-2"/></svg></button></div>`;
+  }
+  $("hlist").innerHTML = html;
+}
+$("hq").addEventListener("input", () => { clearTimeout(histTimer); histTimer = setTimeout(loadHistory, 250); });
+$("hlist").addEventListener("click", async e => {
+  const item = e.target.closest(".hitem"); if (!item) return;
+  const h = histItems.find(x => String(x.id) === item.dataset.id); if (!h) return;
+  if (e.target.closest(".del")) {
+    await api(`/api/external/history/${h.id}`, { method: "DELETE" }).catch(err => toast(err.message));
+    return loadHistory();
+  }
+  Talk.end(); stopReading();                          // open a past question as its own chat
+  chat = [{ role: "user", content: h.question, blocked: h.blocked }, { role: "assistant", content: h.answer, blocked: h.blocked }];
+  save(); renderAll();
+  document.querySelectorAll(".hitem").forEach(x => x.classList.toggle("on", x === item));
+  document.body.classList.remove("side");
+});
+$("clearAll").onclick = async () => {
+  if (!confirm(T("Delete all your saved questions on External?"))) return;
+  await api("/api/external/history", { method: "DELETE" }).catch(err => toast(err.message));
+  loadHistory(); toast(T("Your history was cleared."));
+};
+$("menuBtn").onclick = () => document.body.classList.toggle("side");
+$("shade").onclick = () => document.body.classList.remove("side");
+
+// ================================================================ composer
+function grow() { const t = $("input"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 180) + "px"; }
+$("input").addEventListener("input", () => { grow(); $("send").disabled = busy || !$("input").value.trim(); });
+$("input").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask($("input").value); } });
+$("form").addEventListener("submit", e => { e.preventDefault(); ask($("input").value); });
+$("newChat").onclick = () => { Talk.end(); stopReading(); chat = []; save(); renderAll(); document.querySelectorAll(".hitem.on").forEach(x => x.classList.remove("on")); document.body.classList.remove("side"); $("input").focus(); };
+
+// the person's token allowance (only when an administrator has set one)
+function showAllowance(a) {
+  const el = $("allow");
+  if (!a || a.limit == null) { el.hidden = true; return; }
+  const pct = a.limit ? Math.min(100, Math.round(a.used / a.limit * 100)) : 100;
+  const renews = new Date(a.renews).toLocaleDateString([], { day: "numeric", month: "short" });
+  const word = a.renews_text ? `· ${T("renews")} ${T(a.renews_text)}` : ({ day: T("today"), week: T("this week"), month: T("this month") }[a.period] || `${T("until")} ${renews}`);
+  el.hidden = false; el.className = "allow" + (a.left <= 0 ? " out" : pct >= 80 ? " warn" : "");
+  el.title = T("Your allowance renews") + " " + new Date(a.renews).toLocaleDateString([], { day: "numeric", month: "long" });
+  el.innerHTML = `<i><b style="width:${pct}%"></b></i>` + esc(a.left <= 0 ? T("Allowance used up") + " " + word : `${pct}% ${T("of your allowance used")} ${word}`)
+    + (a.left <= 0 && !a.blocked ? ` · <button type="button" id="askMore">${esc(a.request && a.request.status === "pending" ? T("Request sent") : T("Ask for more"))}</button>` : "");
+  allowState = a;
+}
+let allowState = null;
+$("allow").addEventListener("click", e => { if (e.target.id === "askMore") askPanel(allowState); });
+const tokFmt = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M" : n >= 1e4 ? Math.round(n / 1e3) + "k" : (n || 0).toLocaleString();
+// a form under the conversation: pick an amount, say why, send it to the administrators
+function askPanel(a) {
+  document.querySelectorAll(".ask").forEach(x => x.remove());
+  if (!a || a.blocked || a.limit == null) return;
+  const box = document.createElement("div"); box.className = "ask";
+  const pending = a.request && a.request.status === "pending";
+  if (pending) {
+    box.innerHTML = `<h4><svg class="i sm"><use href="#i-clock"/></svg>${esc(T("Your request is waiting for approval"))}</h4>
+      <span class="wait">${esc(T("You asked for"))} ${tokFmt(a.request.tokens)} ${esc(T("more tokens. You'll see the result here and get a Teams message when it's decided."))}</span>`;
+  } else {
+    const opts = (cfg && cfg.request_options) || [];
+    box.innerHTML = `<h4><svg class="i sm"><use href="#i-sparkles"/></svg>${esc(T("Ask for more tokens"))}</h4>
+      ${a.request && a.request.status === "declined" ? `<span class="wait">${esc(T("Your last request wasn't approved."))}${a.request.note ? " " + esc(a.request.note) : ""}</span>` : ""}
+      <div class="opts">${opts.map((o, i) => `<button type="button" data-t="${o.tokens}" class="${i === 1 ? "on" : ""}">${esc(T(o.label.split(":")[0]))} · ${tokFmt(o.tokens)}</button>`).join("")}
+        <button type="button" data-t="other">${esc(T("Another amount"))}</button></div>
+      <input type="number" min="1000" step="1000" placeholder="${esc(T("Number of tokens"))}" hidden aria-label="${esc(T("Number of tokens"))}">
+      <textarea maxlength="500" placeholder="${esc(T("What do you need it for? (optional)"))}" aria-label="${esc(T("Reason"))}"></textarea>
+      <div class="row"><span class="err" hidden></span><button type="button" class="go">${esc(T("Send request"))}</button></div>`;
+    const num = box.querySelector("input");
+    box.querySelector(".opts").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+      box.querySelectorAll(".opts button").forEach(x => x.classList.toggle("on", x === b)); num.hidden = b.dataset.t !== "other"; if (!num.hidden) num.focus(); };
+    box.querySelector(".go").onclick = async () => {
+      const on = box.querySelector(".opts button.on"), err = box.querySelector(".err"), go = box.querySelector(".go");
+      const tokens = !on ? 0 : on.dataset.t === "other" ? +num.value : +on.dataset.t;
+      if (!(tokens >= 1000)) { err.hidden = false; err.textContent = T("Choose an amount of at least 1,000 tokens."); return; }
+      go.disabled = true; err.hidden = true;
+      try {
+        const r = await api("/api/external/token-request", { method: "POST", body: JSON.stringify({ tokens, reason: box.querySelector("textarea").value }) });
+        showAllowance(r.allowance); askPanel(r.allowance);
+      } catch (ex) { err.hidden = false; err.textContent = ex.message; go.disabled = false; }
+    };
+  }
+  $("log").appendChild(box); $("scroll").scrollTop = $("scroll").scrollHeight;
+}
+api("/api/external/config").then(c => {
+  cfg = c; showAllowance(c.allowance);
+  if (!c.external) { location.href = "/start"; return; }
+  $("title").textContent = c.title;
+  $("intro").textContent = c.welcome;
+  document.title = c.title + " · VIRA";
+  const name = c.name || c.email || "";
+  $("meName").textContent = name; $("meEmail").textContent = c.email || "";
+  $("meAv").textContent = (name.replace(/[^\p{L}\s]/gu, "").trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("") || "?").toUpperCase();
+  (c.suggestions || []).forEach((s, i) => {
+    const [icon, color] = CARD_STYLE[i % CARD_STYLE.length];
+    const b = document.createElement("button");
+    b.className = "card"; b.type = "button"; b.style.setProperty("--c", color);
+    b.innerHTML = `<span class="ic"><svg class="i sm"><use href="#i-${icon}"/></svg></span><span>${esc(s)}</span><svg class="i sm go"><use href="#i-arrow-right"/></svg>`;
+    b.onclick = () => ask(s);
+    $("chips").appendChild(b);
+  });
+}).catch(() => {});
+renderAll();
+loadHistory();
+$("input").focus();
+</script>
+</body>
+</html>

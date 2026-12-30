@@ -1,0 +1,46 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.16/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.16",
+  "version": "1.0.6",
+  "id": "b6e299a3-8c1a-4e4f-86ea-2959788a9b15",
+  "packageName": "com.bqube.vira.freshservice.test",
+  "developer": {
+    "name": "Bqube Global IT Solution",
+    "websiteUrl": "https://bqubeglobalitsolution.freshservice.com",
+    "privacyUrl": "https://bqubeglobalitsolution.freshservice.com/privacy",
+    "termsOfUseUrl": "https://bqubeglobalitsolution.freshservice.com/terms"
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "name": {
+    "short": "VIRA Test",
+    "full": "VIRA Freshservice Test Agent"
+  },
+  "description": {
+    "short": "VIRA is a Fresh Service AI Agent helper.",
+    "full": "VIRA helps employees raise and track tickets, view assets, and request employee info."
+  },
+  "accentColor": "#0080FF",
+  "bots": [
+    {
+      "botId": "b6e299a3-8c1a-4e4f-86ea-2959788a9b15",
+      "scopes": [
+        "personal",
+        "team",
+        "groupchat"
+      ],
+      "supportsFiles": true,
+      "isNotificationOnly": false
+    }
+  ],
+  "permissions": [
+    "identity",
+    "messageTeamMembers"
+  ],
+  "validDomains": [
+    "bqubeglobalitsolution.freshservice.com",
+    "viratest.bqubeglobal.com"
+  ]
+}

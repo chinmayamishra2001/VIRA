@@ -1,0 +1,43 @@
+# Compiles VIRA and runs the fast tests on every push and pull request, so a change that breaks something is caught
+# before it reaches master. Database and browser tests (tests/e2e, and tests marked for VIRA_DB_TESTS) need a local
+# SQL Server and skip themselves here; run them on a developer machine before a release (see tests/e2e/test_e2e.py).
+name: Tests
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: ODBC library (pyodbc loads it on import)
+        run: sudo apt-get update -q && sudo apt-get install -y -q unixodbc
+
+      - name: Python packages
+        run: pip install -r requirements.txt pytest
+
+      - name: Every file compiles
+        run: python -m compileall -q -x 'offline_packages|devTools|venv|\.venv' .
+
+      - name: Tests
+        env:
+          PYTHONUTF8: "1"
+        run: python -m pytest -q -ra

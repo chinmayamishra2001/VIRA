@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Connectors · VIRA</title>
+<script src="/static/js/vira-ui.js?v=5"></script>
+<link rel="icon" href="/static/pwa/favicon-32.png?v=2" sizes="32x32">
+<style>
+  :root { --bg:#f6f7fb; --surface:#ffffff; --surface2:#f2f2f9; --ink:#16142b; --muted:#625f7d; --line:#e7e6f2; --accent:#5b5bd6; --accent2:#8b5cf6;
+          --sp:#038387; --good:#15803d; --shadow:0 2px 6px rgba(22,20,43,.05), 0 10px 30px -14px rgba(22,20,43,.2); color-scheme: light; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg:#0c0b17; --surface:#16152a; --surface2:#1f1d37; --ink:#eeedf9; --muted:#a29fc4; --line:#2a2846; --accent:#8187f9; --accent2:#b18cfa;
+    --sp:#2bb5b9; --good:#4ade80; --shadow:0 2px 6px rgba(0,0,0,.3), 0 12px 32px -14px rgba(0,0,0,.7); color-scheme: dark; } }
+  :root[data-theme="dark"] { --bg:#0c0b17; --surface:#16152a; --surface2:#1f1d37; --ink:#eeedf9; --muted:#a29fc4; --line:#2a2846; --accent:#8187f9; --accent2:#b18cfa;
+    --sp:#2bb5b9; --good:#4ade80; --shadow:0 2px 6px rgba(0,0,0,.3), 0 12px 32px -14px rgba(0,0,0,.7); color-scheme: dark; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; }
+  .i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .i.sm { width: 15px; height: 15px; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 22px 20px 50px; }
+  h1 { margin: 0; font-size: 24px; letter-spacing: -.02em; }
+  header p { margin: 4px 0 20px; color: var(--muted); max-width: 60ch; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 20px; margin-bottom: 14px; }
+  .top { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
+  .logo { width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; color: #fff; background: #03707a; flex: none; }
+  .logo .i { width: 24px; height: 24px; }
+  .top .t { flex: 1 1 260px; min-width: 0; }
+  h2 { margin: 0; font-size: 17px; }
+  .t p { margin: 2px 0 0; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+  .state { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .state.on { color: var(--good); }
+  .rows { margin: 16px 0 0; border-top: 1px solid var(--line); }
+  .row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .row .n { flex: 1 1 240px; min-width: 0; } .row b { display: block; font-size: 14.5px; font-weight: 600; overflow-wrap: anywhere; }
+  .row span.m { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+  .tag { font-size: 12.5px; font-weight: 600; padding: 2px 9px; border-radius: 99px; background: var(--surface2); color: var(--muted); white-space: nowrap; }
+  .tag.edit { background: color-mix(in srgb, var(--good) 14%, transparent); color: var(--good); }
+  form { margin-top: 18px; display: grid; gap: 14px; }
+  label { display: grid; gap: 5px; font-size: 14px; font-weight: 600; }
+  label small { font-weight: 400; color: var(--muted); font-size: 13px; }
+  select { font: inherit; font-weight: 400; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%; text-overflow: ellipsis; }
+  select:disabled { opacity: .6; }
+  .link { background: none; border: 0; padding: 0; font: inherit; font-size: 14px; color: var(--accent); cursor: pointer; text-decoration: underline; justify-self: start; }
+  input { font: inherit; font-weight: 400; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%; }
+  .find { margin-top: 8px; }
+  .lab { font-size: 14px; font-weight: 600; } .lab small { display: block; font-weight: 400; color: var(--muted); font-size: 13px; }
+  #libList .rows { margin-top: 8px; max-height: 360px; overflow: auto; }
+  label.pick { display: flex; grid-template-columns: none; gap: 12px; font-weight: 400; cursor: pointer; padding: 10px 4px; }
+  label.pick input { width: 18px; height: 18px; flex: none; accent-color: var(--accent); margin: 2px 0 0; cursor: pointer; }
+  label.pick input:disabled { cursor: default; } label.pick:has(input:disabled) { cursor: default; opacity: .75; }
+  details { margin-top: 18px; font-size: 13.5px; color: var(--muted); } summary { cursor: pointer; } details p { margin: 8px 0; max-width: 62ch; }
+  .acts { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 15px; border-radius: 10px; border: 1px solid transparent; cursor: pointer; font: inherit;
+         font-size: 14px; font-weight: 600; text-decoration: none; color: #fff; background: #5b5bd6; }
+  .btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+  .btn.ghost:hover { border-color: var(--accent); }
+  .btn:disabled { opacity: .55; cursor: progress; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .note { margin: 14px 0 0; font-size: 13.5px; color: var(--muted); }
+  .error { background: color-mix(in srgb, #e5484d 10%, var(--surface)); border: 1px solid color-mix(in srgb, #e5484d 35%, var(--line)); padding: 12px 14px; border-radius: 12px; margin: 0 0 14px; }
+</style>
+</head>
+<body>
+__ICONS__
+<div class="wrap">
+  <header><h1>Connectors</h1><p>Connect once, then use your files from the chat. You only see what you can already open, and VIRA only reads.</p></header>
+  <div id="error" class="error" role="alert" hidden></div>
+  <main id="main" aria-live="polite"><p class="note">Loading…</p></main>
+</div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const icon = (n, c = "") => `<svg class="i ${c}" aria-hidden="true"><use href="#i-${esc(n)}"/></svg>`;
+try { const t = localStorage.getItem("vira_theme"); if (t && t !== "system") document.documentElement.dataset.theme = t; } catch {}
+const EMBEDDED = window.parent !== window;
+const day = iso => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" }); };
+const back = encodeURIComponent(EMBEDDED ? "/app?open=connectors" : "/connectors");      // where Microsoft's sign-in returns to
+const showError = text => { $("error").textContent = text || ""; $("error").hidden = !text; };
+
+async function call(path, options) {
+  const resp = await fetch(path, { credentials: "same-origin", ...(options || {}) });
+  if (resp.status === 401) { (EMBEDDED ? window.top : window).location.href = "/auth/login?next=" + back; throw new Error("Please sign in again."); }
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok || data.error) throw new Error(data.error || "Something went wrong. Please try again.");
+  return data;
+}
+
+function showMain(html) { $("main").innerHTML = html; }
+const LEVEL = { read: ["You can read", ""], edit: ["You can edit", "edit"], full: ["You can edit", "edit"], none: ["No access any more", ""] };
+const tag = a => `<span class="tag ${LEVEL[a][1]}">${LEVEL[a][0]}</span>`;
+let connectors = [];
+
+// ---------------------------------------------------------------- the list of connectors
+function card(c) {
+  const has = c.libraries.length;
+  const state = !c.allowed ? ["lock", "Not available to you", ""] : has ? ["circle-check", "Connected", "on"] : ["plug", "Not connected", ""];
+  const account = c.connected ? `You're signed in${c.account ? ` as <b data-no-i18n>${esc(c.account)}</b>` : ""}${c.since ? ` since ${esc(day(c.since))}` : ""}. <button class="btn ghost" type="button" data-off="${esc(c.key)}">Sign out</button>`
+    : `<a class="btn ghost" href="${esc(c.connect)}?next=${back}" target="_top">Sign in with Microsoft</a>`;
+  return `<section class="card" aria-label="${esc(c.name)}"><div class="top"><div class="logo">${icon(c.icon)}</div>
+    <div class="t"><h2>${esc(c.name)}</h2><p>${esc(c.about)}</p></div><span class="state ${state[2]}">${icon(state[0], "sm")}${state[1]}</span></div>
+    ${c.problem ? `<p class="note">${esc(c.problem)}</p>` : ""}
+    ${has ? `<div class="rows">${c.libraries.map(l => `<div class="row"><div class="n"><b data-no-i18n>${esc(l.library)}</b><span class="m" data-no-i18n>${esc(l.site)}</span></div>${tag(l.access)}
+      <button class="btn ghost" type="button" data-remove="${l.id}" data-name="${esc(l.library)}">Remove</button></div>`).join("")}</div><p class="note">You're set. In the chat, say <b>Show my files</b>, or name a library or file.</p>` : ""}
+    <div class="acts" style="margin-top:16px">${has ? `<button class="btn" type="button" data-chat>${icon("message-square", "sm")}Go to the chat</button>` : ""}${c.allowed ? `<button class="btn${has ? " ghost" : ""}" type="button" data-add>${icon("plus", "sm")}${has ? "Connect another library" : "Connect a library"}</button>` : `<a class="btn" href="/access?request=${esc(c.module)}">Request access</a>`}</div>
+    ${c.allowed ? `<div id="form"></div><details${c.connected ? " open" : ""}><summary>Sign in with your Microsoft account (optional)</summary>
+      <p>Adds the SharePoint browser, OneDrive and a search over every site you can open. Your administrator has to approve VIRA for this once.</p>${account}</details>` : ""}</section>`;
+}
+async function home() {
+  showError("");
+  try {
+    connectors = (await call("/api/web/connectors")).connectors; showMain(connectors.map(card).join(""));
+    if (connectors.some(c => c.key === "sharepoint" && c.allowed)) mySites().catch(() => {});      // ask ahead, so the list is ready when they press Connect
+  }
+  catch (ex) { showMain(""); showError(ex.message); }
+}
+
+// ---------------------------------------------------------------- connect libraries: tick them on one site or several, or type a site in
+let sitesAsked = null;
+function mySites() {
+  sitesAsked = sitesAsked || call("/api/web/libraries/sites").then(d => d.sites).catch(ex => { sitesAsked = null; throw ex; });
+  return sitesAsked;
+}
+const picked = new Map();                                       // "site url \n library" -> {site, siteUrl, library}
+const keyOf = (siteUrl, library) => siteUrl + "\n" + library;
+function already(site, library) {                               // connected before: shown ticked, can't be ticked again
+  const sp = connectors.find(c => c.key === "sharepoint");
+  return !!sp && sp.libraries.some(l => l.site.toLowerCase() === String(site).toLowerCase() && l.library.toLowerCase() === String(library).toLowerCase());
+}
+// the libraries of one site, a checkbox each; ticks are kept when they switch to another site
+function checklist(site, siteUrl, libraries) {
+  const find = libraries.length > 8 ? `<input class="find" id="findLib" type="search" placeholder="Find one of ${libraries.length} libraries" aria-label="Find a library" autocomplete="off">` : "";
+  return find + `<div class="rows" role="group" aria-label="Libraries">${libraries.map(l => {
+    const on = already(site, l.library), k = keyOf(siteUrl, l.library);
+    return `<label class="row pick"><input type="checkbox" data-lib="${esc(l.library)}" data-site="${esc(site)}" data-url="${esc(siteUrl)}"${on || picked.has(k) ? " checked" : ""}${on ? " disabled" : ""}>
+      <span class="n"><b data-no-i18n>${esc(l.library)}</b><span class="m">${on ? "Already connected" : l.access === "read" ? "You can read" : "You can edit"}</span></span></label>`; }).join("")}</div>`;
+}
+function tally() {                                              // the button says how many, and the ticks on other sites are listed
+  const go = $("go"); if (!go) return;
+  const n = picked.size, sites = new Set([...picked.values()].map(p => p.siteUrl));
+  go.disabled = !n; go.textContent = n ? `Connect ${n} ${n === 1 ? "library" : "libraries"}` : "Tick the libraries to connect";
+  $("tally").innerHTML = sites.size > 1 || (n && !document.querySelector("#libList input:checked:not(:disabled)")) ?
+    `Ticked: ${[...picked.values()].map(p => `<b data-no-i18n>${esc(p.library)}</b> <span data-no-i18n>(${esc(p.site)})</span>`).join(", ")}` : "";
+}
+async function choose() {
+  document.querySelector("[data-add]").hidden = true; picked.clear();
+  $("form").innerHTML = `<form id="pickForm"><label>SharePoint site<select id="siteList" disabled><option>Finding your sites…</option></select></label>
+    <div><div class="lab">Libraries <small>Tick one or more. You can switch to another site and tick more there.</small></div><div id="libList"><p class="note">Choose a site first.</p></div></div>
+    <p class="note" id="tally" aria-live="polite"></p>
+    <div id="formError" class="error" role="alert" style="margin:0" hidden></div>
+    <div class="acts"><button class="btn" id="go" type="submit" disabled>Tick the libraries to connect</button><button class="btn ghost" type="button" data-cancel>Cancel</button></div>
+    <button class="link" type="button" data-typed>My site isn't listed</button></form><div id="choose"></div>`;
+  let sites = [];
+  try { sites = await mySites(); } catch (ex) { if ($("siteList")) form(`Your sites couldn't be listed (${ex.message}) You can enter one here.`); return; }
+  if (!$("siteList")) return;                                  // cancelled while waiting
+  if (!sites.length) return form("VIRA didn't find sites of yours by itself. Please enter one.");
+  const option = (value, text) => { const o = document.createElement("option"); o.value = value; o.textContent = text; return o; };
+  $("siteList").replaceChildren(option("", `Choose one of your ${sites.length} site${sites.length === 1 ? "" : "s"}`), ...sites.map((s, i) => option(i, s.site + (sites.some(o => o !== s && o.site === s.site) ? ` (${s.siteUrl.split("/").pop()})` : ""))));
+  const fill = async () => {
+    const at = $("siteList").value, s = sites[at];
+    $("formError").hidden = true;
+    if (!s) { $("libList").innerHTML = `<p class="note">Choose a site first.</p>`; return tally(); }
+    if (!s.all) {                                              // a site with many libraries: the rest are looked up now
+      $("libList").innerHTML = `<p class="note">Finding the libraries you can open…</p>`;
+      try {
+        const found = await call("/api/web/libraries", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ site: s.siteUrl, library: "" }) });
+        if (found.choose) s.libraries = found.choose;
+        s.all = true;
+      } catch (ex) { if ($("formError")) { $("formError").textContent = ex.message; $("formError").hidden = false; } }
+      if (!$("siteList") || $("siteList").value !== at) return;       // they chose another site meanwhile
+    }
+    $("libList").innerHTML = checklist(s.site, s.siteUrl, s.libraries); tally();
+    const first = $("libList").querySelector("input:not(:disabled)"); if (first) first.focus();
+  };
+  $("siteList").onchange = fill;
+  $("siteList").disabled = false; $("siteList").setAttribute("data-no-i18n", "");
+  if (sites.length === 1) { $("siteList").value = "0"; fill(); }
+  $("siteList").focus();
+}
+function form(note) {
+  picked.clear();
+  $("form").innerHTML = `<form id="add"><label>SharePoint site<small>The site's name, or a link to it</small><input id="site" autocomplete="off" maxlength="500" placeholder="PMO" required></label>
+    <label>Library<small>Leave empty to see the libraries you can open</small><input id="library" autocomplete="off" maxlength="200" placeholder="Documents"></label>
+    <div id="formError" class="error" role="alert" style="margin:0" hidden></div>
+    <div class="acts"><button class="btn" id="check" type="submit">Check my access</button><button class="btn ghost" type="button" data-cancel>Cancel</button></div></form><div id="choose"></div>`;
+  document.querySelector("[data-add]").hidden = true; $("site").focus();
+  if (note) $("form").insertAdjacentHTML("afterbegin", `<p class="note">${esc(note)}</p>`);
+}
+async function lookUp(site, library) {                          // a site typed in: one library connects at once, otherwise tick them
+  const go = $("check"), say = t => { $("formError").textContent = t; $("formError").hidden = !t; };
+  const label = go.textContent;
+  say(""); $("choose").innerHTML = ""; go.disabled = true; go.textContent = "Checking your access…";
+  try {
+    const found = await call("/api/web/libraries", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ site, library }) });
+    if (found.library) return done({ connected: [found], failed: [] });
+    if (found.asked && !found.named) say(`You can't open a library called “${found.asked}” on that site. These are the ones you can open.`);
+    const s = found.choose[0] || {};
+    $("choose").innerHTML = `<h2 style="margin-top:18px">Tick the libraries to connect</h2><div id="libList">${checklist(s.site, s.siteUrl, found.choose)}</div><p class="note" id="tally" aria-live="polite"></p>
+      <div class="acts" style="margin-top:12px"><button class="btn" id="go" type="button" data-many disabled>Tick the libraries to connect</button></div>`;
+    tally(); $("choose").scrollIntoView({ block: "start", behavior: "smooth" });
+  } catch (ex) { say(ex.message); }
+  finally { if ($("check")) { go.disabled = false; go.textContent = label; } }
+}
+async function connectPicked() {
+  const go = $("go"), say = t => { $("formError").textContent = t; $("formError").hidden = !t; };
+  if (!picked.size) return;
+  say(""); go.disabled = true; go.textContent = `Checking your access to ${picked.size === 1 ? "it" : "them"}…`;
+  try {
+    const found = await call("/api/web/libraries", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ libraries: [...picked.values()].map(p => ({ site: p.siteUrl, library: p.library })) }) });
+    picked.clear(); done(found);
+  } catch (ex) { say(ex.message); tally(); }
+}
+
+// ---------------------------------------------------------------- connected: the rest happens in the chat
+function done(found) {
+  const files = r => r.files === null ? "" : r.files ? `${r.files}${r.more ? " or more" : ""} file${r.files === 1 && !r.more ? "" : "s"} you can open` : "No Excel, CSV, Word or PDF files you can open in it yet";
+  const ok = found.connected, bad = found.failed || [];
+  showError("");
+  showMain(`<section class="card" aria-label="Connected"><div class="top"><div class="logo">${icon(ok.length ? "circle-check" : "plug")}</div><div class="t"><h2>${ok.length ? `${ok.length === 1 ? "1 library is" : ok.length + " libraries are"} connected` : "Nothing was connected"}</h2></div></div>
+    ${ok.length ? `<div class="rows">${ok.map(r => `<div class="row"><div class="n"><b data-no-i18n>${esc(r.library.library)}</b><span class="m"><span data-no-i18n>${esc(r.library.site)}</span>${files(r) ? " · " + esc(files(r)) : ""}</span></div>${tag(r.library.access)}</div>`).join("")}</div>` : ""}
+    ${bad.length ? `<div class="error" style="margin-top:14px"><b>Not connected:</b> ${bad.map(f => `<span data-no-i18n>${esc(f.library)}</span>`).join(", ")}. ${esc(bad[0].error)}</div>` : ""}
+    ${ok.length ? `<p>You only do this once. In the chat, say <b>Show my files</b>: you can choose which libraries to look in, or name one. Then ask a question about a file, or ask for a dashboard.</p>` : ""}
+    <div class="acts">${ok.length ? `<button class="btn" type="button" data-chat>${icon("message-square", "sm")}Go to the chat</button>` : ""}<button class="btn ghost" type="button" data-home>${ok.length ? "Done" : "Back"}</button></div></section>`);
+  const first = document.querySelector("[data-chat]") || document.querySelector("[data-home]"); first.focus();
+}
+
+document.addEventListener("change", e => {
+  const c = e.target; if (!c.matches || !c.matches("input[data-lib]") || c.disabled) return;
+  const k = keyOf(c.dataset.url, c.dataset.lib);
+  if (c.checked) picked.set(k, { site: c.dataset.site, siteUrl: c.dataset.url, library: c.dataset.lib }); else picked.delete(k);
+  tally();
+});
+document.addEventListener("input", e => {
+  if (e.target.id === "findLib") { const q = e.target.value.trim().toLowerCase(); document.querySelectorAll("#libList .row").forEach(x => { x.hidden = !x.querySelector("b").textContent.toLowerCase().includes(q); }); return; }
+});
+document.addEventListener("submit", e => { e.preventDefault(); if (e.target.id === "add") lookUp($("site").value.trim(), $("library").value.trim()); if (e.target.id === "pickForm") connectPicked(); });
+document.addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const d = b.dataset;
+  if ("add" in d) return choose();
+  if ("typed" in d) return form();
+  if ("cancel" in d) { picked.clear(); $("form").innerHTML = ""; document.querySelector("[data-add]").hidden = false; return; }
+  if ("home" in d) return home();
+  if ("chat" in d) { if (EMBEDDED) window.parent.postMessage({ type: "vira-close" }, location.origin); else location.href = "/app"; return; }
+  if ("many" in d) return connectPicked();
+  try {
+    if (d.remove) { if (!confirm(`Remove ${d.name} from VIRA? Nothing changes in SharePoint.`)) return; b.disabled = true; await call(`/api/web/libraries/${+d.remove}`, { method: "DELETE" }); await home(); }
+    if (d.off) { if (!confirm("Sign out? VIRA deletes your Microsoft sign-in. Your connected libraries stay.")) return; b.disabled = true; await call(`/api/web/connectors/${encodeURIComponent(d.off)}/disconnect`, { method: "POST" }); await home(); }
+  } catch (ex) { b.disabled = false; showError(ex.message); }
+});
+home();
+</script>
+</body>
+</html>

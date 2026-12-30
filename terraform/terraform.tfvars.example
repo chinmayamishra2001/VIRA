@@ -1,0 +1,42 @@
+# Copy to terraform.tfvars (git-ignored) and fill in. No keys or passwords in this file: those go in Secrets Manager.
+
+aws_region  = "eu-west-1"
+environment = "uat"
+
+# Existing UAT network: private subnets in two AZs, routed through a NAT gateway (internal load balancer, ECS, EFS).
+vpc_id             = "vpc-0a18012dd2e9970ab"
+private_subnet_ids = ["subnet-ccccccccccccccccc", "subnet-ddddddddddddddddd"]
+
+# Existing SQL Server. Set to its security group to let Terraform open 1433 from VIRA; leave null if another team owns it.
+db_security_group_id = null
+
+# No custom domain: VIRA is served at CloudFront's https://<id>.cloudfront.net address.
+# cloudfront_price_class = "PriceClass_All"
+
+image_tag = "uat-0001"
+
+# Web-only UAT: keep false (blocks /api/messages at the load balancer).
+enable_teams_endpoint = false
+
+# Non-secret settings. Values come from your current .env.
+environment_variables = {
+  MSSQL_SERVER                  = "<rds-endpoint>,1433"
+  MSSQL_DATABASE                = "VIRA_Test"
+  MSSQL_USER                    = "vira_app"
+  VIRA_ADMINS                   = "admin1@bqubeglobal.com,admin2@bqubeglobal.com"
+  VIRA_MAIL_FROM                = "vira@bqubeglobal.com"
+  FRESHSERVICE_DOMAIN           = "bqubeglobalitsolution.freshservice.com"
+  FRESHSERVICE_WORKSPACE_ID     = "55"
+  AZURE_SEARCH_SERVICE_ENDPOINT = "https://<search-service>.search.windows.net"
+  # AZURE_SEARCH_INDEX_NAME     = "sharepoint-knowledge-index"
+  # VIRA_SESSION_HOURS          = "8"
+  # PASSWORD_REMINDER_ENABLED   = "false"
+}
+
+# Vira IDP per-person sign-in: VIRA reads JWT_SECRET straight from the IDP's own secret (same AWS account) at run time,
+# in memory only, picked by `environment` (uat -> omniparse-idp/app, prod -> omniparse-idp/app-prod). Nothing to set
+# and nothing to copy anywhere; "off" turns it off.
+# idp_jwt_secret_arn = "off"
+
+# Keys read from the secret. Every key here must exist in the secret JSON (see README).
+# secret_keys = [ ... ]   # default list is in variables.tf

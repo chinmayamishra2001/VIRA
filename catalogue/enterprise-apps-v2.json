@@ -1,0 +1,988 @@
+{
+  "title": "VIRA | Enterprise app catalogue",
+  "version": 2,
+  "updated_on": "2026-12-15",
+  "previous_catalogue_reviewed_on": "2026-12-14",
+  "scope": "Connection reference for VIRA. Map this schema to your deployment before using it. No connections have been activated or tested against a tenant. Action names in pilot examples are proposals for VIRA.",
+  "count": 40,
+  "priority_ids": [
+    "freshservice",
+    "epicor-kinetic",
+    "sap-erp",
+    "darwinbox"
+  ],
+  "access_policy": {
+    "enabled_by_default": false,
+    "approved_tools_by_default": [],
+    "allow_unreviewed_tools": false,
+    "allow_writes_by_default": false,
+    "allow_external_file_uploads_by_default": false,
+    "explicit_role_grant_required": true,
+    "bind_identity_on_server": true,
+    "personal_results_private_only": true
+  },
+  "instructions": [
+    "Fixed URLs and tenant templates are different. Confirm a tenant’s endpoint and applications before sign-in. Never use a sample from another client as your own registration.",
+    "For remote MCP, save the connector, reopen it, test per-user access where required, discover tools and approve only reviewed read operations. Keep administrative test credentials out of employee requests.",
+    "For an API adapter, deploy a narrow internal service first. A REST operation is not an MCP endpoint. Use the appropriate API connector or publish that service as MCP and use its approved URL.",
+    "If a source system is private, use an approved server-side connection or internal gateway. Keep the public plugin network checks in place.",
+    "Verify a permitted record, a denied record and a revoked user. Log the tool, actor, decision and correlation ID without raw HR, finance or credential data.",
+    "Keep external uploads and writes off for this pilot. Separately review new actions, enforce normal approvals and show the exact change before confirmation."
+  ],
+  "connectors": [
+    {
+      "id": "freshservice",
+      "name": "Freshservice",
+      "category": "IT support",
+      "transport": "streamable_http",
+      "url_template": "https://{subdomain}.freshservice.com/mcp",
+      "access": "oauth_user",
+      "setup": "Check the Freshservice plan, action quota and Freshworks Developer account. Copy the endpoint from Admin Settings → MCP → MCP Details. Use the base Freshservice domain and OAuth with dynamic client registration for requesters. Start with the four read tools below.",
+      "example_request": "Show my open support tickets and find the solution article for a VPN issue.",
+      "candidate_read_tools": [
+        "fetchTickets",
+        "fetchTicket",
+        "fetchSolutionArticleSearch",
+        "fetchServiceCatalogItemSearch"
+      ],
+      "references": [
+        "https://support.freshservice.com/support/solutions/articles/50000014484",
+        "https://support.freshservice.com/support/solutions/articles/50000014409-mcp-integration-frequently-asked-questions-faqs-"
+      ],
+      "later_with_confirmation": [
+        "createTicket",
+        "replyTicket",
+        "placeRequestServiceCatalogItem"
+      ],
+      "route": "Tenant MCP",
+      "owner": "IT service desk",
+      "summary": "Find personal support tickets, search solutions and look up service requests.",
+      "scope_check": "Test with two requester accounts. Neither should see the other person’s restricted ticket or private agent notes.",
+      "pilot": [
+        {
+          "proposed_vira_action": "my_tickets",
+          "test_request": "Show my open IT tickets and the last update on each.",
+          "limit": "Use the signed-in requester and filter to the requested status.",
+          "expected": "Ticket ID, subject, current state and last update."
+        },
+        {
+          "proposed_vira_action": "find_solution",
+          "test_request": "Find the VPN troubleshooting article.",
+          "limit": "Return only articles the requester can open.",
+          "expected": "Article title, a short extract and a source link."
+        }
+      ],
+      "fallback": "If MCP is unavailable on the account, retain the current service desk integration while the administrator checks eligibility. No shared agent API key in employee chat.",
+      "enabled": false,
+      "connection_verified": false,
+      "priority": "Priority"
+    },
+    {
+      "id": "epicor-kinetic",
+      "name": "Epicor Kinetic",
+      "category": "ERP and operations",
+      "owner": "Kinetic administrator and maintenance team",
+      "route": "API adapter",
+      "access": "approved_backend_integration",
+      "summary": "Check purchase orders, warehouse stock and maintenance work orders by site.",
+      "api_operation": "GET /api/v2/odata/{company}/BaqSvc/{approved_baq_id}/Data",
+      "setup": "Use Kinetic REST Help to confirm the base URL, version, authenticated identity, API key requirements and approved Business Activity Queries (BAQs). Expose fixed operations through an internal API service or a VIRA MCP server. Try one site and one query first.",
+      "example_request": "Which maintenance work orders are overdue at my assigned site?",
+      "references": [
+        "https://www.epicor.com/en-us/products/enterprise-resource-planning-erp/kinetic/tools-and-technology/open-rest-api/",
+        "https://netray.co/erp-help/epicor-rest-v2-odata-filter-query-examples"
+      ],
+      "configuration_needed": "The UAT REST root, a company and site mapping, an approved query ID and its output fields. The route is an example to confirm in REST Help.",
+      "scope_check": "Map the employee to permitted companies, sites and warehouses on the server. Reject arbitrary query IDs and raw filters. Compare an allowed result with Kinetic and verify a second site is denied.",
+      "pilot": [
+        {
+          "proposed_vira_action": "maintenance_work_orders",
+          "test_request": "Show overdue maintenance work orders for my rig.",
+          "limit": "Use a fixed work-order BAQ and the user’s authorised sites.",
+          "expected": "Equipment ID, work order, due date and status."
+        },
+        {
+          "proposed_vira_action": "stock_by_warehouse",
+          "test_request": "How many units of this part are available at my warehouse?",
+          "limit": "Use a fixed stock BAQ with an approved warehouse and part number.",
+          "expected": "Part number, site, warehouse, quantity, unit and source timestamp. Distinguish on-hand from available."
+        },
+        {
+          "proposed_vira_action": "kinetic_purchase_order",
+          "test_request": "Show the status of this Kinetic purchase order.",
+          "limit": "Match the approved company and PO number.",
+          "expected": "PO number, status, permitted quantities and dates."
+        }
+      ],
+      "enabled": false,
+      "connection_verified": false,
+      "priority": "Priority"
+    },
+    {
+      "id": "sap-erp",
+      "name": "SAP ERP",
+      "category": "Procurement and finance",
+      "owner": "SAP platform and procurement teams",
+      "route": "Publish MCP",
+      "access": "tenant_defined",
+      "summary": "Look up purchase orders and goods receipts. Keep the interface consistent across SAP editions.",
+      "example_request": "Which items on this purchase order have been received, and what quantity is outstanding?",
+      "setup": "Check the SAP release and Integration Suite plan. Where available, expose approved REST or OData operations through an MCP server deployed on Integration Cell. Use the URL generated for that deployment. Restrict tools by purchasing organisation, company code and plant.",
+      "configuration_needed": "An endpoint from the SAP administrator, the available APIs and the identity mapping for this environment.",
+      "edition_options": [
+        {
+          "edition": "S/4HANA",
+          "approach": "Check for Purchase Order API_PURCHASEORDER_2 (OData V4) and Material Document API_MATERIAL_DOCUMENT_SRV in your release. Allow the required read operations only."
+        },
+        {
+          "edition": "ECC",
+          "approach": "Use a reviewed, read-only service. Where needed, SAP middleware can call approved RFC or BAPI functions and present the result as a narrow HTTP operation."
+        }
+      ],
+      "fallback": "If Integration Suite MCP is unavailable, route the same two actions through an approved internal API, such as a Relay adapter. Do not expose a general SAP query tool.",
+      "scope_check": "Test a permitted PO and a PO outside the employee’s purchasing organisation. With incomplete receipts or mismatched units, show what is missing and leave the outstanding amount unconfirmed.",
+      "pilot": [
+        {
+          "proposed_vira_action": "purchase_order_status",
+          "test_request": "Show the supplier, status and delivery dates for this SAP PO.",
+          "limit": "Require a PO identifier and check company code and purchasing organisation.",
+          "expected": "PO number, status, line items and available delivery dates."
+        },
+        {
+          "proposed_vira_action": "purchase_order_receipts",
+          "test_request": "Show quantities received against each PO item.",
+          "limit": "Account for returns, reversals and units of measure before calculating any remaining balance.",
+          "expected": "PO line, ordered quantity, net received quantity, unit and last receipt date."
+        }
+      ],
+      "references": [
+        "https://help.sap.com/docs/integration-suite/isuite-integrations-and-apis/create-mcp-server-from-api-artifact?locale=en-US&state=PRODUCTION&version=CLOUD",
+        "https://help.sap.com/docs/SAP_INTEGRATION_SUITE/9519789d5664487f8b9cd89eba514477/deploy-mcp-server?locale=en-US&state=PRODUCTION&version=CLOUD",
+        "https://help.sap.com/docs/SAP_S4HANA_CLOUD/0e602d466b99490187fcbb30d1dc897c/c89eec80ec2043d980cb7b8c89e0a00a.html",
+        "https://help.sap.com/docs/SAP_S4HANA_CLOUD/3f57e7df4a114edabffe8b2d581a59ed/1aef4e402acd4c8b8ec2ea2bfda7715b.html",
+        "https://help.sap.com/docs/integration-suite/sap-integration-suite/rfc-receiver-adapter"
+      ],
+      "enabled": false,
+      "connection_verified": false,
+      "priority": "Priority"
+    },
+    {
+      "id": "darwinbox",
+      "name": "Darwinbox",
+      "category": "Human resources",
+      "owner": "HR systems and identity teams",
+      "route": "Vendor approval",
+      "access": "oauth_user_pkce",
+      "summary": "Let employees check their own leave balance and attendance exceptions.",
+      "example_request": "How many annual leave days do I have left?",
+      "setup": "Ask Darwinbox to register VIRA as an approved MCP client and confirm its connection details. Use per-employee OAuth 2.1 with PKCE and read-only consent. Enable only relevant agents or tools through the Agent Registry and MCP Registry Configurations.",
+      "configuration_needed": "Approval for the VIRA client, registered redirect URI, tenant modules and HR group assignments.",
+      "provider_example_only": "https://mcp.darwinbox.com/mcp/all",
+      "example_note": "This published URL belongs to the Claude connector documentation. Confirm the endpoint and registration issued for VIRA before connecting.",
+      "fallback": "With HR approval and API entitlement, expose the tenant’s Fetch Leave Balance API through a backend adapter. Derive the single employee number from the signed-in identity and place it in employee_nos on the server.",
+      "fallback_api_operation": "POST /leavesactionapi/leavebalance",
+      "scope_check": "A request to look up a colleague must be rejected. Show personal data only in a private conversation. Keep payslips, payroll and bulk employee export disabled.",
+      "pilot": [
+        {
+          "proposed_vira_action": "my_leave_balance",
+          "test_request": "What is my annual leave balance?",
+          "limit": "Accept no employee number from chat. Bind the request to the verified employee.",
+          "expected": "Leave type, balance, unit and effective date when available."
+        },
+        {
+          "proposed_vira_action": "my_attendance_exceptions",
+          "test_request": "Show my missing attendance entries this month.",
+          "limit": "Use only the employee’s own attendance information and an enabled attendance operation.",
+          "expected": "Dates and exception types. No automatic correction."
+        }
+      ],
+      "references": [
+        "https://darwinbox.com/innovations/artificial-intelligence-in-hr/mcp-server",
+        "https://api-docs.darwinbox.com/",
+        "https://claude.com/marketplace/connectors/darwinbox-mcp"
+      ],
+      "enabled": false,
+      "connection_verified": false,
+      "priority": "Priority"
+    },
+    {
+      "id": "dynamics-365-erp",
+      "name": "Dynamics 365 Finance & Supply Chain",
+      "category": "ERP and operations",
+      "owner": "Dynamics 365 administrator",
+      "route": "Tenant MCP",
+      "transport": "streamable_http",
+      "url_template": "https://{finance_operations_host}/mcp",
+      "access": "entra_delegated",
+      "summary": "Review outstanding orders and stock by legal entity.",
+      "setup": "Verify the supported environment and version, enable Dynamics 365 ERP MCP, register VIRA in Entra and add it to Allowed MCP clients. Limit access to the employee’s legal entities.",
+      "example_request": "Which purchase orders are overdue for my legal entity?",
+      "references": [
+        "https://learn.microsoft.com/dynamics365/fin-ops-core/dev-itpro/copilot/copilot-mcp",
+        "https://learn.microsoft.com/en-us/dynamics365/fin-ops-core/dev-itpro/copilot/mcp/mcp-foundry"
+      ],
+      "enabled": false,
+      "connection_verified": false,
+      "priority": "Additional enterprise"
+    },
+    {
+      "id": "netsuite",
+      "name": "Oracle NetSuite",
+      "category": "ERP and operations",
+      "owner": "NetSuite administrator",
+      "route": "Tenant MCP",
+      "transport": "streamable_http",
+      "url_template": "https://{accountid}.suitetalk.api.netsuite.com/services/mcp/v1/suiteapp/com.netsuite.mcpstandardtools",
+      "access": "oauth_user",
+      "summary": "Read financial records and operational reports available to the user.",
+      "setup": "Install and enable the relevant tools SuiteApp. Verify the OAuth integration record, account-specific domain and role permissions. Use a permitted non-administrator role.",
+      "example_request": "Find the overdue supplier bills I can access.",
+      "references": [
+        "https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_0714082142.html",
+        "https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/article_4160616848.html"
+      ],
+      "enabled": false,
+      "connection_verified": false,
+      "priority": "Additional enterprise"
+    },
+    {
+      "id": "servicenow",
+      "name": "ServiceNow",
+      "category": "IT support",
+      "owner": "ServiceNow administrator",
+      "route": "Tenant MCP",
+      "transport": "streamable_http",
+      "url_template": "https://{instance}.service-now.com/sncapps/mcp-server/mcp/{server-name}",
+      "access": "oauth_user",
+      "summary": "Look up incidents and assigned service requests.",
+      "setup": "Configure a server in MCP Server Console with approved read tools and inbound OAuth. Copy its Server URL. Check access control with a requester account.",
+      "example_request": "Show my unresolved incidents and which team owns them.",
+      "references": [
+        "https://www.servicenow.com/docs/r/intelligent-experiences/create-mcp-server.html",
+        "https://www.servicenow.com/community/platform-privacy-security-blog/connect-mcp-clients-to-your-servicenow-mcp-server-with-cimd/ba-p/3564584"
+      ],
+      "enabled": false,
+      "connection_verified": false,
+      "priority": "Additional enterprise"
+    },
+    {
+      "id": "salesforce",
+      "name": "Salesforce",
+      "category": "Customer management",
+      "owner": "Salesforce administrator",
+      "route": "Tenant MCP",
+      "transport": "streamable_http",
+      "url_template": "https://api.salesforce.com/platform/mcp/v1/{prefixed_server_name}",
+      "access": "oauth_user",
+      "summary": "Find customer cases, opportunities and follow-up dates.",
+      "setup": "Register VIRA in Headless Toolkit, check billing for production and enable the chosen server. Include the full platform/ or custom/ prefix. Use the sandbox-specific URL for testing. Limit records and fields to what each user can see.",
+      "example_request": "List my open customer cases and their last updates.",
+      "references": [
+        "https://developer.salesforce.com/docs/platform/hosted-mcp-servers/guide/server-urls.html",
+        "https://developer.salesforce.com/docs/platform/hosted-mcp-servers/guide/setup-overview.html"
+      ],
+      "test_url_template": "https://api.salesforce.com/platform/mcp/v1/sandbox/{prefixed_server_name}",
+      "enabled": false,
+      "connection_verified": false,
+      "priority": "Additional enterprise"
+    },
+    {
+      "id": "uipath",
+      "name": "UiPath Orchestrator",
+      "category": "Automation",
+      "owner": "Automation operations",
+      "route": "Tenant MCP",
+      "transport": "streamable_http",
+      "url_template": "https://cloud.uipath.com/{org}/{tenant}/agenthub_/mcp/{folderKey}/{slug}",
+      "access": "oauth_user",
+      "summary": "Check failed jobs and automation queue issues using published tools.",
+      "setup": "In Automation Cloud, publish a restricted status tool in the appropriate folder and copy its server URL. Configure an external application with user scopes, verify folder permissions and keep job execution disabled in the pilot.",
+      "example_request": "Which of my invoice automation jobs failed today?",
+      "references": [
+        "https://docs.uipath.com/orchestrator/automation-cloud/latest/user-guide/mcp-server-authentication",
+        "https://docs.uipath.com/orchestrator/automation-cloud/latest/user-guide/mcp-server-url",
+        "https://docs.uipath.com/orchestrator/standalone/2025.10/api-Guide/jobs-requests"
+      ],
+      "fallback": "For standalone Orchestrator, use its approved OData Jobs API in a folder-scoped adapter. The cloud URL is specific to Automation Cloud.",
+      "fallback_api_operation": "GET /odata/Jobs",
+      "enabled": false,
+      "connection_verified": false,
+      "priority": "Additional enterprise"
+    },
+    {
+      "id": "azure-devops",
+      "name": "Azure DevOps",
+      "category": "Engineering",
+      "owner": "DevOps administrator",
+      "route": "Tenant MCP",
+      "transport": "streamable_http",
+      "url_template": "https://mcp.dev.azure.com/{organization}",
+      "access": "entra_delegated",
+      "summary": "Review work items, pipeline failures and release activity.",
+      "setup": "Use an Entra-connected Azure DevOps organisation. Register the client and its redirect URI where required and limit toolsets and scopes to read access.",
+      "example_request": "Summarise open release blockers in my project.",
+      "references": [
+        "https://learn.microsoft.com/en-us/azure/devops/mcp-server/remote-mcp-server?view=azure-devops"
+      ],
+      "enabled": false,
+      "connection_verified": false,
+      "priority": "Additional enterprise"
+    },
+    {
+      "id": "oracle-fusion",
+      "name": "Oracle Fusion Financials",
+      "category": "Procurement and finance",
+      "owner": "Oracle Financials administrator",
+      "route": "API adapter",
+      "access": "approved_backend_integration",
+      "summary": "Check supplier invoices and customer receivables by business unit.",
+      "api_operation": "GET /fscmRestApi/resources/11.13.18.05/invoices",
+      "setup": "Confirm the base URI and release in the tenant. Use distinct read operations for payables and receivables. Enforce business-unit access and limit returned fields.",
+      "example_request": "Which supplier invoices in my business unit are awaiting validation?",
+      "references": [
+        "https://docs.oracle.com/en/cloud/saas/financials/26d/farfa/op-invoices-get.html",
+        "https://docs.oracle.com/en/cloud/saas/financials/26d/farfa/api-receivables-invoices.html"
+      ],
+      "other_api_operations": [
+        "GET /fscmRestApi/resources/11.13.18.05/receivablesInvoices"
+      ],
+      "enabled": false,
+      "connection_verified": false,
+      "priority": "Additional enterprise"
+    },
+    {
+      "id": "abbyy-vantage",
+      "name": "ABBYY Vantage",
+      "category": "Automation",
+      "owner": "Document automation team",
+      "route": "API adapter",
+      "access": "approved_backend_integration",
+      "summary": "Track invoice extraction and identify transactions awaiting review.",
+      "api_operation": "GET /api/publicapi/v1/transactions/{transactionId}",
+      "setup": "Use the approved Vantage instance and API client. Confirm the endpoint and response codes in that instance. Check transaction ownership, return status only and exclude source files and document text.",
+      "example_request": "Has my submitted invoice finished processing?",
+      "references": [
+        "https://support.abbyy.com/hc/en-us/articles/12597986465299-How-to-get-the-transaction-status-via-Vantage-API",
+        "https://vantage-us.abbyy.com/api/index.html"
+      ],
+      "enabled": false,
+      "connection_verified": false,
+      "priority": "Additional enterprise"
+    },
+    {
+      "id": "sap-ariba",
+      "name": "SAP Ariba",
+      "category": "Procurement and finance",
+      "owner": "Procurement systems administrator",
+      "route": "API adapter",
+      "access": "approved_backend_integration",
+      "summary": "Review purchase requisitions and invoice exceptions.",
+      "api_operation": "Operational Reporting API for Procurement",
+      "setup": "Set up an authorised reporting application and a narrow view for the tenant. Use the assigned runtime URL and limit results by procurement role.",
+      "example_request": "Which requisitions in my purchasing group are pending approval?",
+      "references": [
+        "https://help.sap.com/docs/ariba-apis/operational-reporting-api-for-procurement/usages-of-operational-reporting-api-for-procurement",
+        "https://help.sap.com/docs/ariba-apis/operational-reporting-api-for-procurement/operational-reporting-api-for-procurement"
+      ],
+      "enabled": false,
+      "connection_verified": false,
+      "priority": "Additional enterprise"
+    },
+    {
+      "id": "coupa",
+      "name": "Coupa",
+      "category": "Procurement and finance",
+      "owner": "Procurement systems administrator",
+      "route": "API adapter",
+      "access": "approved_backend_integration",
+      "summary": "Look up the status of a particular purchase order.",
+      "api_operation": "GET /api/purchase_orders/{id}",
+      "setup": "Use the organisation’s Coupa base URL. Resolve the internal PO ID and enforce the requesting employee’s permitted records before returning status.",
+      "example_request": "Check the current state of this Coupa purchase order.",
+      "references": [
+        "https://docs.coupa.com/en/developer-documentation/the-coupa-core-api/resources/transactional-resources/purchase-orders-api-purchase_orders"
+      ],
+      "enabled": false,
+      "connection_verified": false,
+      "priority": "Additional enterprise"
+    },
+    {
+      "id": "maximo",
+      "name": "IBM Maximo Manage",
+      "category": "Asset maintenance",
+      "owner": "Asset management team",
+      "route": "API adapter",
+      "access": "approved_backend_integration",
+      "summary": "Find outstanding asset work orders and maintenance history.",
+      "api_operation": "Maximo REST API · work order object structure",
+      "setup": "Confirm the deployed object structure, such as MXAPIWO, and the REST root. Restrict queries to approved sites and asset identifiers.",
+      "example_request": "Show open work orders for this pump at my site.",
+      "references": [
+        "https://www.ibm.com/docs/en/masv-and-l/maximo-manage/cd?topic=scripts-object-structure-query"
+      ],
+      "enabled": false,
+      "connection_verified": false,
+      "priority": "Additional enterprise"
+    },
+    {
+      "id": "microsoft-learn",
+      "name": "Microsoft Learn",
+      "category": "Public research",
+      "transport": "streamable_http",
+      "url": "https://learn.microsoft.com/api/mcp",
+      "access": "none",
+      "setup": "Use a public documentation query to check MCP discovery and tool calls before testing OAuth.",
+      "example_request": "Find the Microsoft guidance on error handling in Power Automate desktop flows.",
+      "candidate_read_tools": [
+        "microsoft_docs_search",
+        "microsoft_docs_fetch",
+        "microsoft_code_sample_search"
+      ],
+      "references": [
+        "https://learn.microsoft.com/en-us/training/support/mcp",
+        "https://learn.microsoft.com/en-us/training/support/mcp-developer-reference"
+      ],
+      "enabled": false,
+      "connection_verified": false,
+      "route": "Public MCP",
+      "summary": "Find official answers and code samples for Microsoft products.",
+      "priority": "Existing catalogue"
+    },
+    {
+      "id": "exa",
+      "name": "Exa Web Search",
+      "category": "Public research",
+      "transport": "streamable_http",
+      "url": "https://mcp.exa.ai/mcp",
+      "access": "none",
+      "setup": "Keyless web search is rate-limited. Keep internal identifiers, private documents and personal information out of public searches.",
+      "example_request": "Find public announcements on enterprise automation this week and cite the original sources.",
+      "candidate_read_tools": [
+        "web_search_exa"
+      ],
+      "references": [
+        "https://exa.ai/mcp"
+      ],
+      "enabled": false,
+      "connection_verified": false,
+      "route": "Public MCP",
+      "summary": "Search the public web for current information and sources.",
+      "priority": "Existing catalogue"
+    },
+    {
+      "id": "microsoft-365",
+      "name": "Microsoft 365 · Work IQ",
+      "category": "Daily work",
+      "transport": "streamable_http",
+      "url": "https://workiq.svc.cloud.microsoft/mcp",
+      "access": "entra_delegated",
+      "setup": "Enable Work IQ and verify Copilot Credits billing for pilot employees. Register the delegated client and obtain admin consent for WorkIQ.Read. Allow only specific paths and methods. The default tenant policy blocks changes.",
+      "example_request": "Summarise my unread messages and today’s meetings, then find the relevant Teams discussion.",
+      "candidate_read_tools": [
+        "search_paths",
+        "get_schema",
+        "fetch"
+      ],
+      "references": [
+        "https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/work-iq/mcp/overview",
+        "https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/work-iq/mcp/quickstart/foundry",
+        "https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/work-iq/permissions",
+        "https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/work-iq/enable-work-iq",
+        "https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/work-iq/mcp/tool-reference",
+        "https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/work-iq/office-agent-iq"
+      ],
+      "scope_to_review": "api://workiq.svc.cloud.microsoft/WorkIQ.Read",
+      "suggested_cards": [
+        "Outlook Mail",
+        "Outlook Calendar",
+        "Teams",
+        "OneDrive",
+        "SharePoint"
+      ],
+      "optional_preview": "Word, Excel and PowerPoint generation or editing use Work IQ Office Document Tools under /office-agent-mcp. Require a separately authorised write policy and an explicit preview. Never replay an ambiguous create or edit.",
+      "enabled": false,
+      "connection_verified": false,
+      "route": "Hosted MCP",
+      "summary": "Find messages, meetings and files across Outlook, Teams, OneDrive and SharePoint.",
+      "priority": "Existing catalogue"
+    },
+    {
+      "id": "power-bi",
+      "name": "Power BI · Fabric IQ",
+      "category": "Reporting",
+      "transport": "streamable_http",
+      "url": "https://fabriciq.svc.cloud.microsoft/v1/mcp/fabriciq",
+      "access": "entra_delegated",
+      "setup": "Verify the tenant home region supports all Fabric workloads. Use a delegated Entra app with Power BI Service permissions Item.Read.All and Item.Execute.All. Test with an accessible report. This endpoint offers read-only tools.",
+      "example_request": "Find our automation report and compare this week’s failed runs with last week’s.",
+      "candidate_read_tools": [
+        "DiscoverArtifacts",
+        "ResolveFabricItem",
+        "GetReportMetadata",
+        "GetSemanticModelSchema",
+        "ValueSearch",
+        "ExecuteQuery"
+      ],
+      "references": [
+        "https://learn.microsoft.com/en-us/fabric/iq/connectors/fabric-iq-mcp"
+      ],
+      "enabled": false,
+      "connection_verified": false,
+      "route": "Hosted MCP",
+      "summary": "Ask questions about accessible reports and semantic models.",
+      "priority": "Existing catalogue"
+    },
+    {
+      "id": "dataverse",
+      "name": "Microsoft Dataverse",
+      "category": "Business applications",
+      "transport": "streamable_http",
+      "url_template": "https://{dataverse_environment_host}/api/mcp",
+      "access": "entra_delegated",
+      "setup": "Use the exact environment hostname from Power Platform. Register VIRA in Entra, add mcp.tools and add the client ID to the environment’s allowed MCP clients. Limit pilot access to approved tables and columns.",
+      "example_request": "List pending requests in the approved Dataverse table, grouped by status.",
+      "references": [
+        "https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-mcp-other-clients"
+      ],
+      "enabled": false,
+      "connection_verified": false,
+      "route": "Tenant MCP",
+      "summary": "Find records used by Power Apps and Dynamics applications.",
+      "priority": "Existing catalogue"
+    },
+    {
+      "id": "github",
+      "name": "GitHub · Read-only",
+      "category": "Engineering",
+      "transport": "streamable_http",
+      "url": "https://api.githubcopilot.com/mcp/readonly",
+      "access": "oauth_user",
+      "setup": "Pre-register a GitHub App or OAuth App. For a restricted pilot, use GitHub App user access tokens with narrow repository permissions. The endpoint alone does not narrow token permissions.",
+      "example_request": "List open pull requests in BQUBE-AI/VIRA_Test.",
+      "candidate_read_tools": [
+        "list_pull_requests"
+      ],
+      "references": [
+        "https://github.com/github/github-mcp-server/blob/main/docs/remote-server.md",
+        "https://github.com/github/github-mcp-server/blob/main/docs/host-integration.md",
+        "https://github.com/github/github-mcp-server/blob/main/README.md"
+      ],
+      "narrower_endpoint": "https://api.githubcopilot.com/mcp/x/pull_requests/readonly",
+      "enabled": false,
+      "connection_verified": false,
+      "route": "Hosted MCP",
+      "summary": "Review repositories and pull requests with read-only tools.",
+      "priority": "Existing catalogue"
+    },
+    {
+      "id": "canva",
+      "name": "Canva",
+      "category": "Documents and design",
+      "transport": "streamable_http",
+      "url": "https://api.canva.com/connect/v1/mcp",
+      "access": "oauth_user",
+      "setup": "Enable Canva MCP for a Canva Developer Portal app. Register the callback and store the client secret on the server. Each user authorises their own account.",
+      "example_request": "Find the latest VIRA adoption flyer in my Canva designs.",
+      "references": [
+        "https://www.canva.dev/blog/developers/canva-mcp-ga/",
+        "https://www.canva.dev/docs/apps/mcp/verify-app/"
+      ],
+      "enabled": false,
+      "connection_verified": false,
+      "route": "Hosted MCP",
+      "summary": "Find presentations and branded materials in Canva.",
+      "priority": "Existing catalogue"
+    },
+    {
+      "id": "gamma",
+      "name": "Gamma",
+      "category": "Documents and design",
+      "transport": "streamable_http",
+      "url": "https://mcp.gamma.app/mcp",
+      "access": "oauth_user",
+      "setup": "Register VIRA’s callback URLs with Gamma before using dynamic client registration. Reading and searching are useful first tests. Check available credits before enabling generation.",
+      "example_request": "Find my latest leadership presentation and list its main sections.",
+      "references": [
+        "https://developers.gamma.app/mcp/gamma-mcp-server"
+      ],
+      "enabled": false,
+      "connection_verified": false,
+      "route": "Hosted MCP",
+      "summary": "Search decks and review the structure of presentations.",
+      "priority": "Existing catalogue"
+    },
+    {
+      "id": "ilovepdf",
+      "name": "iLovePDF",
+      "category": "Documents and design",
+      "transport": "streamable_http",
+      "url": "https://mcp.ilovepdf.com/mcp",
+      "access": "oauth_user",
+      "setup": "Use an iLovePDF account. Files go to iLovePDF for processing. Test only with public sample data and require explicit approval before uploading any file. Inline uploads require MCP Apps support.",
+      "example_request": "After I approve, compress the public demo PDF at https://mcp.ilovepdf.com/demo/sample.pdf.",
+      "references": [
+        "https://mcp.ilovepdf.com/"
+      ],
+      "execution_gate": "file_transfer_review",
+      "enabled": false,
+      "connection_verified": false,
+      "route": "Hosted MCP",
+      "summary": "Process approved PDF files after explicit transfer approval.",
+      "priority": "Existing catalogue"
+    },
+    {
+      "id": "docusign",
+      "name": "Docusign",
+      "category": "Approvals",
+      "transport": "streamable_http",
+      "url": "https://mcp.docusign.com/mcp",
+      "access": "oauth_user",
+      "setup": "Start with the demo tenant and confidential authorization code flow. Check eSignature access and review the discovered status tools. Keep sending and signing out of the read pilot.",
+      "example_request": "Which of my test envelopes are still awaiting a signature?",
+      "references": [
+        "https://developers.docusign.com/platform/mcp-server/authentication-scopes"
+      ],
+      "test_url": "https://mcp-d.docusign.com/mcp",
+      "enabled": false,
+      "connection_verified": false,
+      "route": "Hosted MCP",
+      "summary": "Check agreement status and outstanding signatures.",
+      "priority": "Existing catalogue"
+    },
+    {
+      "id": "atlassian",
+      "name": "Jira and Confluence · Atlassian",
+      "category": "Projects",
+      "transport": "streamable_http",
+      "url": "https://mcp.atlassian.com/v2/mcp",
+      "access": "oauth_user",
+      "setup": "Select approved sites during authentication. If VIRA needs a flat list of tools, use the documented tools=all option with pagination. Check the underlying operation before allowing any generic execution tool.",
+      "example_request": "List unresolved sprint items and find their linked Confluence notes.",
+      "references": [
+        "https://support.atlassian.com/atlassian-ai-gateway/docs/get-started-with-the-atlassian-remote-mcp-server/"
+      ],
+      "flat_tools_url": "https://mcp.atlassian.com/v2/mcp?tools=all",
+      "enabled": false,
+      "connection_verified": false,
+      "route": "Hosted MCP",
+      "summary": "Search Jira issues and Confluence documentation.",
+      "priority": "Existing catalogue"
+    },
+    {
+      "id": "notion",
+      "name": "Notion",
+      "category": "Knowledge",
+      "transport": "streamable_http",
+      "url": "https://mcp.notion.com/mcp",
+      "access": "oauth_user",
+      "setup": "Use OAuth with PKCE. Follow issuer metadata for client registration and store the resulting client binding.",
+      "example_request": "Find our project decision log and summarise the last three decisions.",
+      "references": [
+        "https://developers.notion.com/guides/mcp/build-mcp-client"
+      ],
+      "enabled": false,
+      "connection_verified": false,
+      "route": "Hosted MCP",
+      "summary": "Find project notes, decisions and internal pages.",
+      "priority": "Existing catalogue"
+    },
+    {
+      "id": "asana",
+      "name": "Asana",
+      "category": "Projects",
+      "transport": "streamable_http",
+      "url": "https://mcp.asana.com/v2/mcp",
+      "access": "oauth_user",
+      "setup": "Pre-register an Asana MCP app with its callback, client ID and secret. Asana v2 does not support dynamic client registration.",
+      "example_request": "List my overdue tasks by project.",
+      "references": [
+        "https://developers.asana.com/docs/integrating-with-asanas-mcp-server"
+      ],
+      "enabled": false,
+      "connection_verified": false,
+      "route": "Hosted MCP",
+      "summary": "Look up assigned tasks and project deadlines.",
+      "priority": "Existing catalogue"
+    },
+    {
+      "id": "miro",
+      "name": "Miro",
+      "category": "Projects",
+      "transport": "streamable_http",
+      "url": "https://mcp.miro.com/",
+      "access": "oauth_user",
+      "setup": "Use the remote OAuth flow. An Enterprise workspace admin must enable the integration.",
+      "example_request": "Summarise action items from the process mapping board.",
+      "references": [
+        "https://developers.miro.com/docs/miro-mcp-server-frequently-asked-questions",
+        "https://developers.miro.com/docs/connecting-to-miro-mcp"
+      ],
+      "enabled": false,
+      "connection_verified": false,
+      "route": "Hosted MCP",
+      "summary": "Summarise approved whiteboards and process maps.",
+      "priority": "Existing catalogue"
+    },
+    {
+      "id": "slack",
+      "name": "Slack",
+      "category": "Communication",
+      "transport": "streamable_http",
+      "url": "https://mcp.slack.com/mcp",
+      "access": "oauth_user",
+      "setup": "Register an internal app for your workspace or use an approved Marketplace app. Slack excludes unlisted apps. Request only the user scopes required by reviewed tools.",
+      "example_request": "Summarise decisions from the release channel since Monday.",
+      "references": [
+        "https://docs.slack.dev/ai/slack-mcp-server/"
+      ],
+      "enabled": false,
+      "connection_verified": false,
+      "route": "Hosted MCP",
+      "summary": "Find discussions and decisions in permitted channels.",
+      "priority": "Existing catalogue"
+    },
+    {
+      "id": "zoom",
+      "name": "Zoom",
+      "category": "Communication",
+      "transport": "streamable_http",
+      "url": "https://mcp.zoom.us/mcp/zoom/streamable",
+      "access": "oauth_user",
+      "setup": "Register a Zoom General app with minimum scopes and use OAuth 2.1 with PKCE. This is the global endpoint. Verify the account region and access to meeting content.",
+      "example_request": "Find last week’s project review meeting and summarise the available meeting notes.",
+      "references": [
+        "https://developers.zoom.us/docs/mcp/"
+      ],
+      "enabled": false,
+      "connection_verified": false,
+      "route": "Hosted MCP",
+      "summary": "Find meetings, transcripts and meeting notes.",
+      "priority": "Existing catalogue"
+    },
+    {
+      "id": "gmail",
+      "name": "Gmail",
+      "category": "Google Workspace",
+      "transport": "streamable_http",
+      "url": "https://gmailmcp.googleapis.com/mcp/v1",
+      "access": "google_oauth_user",
+      "setup": "Use a multi-user Google Cloud project and an OAuth client marked for an AI-powered agent. Enable this API and its MCP service. Implement provider approval prompts for operations requiring form elicitation.",
+      "example_request": "Summarise threads from yesterday that need a reply.",
+      "candidate_read_tools": [
+        "search_threads",
+        "get_thread",
+        "get_message"
+      ],
+      "references": [
+        "https://developers.google.com/workspace/guides/configure-mcp-servers/",
+        "https://developers.google.com/workspace/guides/mcp-server-tools?hl=en",
+        "https://developers.google.com/workspace/guides/mcp-elicitation?hl=en"
+      ],
+      "enabled": false,
+      "connection_verified": false,
+      "route": "Hosted MCP",
+      "summary": "Review email threads and spot follow-ups.",
+      "priority": "Existing catalogue"
+    },
+    {
+      "id": "google-calendar",
+      "name": "Google Calendar",
+      "category": "Google Workspace",
+      "transport": "streamable_http",
+      "url": "https://calendarmcp.googleapis.com/mcp/v1",
+      "access": "google_oauth_user",
+      "setup": "Use a multi-user Google Cloud project and an OAuth client marked for an AI-powered agent. Enable this API and its MCP service. Implement provider approval prompts for operations requiring form elicitation.",
+      "example_request": "Suggest a 30-minute slot for a project review tomorrow.",
+      "candidate_read_tools": [
+        "list_events",
+        "suggest_time"
+      ],
+      "references": [
+        "https://developers.google.com/workspace/guides/configure-mcp-servers/",
+        "https://developers.google.com/workspace/guides/mcp-server-tools?hl=en",
+        "https://developers.google.com/workspace/guides/mcp-elicitation?hl=en"
+      ],
+      "enabled": false,
+      "connection_verified": false,
+      "route": "Hosted MCP",
+      "summary": "Review upcoming meetings and available time slots.",
+      "priority": "Existing catalogue"
+    },
+    {
+      "id": "google-drive",
+      "name": "Google Drive",
+      "category": "Google Workspace",
+      "transport": "streamable_http",
+      "url": "https://drivemcp.googleapis.com/mcp/v1",
+      "access": "google_oauth_user",
+      "setup": "Use a multi-user Google Cloud project and an OAuth client marked for an AI-powered agent. Enable this API and its MCP service. Implement provider approval prompts for operations requiring form elicitation.",
+      "example_request": "Find the latest approved onboarding guide.",
+      "candidate_read_tools": [
+        "search_files",
+        "get_file_metadata",
+        "read_file_content"
+      ],
+      "references": [
+        "https://developers.google.com/workspace/guides/configure-mcp-servers/",
+        "https://developers.google.com/workspace/guides/mcp-server-tools?hl=en",
+        "https://developers.google.com/workspace/guides/mcp-elicitation?hl=en"
+      ],
+      "enabled": false,
+      "connection_verified": false,
+      "route": "Hosted MCP",
+      "summary": "Find accessible files and their metadata.",
+      "priority": "Existing catalogue"
+    },
+    {
+      "id": "google-docs",
+      "name": "Google Docs",
+      "category": "Google Workspace",
+      "transport": "streamable_http",
+      "url": "https://docsmcp.googleapis.com/mcp/v1",
+      "access": "google_oauth_user",
+      "setup": "Use a multi-user Google Cloud project and an OAuth client marked for an AI-powered agent. Enable this API and its MCP service. Implement provider approval prompts for operations requiring form elicitation.",
+      "example_request": "Summarise the decisions in this meeting document.",
+      "candidate_read_tools": [
+        "read_doc"
+      ],
+      "references": [
+        "https://developers.google.com/workspace/guides/configure-mcp-servers/",
+        "https://developers.google.com/workspace/guides/mcp-server-tools?hl=en",
+        "https://developers.google.com/workspace/guides/mcp-elicitation?hl=en"
+      ],
+      "enabled": false,
+      "connection_verified": false,
+      "route": "Hosted MCP",
+      "summary": "Read a document and extract actions or decisions.",
+      "priority": "Existing catalogue"
+    },
+    {
+      "id": "google-sheets",
+      "name": "Google Sheets",
+      "category": "Google Workspace",
+      "transport": "streamable_http",
+      "url": "https://sheetsmcp.googleapis.com/mcp/v1",
+      "access": "google_oauth_user",
+      "setup": "Use a multi-user Google Cloud project and an OAuth client marked for an AI-powered agent. Enable this API and its MCP service. Implement provider approval prompts for operations requiring form elicitation.",
+      "example_request": "Compare the planned and actual totals in the selected range.",
+      "candidate_read_tools": [
+        "get_spreadsheet",
+        "get_values"
+      ],
+      "references": [
+        "https://developers.google.com/workspace/guides/configure-mcp-servers/",
+        "https://developers.google.com/workspace/guides/mcp-server-tools?hl=en",
+        "https://developers.google.com/workspace/guides/mcp-elicitation?hl=en"
+      ],
+      "enabled": false,
+      "connection_verified": false,
+      "route": "Hosted MCP",
+      "summary": "Review spreadsheet values and compare totals.",
+      "priority": "Existing catalogue"
+    },
+    {
+      "id": "google-slides",
+      "name": "Google Slides",
+      "category": "Google Workspace",
+      "transport": "streamable_http",
+      "url": "https://slidesmcp.googleapis.com/mcp/v1",
+      "access": "google_oauth_user",
+      "setup": "Use a multi-user Google Cloud project and an OAuth client marked for an AI-powered agent. Enable this API and its MCP service. Implement provider approval prompts for operations requiring form elicitation.",
+      "example_request": "Review this presentation and list the decisions it asks for.",
+      "candidate_read_tools": [
+        "read_presentation",
+        "read_slide_page"
+      ],
+      "references": [
+        "https://developers.google.com/workspace/guides/configure-mcp-servers/",
+        "https://developers.google.com/workspace/guides/mcp-server-tools?hl=en",
+        "https://developers.google.com/workspace/guides/mcp-elicitation?hl=en"
+      ],
+      "enabled": false,
+      "connection_verified": false,
+      "route": "Hosted MCP",
+      "summary": "Review presentations and individual slides.",
+      "priority": "Existing catalogue"
+    },
+    {
+      "id": "google-chat",
+      "name": "Google Chat",
+      "category": "Google Workspace",
+      "transport": "streamable_http",
+      "url": "https://chatmcp.googleapis.com/mcp/v1",
+      "access": "google_oauth_user",
+      "setup": "Use a multi-user Google Cloud project and an OAuth client marked for an AI-powered agent. Enable this API and its MCP service. Implement provider approval prompts for operations requiring form elicitation. Configure a Chat app before enabling writes.",
+      "example_request": "What did the team decide about the next rollout?",
+      "candidate_read_tools": [
+        "search_conversations",
+        "search_messages",
+        "list_messages"
+      ],
+      "references": [
+        "https://developers.google.com/workspace/guides/configure-mcp-servers/",
+        "https://developers.google.com/workspace/guides/mcp-server-tools?hl=en",
+        "https://developers.google.com/workspace/guides/mcp-elicitation?hl=en"
+      ],
+      "enabled": false,
+      "connection_verified": false,
+      "route": "Hosted MCP",
+      "summary": "Search conversations and review team updates.",
+      "priority": "Existing catalogue"
+    },
+    {
+      "id": "google-tasks",
+      "name": "Google Tasks",
+      "category": "Google Workspace",
+      "transport": "streamable_http",
+      "url": "https://tasksmcp.googleapis.com/mcp/v1",
+      "access": "google_oauth_user",
+      "setup": "Use a multi-user Google Cloud project and an OAuth client marked for an AI-powered agent. Enable this API and its MCP service. Implement provider approval prompts for operations requiring form elicitation.",
+      "example_request": "List tasks due today.",
+      "candidate_read_tools": [
+        "list_task_lists",
+        "list_tasks"
+      ],
+      "references": [
+        "https://developers.google.com/workspace/guides/configure-mcp-servers/",
+        "https://developers.google.com/workspace/guides/mcp-server-tools?hl=en",
+        "https://developers.google.com/workspace/guides/mcp-elicitation?hl=en"
+      ],
+      "enabled": false,
+      "connection_verified": false,
+      "route": "Hosted MCP",
+      "summary": "Review pending tasks and due dates.",
+      "priority": "Existing catalogue"
+    },
+    {
+      "id": "google-people",
+      "name": "Google People",
+      "category": "Google Workspace",
+      "transport": "streamable_http",
+      "url": "https://people.googleapis.com/mcp/v1",
+      "access": "google_oauth_user",
+      "setup": "Use a multi-user Google Cloud project and an OAuth client marked for an AI-powered agent. Enable this API and its MCP service. Implement provider approval prompts for operations requiring form elicitation.",
+      "example_request": "Find the work contact for the named colleague.",
+      "candidate_read_tools": [
+        "search_directory_people",
+        "search_contacts"
+      ],
+      "references": [
+        "https://developers.google.com/workspace/guides/configure-mcp-servers/",
+        "https://developers.google.com/workspace/guides/mcp-server-tools?hl=en",
+        "https://developers.google.com/workspace/guides/mcp-elicitation?hl=en"
+      ],
+      "enabled": false,
+      "connection_verified": false,
+      "route": "Hosted MCP",
+      "summary": "Find authorised contacts and directory entries.",
+      "priority": "Existing catalogue"
+    }
+  ],
+  "deferred": [
+    {
+      "id": "figma",
+      "reason": "Only listed MCP clients can connect. Check VIRA eligibility and the vendor waitlist first.",
+      "reference": "https://developers.figma.com/docs/figma-mcp-server/mcp-clients-issues/"
+    }
+  ]
+}

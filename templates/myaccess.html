@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My access · VIRA</title>
+<script src="/static/js/vira-ui.js?v=5"></script>
+<link rel="icon" href="/static/pwa/favicon-32.png?v=2" sizes="32x32">
+<style>
+  :root { --bg:#f5f6fb; --surface:#ffffff; --surface2:#f1f1f8; --ink:#14122a; --muted:#625f7d; --faint:#9a98b3; --line:#e8e7f3;
+          --accent:#5b5bd6; --accent2:#8b5cf6; --ok:#0f9d58; --warn:#d97706; --info:#2563eb; --no:#dc2626;
+          --shadow:0 1px 2px rgba(20,18,42,.04), 0 12px 32px -16px rgba(20,18,42,.22); --ring: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent); color-scheme: light; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg:#0b0a16; --surface:#15142a; --surface2:#1e1c36; --ink:#efeefb; --muted:#a6a3c8; --faint:#6f6c92; --line:#2a2846;
+    --accent:#8a8ffb; --accent2:#b892fb; --ok:#34d399; --warn:#fbbf24; --info:#60a5fa; --no:#f87171;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 14px 34px -16px rgba(0,0,0,.75); color-scheme: dark; } }
+  :root[data-theme="dark"] { --bg:#0b0a16; --surface:#15142a; --surface2:#1e1c36; --ink:#efeefb; --muted:#a6a3c8; --faint:#6f6c92; --line:#2a2846;
+    --accent:#8a8ffb; --accent2:#b892fb; --ok:#34d399; --warn:#fbbf24; --info:#60a5fa; --no:#f87171;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 14px 34px -16px rgba(0,0,0,.75); color-scheme: dark; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; }
+  .i { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .i.sm { width: 14px; height: 14px; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 22px 20px 60px; }
+  /* hero */
+  .hero { position: relative; overflow: hidden; border-radius: 24px; padding: 26px 28px; color: #fff; display: flex; gap: 22px; align-items: center;
+          background: radial-gradient(120% 140% at 100% 0%, #a78bfa 0%, transparent 55%), radial-gradient(90% 120% at 0% 100%, #22d3ee55 0%, transparent 60%),
+                      linear-gradient(135deg, #4f46e5, #7c3aed); box-shadow: 0 24px 50px -24px #4f46e5aa; }
+  .hero::after { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.14) 1px, transparent 1px); background-size: 18px 18px;
+                 mask-image: linear-gradient(90deg, transparent, #000 60%); pointer-events: none; }
+  .avatar { width: 68px; height: 68px; border-radius: 22px; flex: none; display: grid; place-items: center; font-size: 24px; font-weight: 800; letter-spacing: -.02em;
+            background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35); backdrop-filter: blur(8px); }
+  .hero h1 { margin: 0; font-size: 26px; letter-spacing: -.02em; }
+  .hero p { margin: 3px 0 0; opacity: .85; font-size: 14px; }
+  .hero .who { flex: 1; min-width: 0; z-index: 1; }
+  .ring { position: relative; width: 96px; height: 96px; flex: none; z-index: 1; }
+  .ring svg { width: 96px; height: 96px; transform: rotate(-90deg); }
+  .ring circle { fill: none; stroke-width: 9; stroke-linecap: round; }
+  .ring .bgc { stroke: rgba(255,255,255,.2); } .ring .fg { stroke: #fff; transition: stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1); }
+  .ring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 22px; font-weight: 800; }
+  .ring b small { display: block; font-size: 10.5px; font-weight: 600; opacity: .85; margin-top: -24px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 16px 0 22px; }
+  .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; box-shadow: var(--shadow); display: flex; gap: 12px; align-items: center; }
+  .stat .ic { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; color: var(--c); background: color-mix(in srgb, var(--c) 13%, transparent); flex: none; }
+  .stat b { display: block; font-size: 20px; line-height: 1.1; } .stat span { font-size: 12.5px; color: var(--muted); }
+  /* tabs */
+  .tabs { display: inline-flex; gap: 4px; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); margin-bottom: 18px; flex-wrap: wrap; }
+  .tabs button { display: inline-flex; align-items: center; gap: 7px; border: 0; background: none; padding: 8px 14px; border-radius: 10px; font: inherit; font-size: 14px; color: var(--muted); cursor: pointer; }
+  .tabs button.on { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; font-weight: 600; box-shadow: 0 6px 16px -8px var(--accent); }
+  .tabs em { font-style: normal; font-size: 12px; padding: 0 7px; border-radius: 99px; background: color-mix(in srgb, currentColor 16%, transparent); }
+  h2 { font-size: 12.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 22px 2px 10px; display: flex; align-items: center; gap: 8px; }
+  h2::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+  .mod { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; box-shadow: var(--shadow);
+         display: flex; flex-direction: column; gap: 10px; transition: transform .18s, box-shadow .18s, border-color .18s; animation: rise .4s both; }
+  .mod:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--c) 40%, var(--line)); }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+  .mod .top { display: flex; gap: 12px; align-items: flex-start; }
+  .mod .ic { width: 42px; height: 42px; border-radius: 13px; flex: none; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, var(--c), color-mix(in srgb, var(--c) 60%, #000)); }
+  .mod.none .ic { background: var(--surface2); color: var(--faint); }
+  .mod h3 { margin: 0; font-size: 15px; }
+  .mod p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+  .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 650; white-space: nowrap;
+           color: var(--b); background: color-mix(in srgb, var(--b) 12%, transparent); }
+  .badge.dot::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .via { display: grid; gap: 6px; }
+  .via div { display: flex; gap: 8px; align-items: center; font-size: 12.5px; color: var(--muted); padding: 7px 10px; border-radius: 10px; background: var(--surface2); }
+  .via b { color: var(--ink); font-weight: 600; }
+  .via .when { margin-left: auto; white-space: nowrap; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 15px; border-radius: 11px; border: 0; cursor: pointer; font: inherit; font-size: 13.5px;
+         font-weight: 650; color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent2)); box-shadow: 0 8px 18px -10px var(--accent); transition: transform .15s, filter .15s; }
+  .btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+  .btn.ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--line); box-shadow: none; }
+  .btn:disabled { opacity: .5; cursor: default; transform: none; }
+  .mod .foot { margin-top: auto; display: flex; gap: 8px; align-items: center; }
+  .req { display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); margin-bottom: 10px; }
+  .req .ic { width: 40px; height: 40px; border-radius: 12px; flex: none; display: grid; place-items: center; color: var(--b); background: color-mix(in srgb, var(--b) 13%, transparent); }
+  .req .tx { flex: 1; min-width: 0; } .req .tx b { display: block; } .req .tx span { display: block; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+  .empty { text-align: center; padding: 40px 20px; color: var(--muted); background: var(--surface); border: 1px dashed var(--line); border-radius: 18px; }
+  .empty img { width: 120px; } .empty h3 { margin: 6px 0 4px; color: var(--ink); }
+  .search { position: relative; max-width: 360px; margin-left: auto; }
+  .search .i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--faint); }
+  .search input { width: 100%; padding: 9px 12px 9px 36px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; outline: none; }
+  .search input:focus, textarea:focus, input[type=date]:focus { border-color: var(--accent); box-shadow: var(--ring); }
+  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  /* dialog */
+  .scrim { position: fixed; inset: 0; background: rgba(12,10,30,.45); backdrop-filter: blur(3px); z-index: 20; display: grid; place-items: center; padding: 16px; animation: fade .2s; }
+  @keyframes fade { from { opacity: 0; } }
+  .dialog { width: min(520px, 100%); background: var(--surface); border-radius: 22px; padding: 22px; box-shadow: 0 40px 80px -30px rgba(0,0,0,.55); display: grid; gap: 14px; animation: pop .22s cubic-bezier(.2,.9,.3,1.2); }
+  @keyframes pop { from { transform: scale(.96); opacity: 0; } }
+  .dialog .head { display: flex; gap: 12px; align-items: center; }
+  .dialog h3 { margin: 0; font-size: 18px; } .dialog .head p { margin: 0; color: var(--muted); font-size: 13.5px; }
+  label.f { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  textarea, input[type=date] { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; outline: none; resize: vertical; }
+  .seg { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .seg button { border: 1px solid var(--line); background: var(--surface); color: var(--muted); padding: 8px 6px; border-radius: 10px; font: inherit; font-size: 13px; cursor: pointer; }
+  .seg button.on { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, var(--surface)); font-weight: 650; }
+  .err { color: var(--no); font-size: 13px; min-height: 1em; }
+  .acts { display: flex; justify-content: flex-end; gap: 8px; }
+  .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 11px 18px; border-radius: 14px; font-size: 14px; z-index: 40; box-shadow: var(--shadow); animation: pop .2s; }
+  .loading { padding: 60px; text-align: center; color: var(--muted); }
+  @media (max-width: 760px) { .row .tabs { display: grid; grid-template-columns: 1fr 1fr; width: 100%; margin-bottom: 10px; } .row .tabs button { justify-content: center; }
+    .row .search { flex: 1 1 100%; max-width: none; margin: 0 0 14px; } }
+  @media (max-width: 760px) { .stats { grid-template-columns: repeat(2, 1fr); } .hero { flex-wrap: wrap; padding: 22px; } .ring { display: none; } .seg { grid-template-columns: repeat(3, 1fr); } .wrap { padding: 14px 12px 50px; } }
+  .drop { display: grid; gap: 8px; }
+  .drop label.zone { display: flex; align-items: center; gap: 12px; padding: 14px; border: 1.5px dashed var(--line); border-radius: 14px; cursor: pointer; color: var(--muted); font-size: 13.5px; transition: border-color .15s, background .15s; }
+  .drop label.zone:hover, .drop label.zone.over { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--surface)); }
+  .drop label.zone .ic { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; flex: none; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .drop label.zone b { display: block; color: var(--ink); font-size: 14px; }
+  .drop input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .att { display: flex; flex-wrap: wrap; gap: 8px; }
+  .att .f, .files a { position: relative; display: inline-flex; align-items: center; gap: 8px; padding: 5px 10px 5px 5px; border: 1px solid var(--line); border-radius: 12px; font-size: 12.5px; max-width: 230px; background: var(--surface); color: var(--ink); text-decoration: none; }
+  .att .f img, .files a img { width: 40px; height: 32px; object-fit: cover; border-radius: 8px; flex: none; }
+  .att .f .pdf, .files a .pdf { width: 40px; height: 32px; border-radius: 8px; display: grid; place-items: center; flex: none; color: var(--no); background: color-mix(in srgb, var(--no) 10%, transparent); }
+  .att .f span, .files a span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .att .f button { border: 0; background: none; color: var(--faint); cursor: pointer; padding: 2px; display: grid; } .att .f button:hover { color: var(--no); }
+  .files { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .asked { display: flex; gap: 9px; align-items: flex-start; margin-top: 8px; padding: 10px 12px; border-radius: 12px; font-size: 13.5px; background: color-mix(in srgb, var(--warn) 10%, var(--surface)); }
+  .asked .i { color: var(--warn); margin-top: 3px; } .asked.no { background: color-mix(in srgb, var(--no) 8%, var(--surface)); } .asked.no .i { color: var(--no); }
+  .tl { margin-top: 8px; font-size: 13px; } .tl summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+  .tl ol { list-style: none; margin: 8px 0 0; padding: 0 0 0 4px; border-left: 2px solid var(--line); }
+  .tl li { position: relative; padding: 0 0 10px 16px; } .tl li::before { content: ""; position: absolute; left: -6px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+  .tl small { color: var(--muted); } .tl p { margin: 1px 0 0; }
+  .req .acts2 { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .req .tx .asked span, .req .tx .asked b { display: inline; font-size: inherit; color: inherit; }
+  .btn.ok { background: #0f9d58; color: #fff; box-shadow: 0 8px 18px -10px #0f9d58; }
+  .btn.no { background: var(--surface); color: var(--no); border: 1px solid color-mix(in srgb, var(--no) 35%, transparent); box-shadow: none; }
+  .appr { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: flex-start; padding: 16px 18px; background: var(--surface); border: 1px solid var(--line);
+          border-radius: 18px; box-shadow: var(--shadow); margin-bottom: 12px; animation: rise .35s both; }
+  .av { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; font-weight: 750; color: #fff; background: linear-gradient(135deg, #6366f1, #8b5cf6); }
+  .appr h4 { margin: 0; font-size: 15px; } .appr h4 .chip { display: inline-block; margin-left: 4px; padding: 2px 9px; border-radius: 99px; font-size: 12.5px; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
+  .appr .meta { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+  .appr blockquote { margin: 10px 0 0; padding: 9px 12px; border-left: 3px solid var(--accent); background: var(--surface2); border-radius: 0 10px 10px 0; font-size: 13.5px; }
+  .appr .acts { display: flex; gap: 8px; } .done-row { display: flex; gap: 12px; align-items: center; padding: 11px 16px; border-top: 1px solid var(--line); font-size: 13.5px; }
+  .done-row:first-child { border-top: 0; } .done-row .grow { flex: 1; min-width: 0; } .done-row small { color: var(--muted); }
+  .panelx { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  .subhead { margin: 22px 2px 10px; font-size: 12.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .seg2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .seg2 button { padding: 11px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface); font: inherit; font-weight: 650; cursor: pointer; color: var(--muted); display: inline-flex; gap: 7px; justify-content: center; align-items: center; }
+  .seg2 button.on[data-d=approve] { border-color: #0f9d58; color: #0f9d58; background: color-mix(in srgb, #0f9d58 9%, var(--surface)); }
+  .seg2 button.on[data-d=reject] { border-color: var(--no); color: var(--no); background: color-mix(in srgb, var(--no) 8%, var(--surface)); }
+  @media (max-width: 640px) { .appr { grid-template-columns: auto 1fr; } .appr .acts { grid-column: 1 / -1; } .appr .acts .btn { flex: 1; } }
+</style>
+</head>
+<body>
+__ICONS__
+<div class="wrap">
+  <section class="hero">
+    <div class="avatar" id="avatar">·</div>
+    <div class="who"><h1 id="hello">My access</h1><p id="sub">What you can use in VIRA, and why.</p></div>
+    <div class="ring"><svg viewBox="0 0 100 100"><circle class="bgc" cx="50" cy="50" r="42"/><circle class="fg" id="ringFg" cx="50" cy="50" r="42" stroke-dasharray="264" stroke-dashoffset="264"/></svg>
+      <b><span id="ringN">0</span><small>modules</small></b></div>
+  </section>
+  <div class="stats" id="stats"></div>
+  <div class="row"><nav class="tabs" id="tabs">
+      <button type="button" data-t="mine" class="on"><svg class="i sm"><use href="#i-circle-check"/></svg>My modules <em id="nMine"></em></button>
+      <button type="button" data-t="more"><svg class="i sm"><use href="#i-key-round"/></svg>Request access <em id="nMore"></em></button>
+      <button type="button" data-t="requests"><svg class="i sm"><use href="#i-history"/></svg>My requests <em id="nReq"></em></button>
+      <button type="button" data-t="approve" id="tabApprove" hidden><svg class="i sm"><use href="#i-user-check"/></svg>To approve <em id="nAppr"></em></button></nav>
+    <label class="search"><svg class="i sm"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Find a module…" aria-label="Find a module"></label></div>
+  <main id="main"><div class="loading">Loading your access…</div></main>
+</div>
+<div id="host"></div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+try { const t = localStorage.getItem("vira_theme"); if (t && t !== "system") document.documentElement.dataset.theme = t; } catch {}
+const GROUP = { "Enterprise Knowledge Search": ["#10b981", "library"], "Intelligent Document Processing": ["#a855f7", "sparkles"],
+                "Business Document Services": ["#f59e0b", "presentation"], "Teams & Email Self-service": ["#0ea5e9", "mail"],
+                "IT Services & Asset Management": ["#6366f1", "laptop"], "People Search & Automation": ["#f43f5e", "users"],
+                "AI models": ["#06b6d4", "sparkles"], "Administration": ["#64748b", "settings"] };
+const ICON = { tickets: "ticket", raise: "circle-plus", platform_access: "shield-check", assets: "laptop", approvals: "circle-check", inbox: "inbox", emails: "mail", send: "send", meetings: "calendar",
+  schedule: "calendar-plus", minutes: "file-text", ooo: "tree-palm", details: "user", colleague: "contact", search: "library", files: "folder-open", table: "table-2",
+  sharepoint: "folder-tree", docs: "file-text", documents: "folder-open", presentation: "presentation", flipbook: "book-open", ld: "calculator", account: "user-plus",
+  performance: "trending-up", recurring: "repeat", password: "key-round", feedback: "message-square-heart", admin: "shield-check" };
+const day = iso => new Date(iso).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
+const daysLeft = iso => { const a = new Date(iso), b = new Date(); return Math.round((new Date(a.getFullYear(), a.getMonth(), a.getDate()) - new Date(b.getFullYear(), b.getMonth(), b.getDate())) / 86400000); };   // calendar days
+const ends = iso => { const n = daysLeft(iso); return n <= 0 ? "ends today" : n === 1 ? "ends tomorrow" : n <= 14 ? `ends in ${n} days` : `until ${day(iso)}`; };
+let D = null, AP = { waiting: [], done: [] }, tab = new URLSearchParams(location.search).get("tab") === "approve" ? "approve" : "mine";
+
+function toast(t) { const e = document.createElement("div"); e.className = "toast"; e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 3000); }
+async function api(path, method = "GET", body) {
+  const r = await fetch(path, { method, credentials: "same-origin", headers: body ? { "Content-Type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined });
+  if (r.status === 401) { location.href = "/auth/login?next=/access"; throw new Error("signed out"); }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || d.error) throw new Error(d.error || "Something went wrong. Please try again.");
+  return d;
+}
+async function load() {
+  [D, AP] = await Promise.all([api("/api/web/access/me"), api("/api/web/access/approvals").catch(() => ({ waiting: [], done: [] }))]);
+  $("tabApprove").hidden = !AP.waiting.length && !AP.done.length && tab !== "approve";
+  $("nAppr").textContent = AP.waiting.length; $("nAppr").classList.toggle("hot", AP.waiting.length > 0);
+  const mine = D.modules.filter(m => m.status !== "none"), more = D.modules.filter(m => m.status === "none");
+  const temp = mine.filter(m => m.expires), pending = D.requests.filter(r => ["pending", "manager"].includes(r.status));
+  const first = (D.me.name || "there").split(/\s+/)[0];
+  $("hello").textContent = `Hi ${first}, here's your access`;
+  $("sub").textContent = [D.me.job, D.me.department, D.me.admin ? "VIRA administrator" : ""].filter(Boolean).join(" · ") || "What you can use in VIRA, and why.";
+  $("avatar").textContent = (D.me.name || "?").split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase();
+  $("ringN").textContent = mine.length;
+  requestAnimationFrame(() => $("ringFg").style.strokeDashoffset = 264 - 264 * mine.length / Math.max(1, D.modules.length));
+  $("stats").innerHTML = [["circle-check", "#0f9d58", mine.length, "Modules you can use"], ["clock", "#d97706", temp.length, "Temporary access"],
+    ["history", "#2563eb", pending.length, "Requests waiting"], ["key-round", "#7c3aed", more.length, "Can be requested"]]
+    .map(([ic, c, n, t]) => `<div class="stat" style="--c:${c}"><div class="ic"><svg class="i"><use href="#i-${ic}"/></svg></div><div><b>${n}</b><span>${t}</span></div></div>`).join("");
+  $("nMine").textContent = mine.length; $("nMore").textContent = more.length; $("nReq").textContent = D.requests.length;
+  draw();
+}
+function badge(m) {
+  const open = m.pending && D.requests.find(r => r.id === m.pending);
+  if (open && open.status === "needs_info") return `<span class="badge dot" style="--b:var(--warn)">Needs your approval</span>`;
+  if (open && open.status === "manager") return `<span class="badge dot" style="--b:var(--info)" title="Waiting for ${esc(open.manager ? open.manager.name : "your manager")}">With your manager</span>`;
+  if (m.pending && m.status === "none") return `<span class="badge dot" style="--b:var(--info)">Request waiting</span>`;
+  if (m.resend) return `<span class="badge dot" style="--b:var(--no)">Not approved</span>`;
+  if (m.status === "everyone") return `<span class="badge dot" style="--b:var(--ok)">Everyone</span>`;
+  if (m.status === "granted" && m.expires) return `<span class="badge dot" style="--b:var(--warn)">Temporary · ${esc(ends(m.expires))}</span>`;
+  if (m.status === "granted") return `<span class="badge dot" style="--b:var(--accent)">Granted</span>`;
+  return `<span class="badge" style="--b:var(--faint)"><svg class="i sm"><use href="#i-lock"/></svg>No access</span>`;
+}
+function card(m, i) {
+  const [c] = GROUP[m.group] || ["#6366f1"];
+  const via = m.status === "everyone" ? `<div class="via"><div><svg class="i sm"><use href="#i-users"/></svg>Open to <b>everyone</b> in the company</div></div>`
+    : m.via.length ? `<div class="via">${m.via.map(v => `<div><svg class="i sm"><use href="#i-${v.kind === "role" ? "key-round" : v.kind === "admin" ? "shield-check" : "circle-check"}"/></svg>
+        <span>${v.kind === "role" ? `Role <b>${esc(v.role)}</b>` : v.kind === "admin" ? "<b>Administrator</b>" : "<b>Given directly</b>"}${v.name && v.kind !== "admin" ? ` · ${esc(v.how)}${v.how === "Given to you" ? "" : ` <b>${esc(v.name)}</b>`}` : ""}</span>
+        <span class="when">${v.expires ? esc(ends(v.expires)) : v.kind === "admin" ? "" : "Permanent"}</span></div>`).join("")}</div>` : "";
+  const open = m.pending && D.requests.find(r => r.id === m.pending);
+  const foot = m.status !== "none" ? "" : open && open.status === "needs_info"
+    ? `<div class="foot"><button class="btn" type="button" data-resend="${m.pending}"><svg class="i sm"><use href="#i-paperclip"/></svg>Add approval & send again</button></div>`
+    : open && open.status === "manager" ? `<div class="foot"><button class="btn ghost" type="button" data-remind="${m.pending}"><svg class="i sm"><use href="#i-bell"/></svg>Remind manager</button><button class="btn ghost" type="button" data-cancel="${m.pending}">Cancel request</button></div>`
+    : m.pending ? `<div class="foot"><button class="btn ghost" type="button" data-addfile="${m.pending}"><svg class="i sm"><use href="#i-paperclip"/></svg>Add a file</button><button class="btn ghost" type="button" data-cancel="${m.pending}">Cancel request</button></div>`
+    : m.resend ? `<div class="foot"><button class="btn" type="button" data-resend="${m.resend}"><svg class="i sm"><use href="#i-rotate-ccw"/></svg>Attach approval & send again</button></div>`
+    : `<div class="foot"><button class="btn" type="button" data-request="${m.key}"><svg class="i sm"><use href="#i-key-round"/></svg>Request access</button></div>`;
+  return `<article class="mod ${m.status}" style="--c:${c};animation-delay:${Math.min(i, 12) * 30}ms" data-find="${esc((m.label + " " + m.description + " " + m.group).toLowerCase())}">
+    <div class="top"><div class="ic"><svg class="i"><use href="#i-${ICON[m.key] || "sparkles"}"/></svg></div>
+      <div style="flex:1;min-width:0"><h3>${esc(m.label)}</h3><p>${esc(m.description)}</p></div></div>
+    <div>${badge(m)}${m.status === "none" && m.approval && !m.pending ? ` <span class="badge" style="--b:var(--accent)" title="Your manager approves requests for this module"><svg class="i sm"><use href="#i-user-check"/></svg>Manager approves</span>` : ""}</div>${via}${foot}</article>`;
+}
+function grouped(list) {
+  const groups = new Map(); list.forEach(m => { if (!groups.has(m.group)) groups.set(m.group, []); groups.get(m.group).push(m); });
+  let i = 0;
+  return [...groups].map(([g, ms]) => `<h2>${esc(g)}</h2><div class="grid">${ms.map(m => card(m, i++)).join("")}</div>`).join("");
+}
+function draw() {
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === tab));
+  $("q").parentElement.hidden = tab === "requests" || tab === "approve";
+  if (tab === "mine") {
+    const list = D.modules.filter(m => m.status !== "none");
+    $("main").innerHTML = list.length ? grouped(list) : `<div class="empty"><img src="/static/brand/vira-thinking.png" alt=""><h3>No modules yet</h3><p>Ask for what you need on the Request access tab.</p></div>`;
+  } else if (tab === "more") {
+    const list = D.modules.filter(m => m.status === "none");
+    $("main").innerHTML = list.length ? `<p style="color:var(--muted);margin:0 2px 4px">These modules are given by your VIRA administrator. Tell them why you need one: permanently, or for a while.</p>` + grouped(list)
+      : `<div class="empty"><img src="/static/brand/vira-excited.png" alt=""><h3>You have access to everything</h3><p>There's nothing left to request.</p></div>`;
+  } else {
+    if (tab === "approve") return drawApprove();
+    const S = { pending: ["var(--info)", "history", "Waiting for a decision"], manager: ["var(--info)", "user-check", "With your manager"], needs_info: ["var(--warn)", "paperclip", "Needs your approval"], approved: ["var(--ok)", "circle-check", "Approved"],
+                rejected: ["var(--no)", "x", "Not approved"], cancelled: ["var(--faint)", "x", "Cancelled"] };
+    $("main").innerHTML = D.requests.length ? D.requests.map(r => { const [b, ic, t] = S[r.status] || S.cancelled;
+      const said = [...r.events].reverse().find(e => e.kind === "info" || e.kind === "rejected");
+      return `<div class="req" style="--b:${b}"><div class="ic"><svg class="i"><use href="#i-${ic}"/></svg></div><div class="tx"><b>${esc(r.label)}${r.round > 1 ? ` <small style="color:var(--muted);font-weight:400">· sent ${r.round} times</small>` : ""}</b>
+        <span>${esc(t)}${r.status === "approved" ? ` · ${r.granted ? "until " + esc(day(r.granted)) : "permanent"}` : ""}${r.by && r.status !== "pending" ? ` · by ${esc(r.by)}` : ""} · asked ${esc(day(r.at))}</span>
+        <span data-no-i18n>“${esc(r.reason)}”</span>
+        ${["needs_info", "rejected"].includes(r.status) && said && said.note ? `<div class="asked ${r.status === "rejected" ? "no" : ""}"><svg class="i sm"><use href="#i-${r.status === "rejected" ? "x" : "paperclip"}"/></svg><span><b>${esc(said.by || "Your administrator")}:</b> <span data-no-i18n>${esc(said.note)}</span></span></div>` : ""}
+        ${filesHtml(r.files)}${timelineHtml(r.events)}
+        ${r.status === "manager" ? `<div class="asked" style="background:color-mix(in srgb, var(--info) 9%, var(--surface))"><svg class="i sm"><use href="#i-user-check"/></svg><span>Waiting for <b>${esc(r.manager ? r.manager.name : "your manager")}</b> to approve. They were emailed with Approve and Reject buttons; you were copied.</span></div>
+          <div class="acts2"><button class="btn ghost" type="button" data-remind="${r.id}"><svg class="i sm"><use href="#i-bell"/></svg>Remind ${esc(r.manager ? r.manager.name.split(" ")[0] : "manager")}</button><button class="btn ghost" type="button" data-cancel="${r.id}">Cancel</button></div>` : ""}
+        ${r.status === "needs_info" ? `<div class="acts2"><button class="btn" type="button" data-resend="${r.id}"><svg class="i sm"><use href="#i-paperclip"/></svg>Add approval & send again</button><button class="btn ghost" type="button" data-cancel="${r.id}">Cancel</button></div>`
+          : r.status === "rejected" && !D.modules.some(m => m.key === r.module && m.status !== "none") && !D.requests.some(x => x.module === r.module && x.id > r.id) ? `<div class="acts2"><button class="btn" type="button" data-resend="${r.id}"><svg class="i sm"><use href="#i-rotate-ccw"/></svg>Attach approval & send again</button></div>`
+          : r.status === "pending" ? `<div class="acts2"><button class="btn ghost" type="button" data-addfile="${r.id}"><svg class="i sm"><use href="#i-paperclip"/></svg>Add a file</button><button class="btn ghost" type="button" data-cancel="${r.id}">Cancel</button></div>` : ""}</div>
+        <span class="badge" style="--b:${b}">${esc(t)}</span></div>`; }).join("")
+      : `<div class="empty"><img src="/static/brand/vira-hello.png" alt=""><h3>No requests yet</h3><p>When you request access to a module, you can follow it here.</p></div>`;
+  }
+  filter();
+}
+function filter() {
+  const q = $("q").value.trim().toLowerCase();
+  document.querySelectorAll(".mod").forEach(m => m.hidden = q && !m.dataset.find.includes(q));
+  document.querySelectorAll("#main h2").forEach(h => { const g = h.nextElementSibling; h.hidden = g && ![...g.children].some(c => !c.hidden); });
+}
+$("q").oninput = filter;
+$("tabs").onclick = e => { const b = e.target.closest("button"); if (b) { tab = b.dataset.t; draw(); } };
+
+// ---------------------------------------------------------------- request dialog
+const DURATIONS = [["permanent", "Permanent"], ["7", "1 week"], ["30", "1 month"], ["90", "3 months"], ["date", "Until…"]];
+function iso(d) { return d.toISOString().slice(0, 10); }
+function openRequest(key) {
+  const m = D.modules.find(x => x.key === key); if (!m || m.status !== "none") return;
+  if (m.pending) { tab = "requests"; draw(); return; }
+  let dur = "permanent";
+  $("host").innerHTML = `<div class="scrim" id="scrim"><form class="dialog" id="rf" role="dialog" aria-label="Request access">
+    <div class="head"><div class="mod" style="--c:${(GROUP[m.group] || ["#6366f1"])[0]};padding:0;border:0;box-shadow:none;animation:none"><div class="ic"><svg class="i"><use href="#i-${ICON[m.key] || "sparkles"}"/></svg></div></div>
+      <div><h3>Request ${esc(m.label)}</h3><p>${esc(m.description)}</p></div></div>
+    <label class="f">Why do you need it?<textarea id="reason" rows="3" maxlength="1000" placeholder="e.g. I'm preparing the LD reports for the Q1 purchase orders." required></textarea></label>
+    <div class="f" style="display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--muted)">For how long?
+      <div class="seg" id="dur">${DURATIONS.map(([k, t]) => `<button type="button" data-d="${k}" class="${k === dur ? "on" : ""}">${t}</button>`).join("")}</div>
+      <input type="date" id="until" hidden min="${iso(new Date(Date.now() + 86400000))}"></div>
+    ${m.approval ? `<div class="asked" style="background:color-mix(in srgb, var(--info) 9%, var(--surface))"><svg class="i sm"><use href="#i-user-check"/></svg><span><b>Your manager approves this one.</b> VIRA emails them Approve and Reject buttons (you're copied). As soon as they approve, you get access. Nothing to attach.</span></div>`
+                 : fileField("Attach a screenshot <span style=\"font-weight:400\">(optional)</span>", "For example your manager's approval. You can also paste a screenshot here.")}
+    <div class="err" id="rerr"></div>
+    <div class="acts"><button class="btn ghost" type="button" id="rc">Cancel</button><button class="btn" type="submit"><svg class="i sm"><use href="#i-send"/></svg>Send request</button></div></form></div>`;
+  if ($("fin")) wireFiles(); else picked = [];
+  const close = () => $("host").innerHTML = "";
+  $("rc").onclick = close; $("scrim").onclick = e => { if (e.target.id === "scrim") close(); };
+  $("dur").onclick = e => { const b = e.target.closest("button"); if (!b) return; dur = b.dataset.d;
+    document.querySelectorAll("#dur button").forEach(x => x.classList.toggle("on", x === b)); $("until").hidden = dur !== "date"; if (dur === "date") $("until").focus(); };
+  $("reason").focus();
+  $("rf").onsubmit = async e => {
+    e.preventDefault();
+    const until = dur === "permanent" ? "permanent" : dur === "date" ? $("until").value : iso(new Date(Date.now() + (+dur) * 86400000));
+    if (dur === "date" && !until) { $("rerr").textContent = "Pick the last day you need it."; return; }
+    const btn = e.submitter; if (btn) btn.disabled = true;
+    let msg = "Request sent to your VIRA administrator" + (picked.length ? ` with ${picked.length} attachment${picked.length > 1 ? "s" : ""}` : "");
+    try { const d = await upload("/api/web/access/requests", { module: key, reason: $("reason").value, until });   // the request and its files together
+          if (d.manager) msg = d.email === "sent" ? `Sent to your manager, ${d.manager}, for approval. You're copied on the email.` : `Sent to your manager, ${d.manager}, in Teams (the email couldn't be sent).`; }
+    catch (ex) { $("rerr").textContent = ex.message; if (btn) btn.disabled = false; return; }
+    close(); toast(msg); tab = "requests"; await load();
+  };
+}
+// ---------------------------------------------------------------- attachments (screenshots or PDFs, e.g. a manager's approval)
+const FMAX = 5 * 1024 * 1024, FOK = ["image/png", "image/jpeg", "image/gif", "image/webp", "application/pdf"];
+let picked = [];
+const fsize = n => n < 1048576 ? Math.max(1, Math.round(n / 1024)) + " KB" : (n / 1048576).toFixed(1) + " MB";
+function fileField(title, hint) {
+  picked = [];
+  return `<div class="f drop" style="display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--muted)"><span>${title}</span>
+    <label class="zone" id="zone"><span class="ic"><svg class="i"><use href="#i-paperclip"/></svg></span><span><b>Choose or drop a file</b>${esc(hint)} PNG, JPG or PDF, up to 5 MB.</span>
+      <input type="file" id="fin" multiple accept="image/png,image/jpeg,image/gif,image/webp,application/pdf"></label><div class="att" id="att"></div></div>`;
+}
+async function realType(f) {                              // what the file really is (the server checks the same way)
+  const b = new Uint8Array(await f.slice(0, 12).arrayBuffer()), at = (i, ...v) => v.every((x, j) => b[i + j] === x);
+  return at(0, 0x89, 0x50, 0x4e, 0x47) ? "image/png" : at(0, 0xff, 0xd8, 0xff) ? "image/jpeg" : at(0, 0x47, 0x49, 0x46, 0x38) ? "image/gif"
+    : at(0, 0x52, 0x49, 0x46, 0x46) && at(8, 0x57, 0x45, 0x42, 0x50) ? "image/webp" : at(0, 0x25, 0x50, 0x44, 0x46, 0x2d) ? "application/pdf" : null;
+}
+async function addPicked(list) {
+  for (const f of list) {
+    if (!FOK.includes(f.type) || !(await realType(f))) { $("rerr").textContent = `${f.name || "That file"} isn't a picture or PDF.`; continue; }
+    if (f.size > FMAX) { $("rerr").textContent = `${f.name} is larger than 5 MB.`; continue; }
+    if (picked.length >= 6) { $("rerr").textContent = "Attach at most 6 files."; break; }
+    picked.push(f.name ? f : new File([f], `screenshot-${picked.length + 1}.png`, { type: f.type })); $("rerr").textContent = "";
+  }
+  $("att").innerHTML = picked.map((f, i) => `<span class="f">${f.type.startsWith("image/") ? `<img src="${URL.createObjectURL(f)}" alt="">` : `<span class="pdf"><svg class="i sm"><use href="#i-file-text"/></svg></span>`}
+    <span>${esc(f.name)}<br><small style="color:var(--muted)">${fsize(f.size)}</small></span><button type="button" data-rm="${i}" aria-label="Remove ${esc(f.name)}"><svg class="i sm"><use href="#i-x"/></svg></button></span>`).join("");
+}
+function wireFiles() {
+  $("fin").onchange = e => { addPicked([...e.target.files]); e.target.value = ""; };
+  $("att").onclick = e => { const b = e.target.closest("[data-rm]"); if (b) { picked.splice(+b.dataset.rm, 1); addPicked([]); } };
+  const z = $("zone");
+  z.ondragover = e => { e.preventDefault(); z.classList.add("over"); }; z.ondragleave = () => z.classList.remove("over");
+  z.ondrop = e => { e.preventDefault(); z.classList.remove("over"); addPicked([...e.dataTransfer.files]); };
+  $("rf").onpaste = e => { const imgs = [...(e.clipboardData?.files || [])].filter(f => f.type.startsWith("image/")); if (imgs.length) { e.preventDefault(); addPicked(imgs); } };   // Ctrl+V a screenshot
+}
+async function upload(url, fields = {}) {
+  const fd = new FormData(); Object.entries(fields).forEach(([k, v]) => fd.append(k, v)); picked.forEach(f => fd.append("file", f, f.name));
+  const r = await fetch(url, { method: "POST", credentials: "same-origin", body: fd });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || d.error) throw new Error(d.error || (r.status === 413 ? "A file is larger than 5 MB." : "Something went wrong. Please try again."));
+  return d;
+}
+function filesHtml(files) {
+  return files.length ? `<div class="files">${files.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(x.name)}">${x.type.startsWith("image/") ? `<img src="${esc(x.url)}" alt="" loading="lazy">` : `<span class="pdf"><svg class="i sm"><use href="#i-file-text"/></svg></span>`}<span data-no-i18n>${esc(x.name)}</span></a>`).join("")}</div>` : "";
+}
+const EV = { to_manager: ["Sent to your manager", "var(--info)"], reminded: ["Reminder sent", "var(--info)"], no_manager: ["Sent to VIRA admins (no manager found)", "var(--warn)"],
+  email_failed: ["Email not sent", "var(--warn)"], submitted: ["You asked", "var(--info)"], files: ["You added files", "var(--info)"], info: ["Approval asked for", "var(--warn)"], rejected: ["Not approved", "var(--no)"],
+  approved: ["Approved", "var(--ok)"], resubmitted: ["You sent it again", "var(--accent)"], cancelled: ["Cancelled", "var(--faint)"] };
+function timelineHtml(events) {
+  if (events.length < 2) return "";
+  return `<details class="tl"><summary>History · ${events.length} steps</summary><ol>${events.map(e => { const [t, c] = EV[e.kind] || [e.kind, "var(--muted)"];
+    return `<li style="--c:${c}"><b>${t}</b> <small>${esc(e.by || "")} · ${esc(new Date(e.at).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))}</small>${e.note ? `<p data-no-i18n>${esc(e.note)}</p>` : ""}</li>`; }).join("")}</ol></details>`;
+}
+// ---------------------------------------------------------------- To approve: requests from the people you manage
+const initials = n => (n || "?").split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase();
+const forHow = r => r.until ? `until ${day(r.until)}` : "permanently";
+function drawApprove() {
+  const w = AP.waiting, done = AP.done;
+  const card = (r, i) => `<article class="appr" style="animation-delay:${i * 40}ms"><div class="av">${esc(initials(r.name))}</div>
+    <div style="min-width:0"><h4><span data-no-i18n>${esc(r.name)}</span> <span style="font-weight:400;color:var(--muted)">wants</span> <span class="chip">${esc(r.label)}</span></h4>
+      <div class="meta">${esc([r.email, r.department].filter(Boolean).join(" · "))} · asked ${esc(day(r.at))} · <b>${esc(forHow(r))}</b>${r.round > 1 ? ` · sent ${r.round} times` : ""}</div>
+      <blockquote data-no-i18n>${esc(r.reason)}</blockquote>${filesHtml(r.files)}${timelineHtml(r.events)}</div>
+    <div class="acts"><button class="btn no" type="button" data-decide="reject" data-id="${r.id}"><svg class="i sm"><use href="#i-x"/></svg>Reject</button>
+      <button class="btn ok" type="button" data-decide="approve" data-id="${r.id}"><svg class="i sm"><use href="#i-check"/></svg>Approve</button></div></article>`;
+  const ST = { approved: ["var(--ok)", "You approved"], rejected: ["var(--no)", "You rejected"], cancelled: ["var(--faint)", "Cancelled by them"] };
+  const decidedBy = r => r.by && D.me.email && r.by.toLowerCase() !== D.me.email.toLowerCase() ? (r.status === "approved" ? "Approved by an administrator" : "Rejected by an administrator") : null;
+  $("main").innerHTML = `<p style="color:var(--muted);margin:0 2px 12px">People who report to you in Microsoft 365 ask for these modules. When you approve, they get access straight away; they're told either way.</p>`
+    + (w.length ? w.map(card).join("") : `<div class="empty"><img src="/static/brand/vira-pose-thumbsup.png" alt=""><h3>Nothing waiting for you</h3><p>When someone in your team asks for a module that needs your approval, it shows up here and in your email.</p></div>`)
+    + (done.length ? `<div class="subhead">Recently decided</div><div class="panelx">${done.map(r => { const [c, t] = ST[r.status] || ["var(--muted)", r.status];
+        return `<div class="done-row"><div class="av" style="width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:12px;font-weight:750;color:#fff;background:linear-gradient(135deg,#6366f1,#8b5cf6)">${esc(initials(r.name))}</div>
+          <div class="grow"><b data-no-i18n>${esc(r.name)}</b> · ${esc(r.label)}<br><small>${r.status === "approved" ? esc(r.granted ? "until " + day(r.granted) : "permanent") + " · " : ""}${esc(r.decided ? day(r.decided) : "")}${r.note ? ` · <span data-no-i18n>“${esc(r.note)}”</span>` : ""}</small></div>
+          <span class="badge dot" style="--b:${c}">${esc(decidedBy(r) || t)}</span></div>`; }).join("")}</div>` : "");
+}
+function openDecide(id, d = "approve") {
+  const r = AP.waiting.find(x => x.id === id); if (!r) return;
+  $("host").innerHTML = `<div class="scrim" id="scrim"><form class="dialog" id="df" role="dialog" aria-label="Approve or reject">
+    <div class="head"><div class="av" style="flex:none">${esc(initials(r.name))}</div>
+      <div><h3><span data-no-i18n>${esc(r.name)}</span> wants ${esc(r.label)}</h3><p>${esc(r.description)}</p></div></div>
+    <div style="display:grid;gap:6px;font-size:13.5px"><div><span style="color:var(--muted)">Their reason:</span> <span data-no-i18n>${esc(r.reason)}</span></div>
+      <div><span style="color:var(--muted)">For how long:</span> <b>${esc(forHow(r))}</b></div></div>
+    ${filesHtml(r.files)}
+    <div class="seg2" id="dd"><button type="button" data-d="approve" class="${d === "approve" ? "on" : ""}"><svg class="i sm"><use href="#i-check"/></svg>Approve</button>
+      <button type="button" data-d="reject" class="${d === "reject" ? "on" : ""}"><svg class="i sm"><use href="#i-x"/></svg>Reject</button></div>
+    <label class="f"><span id="nlabel"></span><textarea id="dnote" rows="2" maxlength="400"></textarea></label>
+    <div class="err" id="derr"></div>
+    <div class="acts"><button class="btn ghost" type="button" id="dc">Cancel</button><button class="btn" type="submit" id="dgo"></button></div></form></div>`;
+  const set = v => { d = v; document.querySelectorAll("#dd button").forEach(b => b.classList.toggle("on", b.dataset.d === v));
+    $("nlabel").textContent = v === "approve" ? "A note for them (optional)" : "Why not? (optional, they'll see it)";
+    $("dnote").placeholder = v === "approve" ? "e.g. Approved for the Q1 reports." : "e.g. Please use the shared calculator instead.";
+    $("dgo").className = "btn " + (v === "approve" ? "ok" : "no"); $("dgo").innerHTML = v === "approve" ? `<svg class="i sm"><use href="#i-check"/></svg>Approve and give access` : `<svg class="i sm"><use href="#i-x"/></svg>Reject request`; };
+  set(d);
+  const close = () => $("host").innerHTML = "";
+  $("dc").onclick = close; $("scrim").onclick = e => { if (e.target.id === "scrim") close(); };
+  $("dd").onclick = e => { const b = e.target.closest("button"); if (b) set(b.dataset.d); };
+  $("df").onsubmit = async e => {
+    e.preventDefault(); $("dgo").disabled = true;
+    try { const res = await api(`/api/web/access/approvals/${id}`, "POST", { decision: d, note: $("dnote").value });
+      close(); toast(d === "approve" ? `${res.name} now has ${res.label}. They've been told.` : `Request rejected. ${res.name.split(" ")[0]} has been told.`); tab = "approve"; await load(); }
+    catch (ex) { $("derr").textContent = ex.message; $("dgo").disabled = false; }
+  };
+}
+// send a rejected request (or one that needs approval) again, with the approval attached; or add files while it waits
+function openResend(id, addOnly = false) {
+  const r = D.requests.find(x => x.id === id); if (!r) return;
+  const said = [...r.events].reverse().find(e => e.kind === "info" || e.kind === "rejected");
+  $("host").innerHTML = `<div class="scrim" id="scrim"><form class="dialog" id="rf" role="dialog" aria-label="${addOnly ? "Add a file" : "Send again"}">
+    <div class="head"><div><h3>${addOnly ? "Add a file to" : "Send again:"} ${esc(r.label)}</h3><p>Request #${r.id}${r.round > 1 ? ` · sent ${r.round} times` : ""} · it keeps its number and history.</p></div></div>
+    ${said && said.note && !addOnly ? `<div class="asked ${said.kind === "rejected" ? "no" : ""}"><svg class="i sm"><use href="#i-${said.kind === "rejected" ? "x" : "paperclip"}"/></svg><span><b>${esc(said.by || "Your administrator")}:</b> <span data-no-i18n>${esc(said.note)}</span></span></div>` : ""}
+    ${r.files.length ? `<div style="font-size:13px;font-weight:600;color:var(--muted)">Already attached${filesHtml(r.files)}</div>` : ""}
+    ${fileField(addOnly ? "Attach" : "Attach the approval", "A screenshot of your manager's email or Teams message is fine. You can also paste it here.")}
+    ${addOnly ? "" : `<label class="f">What changed? <textarea id="rnote" rows="2" maxlength="1000" placeholder="e.g. My line manager approved it, see the screenshot."></textarea></label>`}
+    <div class="err" id="rerr"></div>
+    <div class="acts"><button class="btn ghost" type="button" id="rc">Cancel</button><button class="btn" type="submit"><svg class="i sm"><use href="#i-${addOnly ? "paperclip" : "send"}"/></svg>${addOnly ? "Attach" : "Send again"}</button></div></form></div>`;
+  wireFiles();
+  const close = () => $("host").innerHTML = "";
+  $("rc").onclick = close; $("scrim").onclick = e => { if (e.target.id === "scrim") close(); };
+  $("rf").onsubmit = async e => {
+    e.preventDefault();
+    if (addOnly && !picked.length) { $("rerr").textContent = "Choose a file to attach."; return; }
+    if (!addOnly && !picked.length && $("rnote").value.trim().length < 5) { $("rerr").textContent = "Attach the approval, or say what changed."; return; }
+    const btn = e.submitter; if (btn) btn.disabled = true;
+    try {
+      if (addOnly) await upload(`/api/web/access/requests/${id}/files`);
+      else { const d = await upload(`/api/web/access/requests/${id}/resubmit`, { note: $("rnote").value }); if (d.manager) r.sentTo = d.manager; }
+      close(); toast(addOnly ? "File added to your request" : r.sentTo ? `Sent again to your manager, ${r.sentTo}` : "Sent again to your VIRA administrator"); tab = "requests"; await load();
+    } catch (ex) { $("rerr").textContent = ex.message; if (btn) btn.disabled = false; }
+  };
+}
+document.addEventListener("click", async e => {
+  const rs = e.target.closest("[data-resend]"); if (rs) return openResend(+rs.dataset.resend);
+  const af = e.target.closest("[data-addfile]"); if (af) return openResend(+af.dataset.addfile, true);
+  const r = e.target.closest("[data-request]"); if (r) return openRequest(r.dataset.request);
+  const ap = e.target.closest("[data-decide]"); if (ap) return openDecide(+ap.dataset.id, ap.dataset.decide);
+  const rm = e.target.closest("[data-remind]");
+  if (rm) { rm.disabled = true; try { const d = await api(`/api/web/access/requests/${rm.dataset.remind}/remind`, "POST", {}); toast(d.ok ? `Reminder sent to ${d.manager}` : `Couldn't email ${d.manager}: ${d.email}`); await load(); } catch (ex) { toast(ex.message); rm.disabled = false; } return; }
+  const c = e.target.closest("[data-cancel]");
+  if (c && confirm("Cancel this request?")) { try { await api(`/api/web/access/requests/${c.dataset.cancel}`, "DELETE"); toast("Request cancelled"); await load(); } catch (ex) { toast(ex.message); } }
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("host").innerHTML = ""; });
+load().then(() => {
+  const want = new URLSearchParams(location.search).get("request");
+  if (want) { tab = "more"; draw(); openRequest(want); }
+  const q = new URLSearchParams(location.search), ask = +q.get("approve");      // from the email to the manager
+  if (ask) { tab = "approve"; $("tabApprove").hidden = false; draw();
+    const old = AP.done.find(r => r.id === ask);
+    if (AP.waiting.some(r => r.id === ask)) openDecide(ask, q.get("d") === "reject" ? "reject" : "approve");
+    else toast(old ? `This request was already ${old.status === "cancelled" ? "cancelled" : old.status}.` : "This request isn't waiting for your approval."); }
+  const again = +new URLSearchParams(location.search).get("resubmit");          // from the email / Teams message
+  if (again && D.requests.some(r => r.id === again && ["rejected", "needs_info"].includes(r.status))) { tab = "requests"; draw(); openResend(again); }
+  else if (again) { tab = "requests"; draw(); }
+}).catch(ex => $("main").innerHTML = `<div class="empty"><h3>Couldn't load your access</h3><p>${esc(ex.message)}</p></div>`);
+</script>
+</body>
+</html>

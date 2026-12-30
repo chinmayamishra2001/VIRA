@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Approval · VIRA</title>
+<script src="/static/js/vira-ui.js?v=5"></script>
+<link rel="icon" href="/static/pwa/favicon-32.png?v=2" sizes="32x32">
+<style>
+  :root { --bg:#f5f6fb; --surface:#ffffff; --surface2:#f1f1f8; --ink:#14122a; --muted:#625f7d; --faint:#9a98b3; --line:#e8e7f3;
+          --accent:#5b5bd6; --ok:#0f9d58; --okbg:#ecfdf5; --no:#dc2626; --nobg:#fef2f2; --ol:#0a66c2; --fs:#0d9488;
+          --shadow:0 1px 2px rgba(20,18,42,.04), 0 12px 32px -16px rgba(20,18,42,.22); color-scheme: light; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg:#0b0a16; --surface:#15142a; --surface2:#1e1c36; --ink:#efeefb; --muted:#a6a3c8; --faint:#6f6c92; --line:#2a2846;
+    --accent:#8a8ffb; --ok:#34d399; --okbg:#0d2a20; --no:#f87171; --nobg:#2c1215; --ol:#60a5fa; --fs:#2dd4bf;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 14px 34px -16px rgba(0,0,0,.75); color-scheme: dark; } }
+  :root[data-theme="dark"] { --bg:#0b0a16; --surface:#15142a; --surface2:#1e1c36; --ink:#efeefb; --muted:#a6a3c8; --faint:#6f6c92; --line:#2a2846;
+    --accent:#8a8ffb; --ok:#34d399; --okbg:#0d2a20; --no:#f87171; --nobg:#2c1215; --ol:#60a5fa; --fs:#2dd4bf;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 14px 34px -16px rgba(0,0,0,.75); color-scheme: dark; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14.5px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; }
+  .i { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .i.sm { width: 14px; height: 14px; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 20px 20px 60px; }
+  button { font: inherit; }
+  /* chooser */
+  .hello { text-align: center; margin: 4vh 0 26px; }
+  .hello h1 { margin: 0 0 4px; font-size: 26px; letter-spacing: -.02em; }
+  .hello p { margin: 0; color: var(--muted); }
+  .sources { display: grid; grid-template-columns: repeat(2, minmax(0, 330px)); justify-content: center; gap: 18px; }
+  .source { display: flex; flex-direction: column; gap: 10px; padding: 24px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line);
+            box-shadow: var(--shadow); cursor: pointer; text-align: left; color: var(--ink); transition: transform .15s, border-color .15s; }
+  .source:hover, .source:focus-visible { transform: translateY(-3px); border-color: var(--c); outline: none; box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 16%, transparent), var(--shadow); }
+  .source .ic { width: 52px; height: 52px; border-radius: 15px; display: grid; place-items: center; color: #fff; background: var(--c); box-shadow: 0 12px 22px -12px var(--c); }
+  .source .ic .i { width: 26px; height: 26px; }
+  .source h2 { margin: 4px 0 0; font-size: 20px; }
+  .source p { margin: 0; color: var(--muted); font-size: 13.5px; }
+  .source .go { margin-top: 6px; font-weight: 700; color: var(--c); display: flex; align-items: center; gap: 6px; }
+  .outlook { --c: var(--ol); } .fresh { --c: var(--fs); }
+  .histlink { display: flex; justify-content: center; margin-top: 22px; }
+  /* top bar */
+  .bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .bar h1 { margin: 0; font-size: 21px; letter-spacing: -.01em; flex: 1; min-width: 160px; display: flex; align-items: center; gap: 9px; }
+  .seg { display: inline-flex; padding: 4px; border-radius: 13px; background: var(--surface); border: 1px solid var(--line); gap: 2px; }
+  .seg button { border: 0; background: transparent; color: var(--muted); padding: 7px 13px; border-radius: 9px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; font-weight: 600; }
+  .seg button.on { background: var(--accent); color: #fff; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 14px; border-radius: 11px; border: 1px solid var(--line); background: var(--surface);
+         color: var(--ink); cursor: pointer; font-weight: 600; text-decoration: none; white-space: nowrap; }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .btn.no { background: var(--no); border-color: var(--no); color: #fff; }
+  .btn.ok:hover, .btn.no:hover, .btn.primary:hover { filter: brightness(1.07); color: #fff; }
+  /* ask the requester for more information (Outlook) */
+  .btn.ask { border-color: color-mix(in srgb, #f59e0b 55%, var(--line)); color: #b45309; background: color-mix(in srgb, #f59e0b 9%, var(--surface)); }
+  .btn.ask:hover { border-color: #f59e0b; color: #92400e; }
+  :root[data-theme="dark"] .btn.ask, :root[data-theme="dark"] .rtag, :root[data-theme="dark"] .pill.clarify { color: #fbbf24; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn.ask, :root:not([data-theme="light"]) .rtag, :root:not([data-theme="light"]) .pill.clarify { color: #fbbf24; } }
+  .pill.clarify { background: color-mix(in srgb, #f59e0b 16%, transparent); color: #b45309; }
+  .rtag { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; padding: 2px 8px; border-radius: 99px; font-size: 11.5px; font-weight: 700;
+          color: #b45309; background: color-mix(in srgb, #f59e0b 15%, transparent); width: fit-content; }
+  .asked { margin: 0; padding: 10px 20px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, #f59e0b 9%, var(--surface)); font-size: 13.5px; }
+  .asked b { display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #b45309; margin-bottom: 2px; }
+  .asked span { white-space: pre-wrap; }
+  .btn:disabled { opacity: .55; cursor: default; }
+  /* filters */
+  .filters { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { border: 1px solid var(--line); background: var(--surface2); color: var(--ink); padding: 6px 12px; border-radius: 99px; cursor: pointer; font-size: 13px; font-weight: 600; }
+  .chip.on { background: color-mix(in srgb, var(--accent) 14%, transparent); border-color: var(--accent); color: var(--accent); }
+  .custom { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  input[type=date], input[type=search], select { padding: 7px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface2); color: var(--ink); font: inherit; font-size: 13.5px; }
+  .search { margin-left: auto; position: relative; flex: 1; min-width: 200px; max-width: 340px; }
+  .search .i { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--faint); }
+  .search input { width: 100%; padding-left: 32px; }
+  .meta { display: flex; align-items: center; gap: 10px; margin: 12px 2px 8px; color: var(--muted); font-size: 13px; flex-wrap: wrap; }
+  .meta b { color: var(--ink); }
+  .meta .filed { color: var(--ok); }
+  /* table */
+  .tablebox { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 700; padding: 11px 14px; background: var(--surface2);
+       border-bottom: 1px solid var(--line); white-space: nowrap; cursor: pointer; user-select: none; }
+  th.nosort { cursor: default; }
+  th .arrow { opacity: .5; font-size: 10px; margin-left: 3px; }
+  td { padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: color-mix(in srgb, var(--accent) 4%, transparent); }
+  .who { display: flex; align-items: center; gap: 10px; min-width: 190px; }
+  .av { width: 34px; height: 34px; border-radius: 11px; flex: none; display: grid; place-items: center; font-weight: 700; font-size: 13px; color: #fff; }
+  .who b { display: block; font-weight: 600; }
+  .who small, .subj small { color: var(--muted); font-size: 12px; display: block; }
+  .subj { min-width: 240px; max-width: 520px; }
+  .subj b { font-weight: 600; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-right: 6px; vertical-align: 1px; }
+  .when { white-space: nowrap; } .when small { display: block; color: var(--faint); font-size: 12px; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 99px; white-space: nowrap; }
+  .pill.approve { background: var(--okbg); color: var(--ok); } .pill.reject { background: var(--nobg); color: var(--no); }
+  .pill.outlook { background: color-mix(in srgb, var(--ol) 13%, transparent); color: var(--ol); }
+  .pill.freshservice { background: color-mix(in srgb, var(--fs) 13%, transparent); color: var(--fs); }
+  .pill.failed { background: var(--nobg); color: var(--no); } .pill.sent { background: var(--surface2); color: var(--muted); }
+  .comment { max-width: 300px; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+  .skel td div { height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--surface2), var(--line), var(--surface2)); background-size: 200% 100%; animation: sh 1.2s infinite; }
+  @keyframes sh { to { background-position: -200% 0; } }
+  .empty { padding: 46px 20px; text-align: center; color: var(--muted); }
+  .empty img { width: 96px; height: 96px; object-fit: contain; }
+  .empty b { display: block; color: var(--ink); font-size: 16px; margin: 6px 0 2px; }
+  .loadingnote { padding: 12px 16px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 8px; }
+  .spin { width: 15px; height: 15px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--accent); animation: rot .8s linear infinite; }
+  @keyframes rot { to { transform: rotate(360deg); } }
+  /* modal */
+  .modal { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px; background: rgba(12,10,30,.5); backdrop-filter: blur(3px); }
+  .sheet { width: min(900px, 100%); max-height: calc(100vh - 32px); display: flex; flex-direction: column; background: var(--surface); border-radius: 20px; border: 1px solid var(--line);
+           box-shadow: 0 30px 80px -20px rgba(0,0,0,.5); overflow: hidden; }
+  .sh { padding: 18px 20px 14px; border-bottom: 1px solid var(--line); display: flex; gap: 12px; align-items: flex-start; }
+  .sh h2 { margin: 0 0 6px; font-size: 18px; line-height: 1.3; overflow-wrap: anywhere; }
+  .sh .t { flex: 1; min-width: 0; }
+  .facts { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 13px; }
+  .facts span:nth-child(odd) { color: var(--faint); }
+  .facts span:nth-child(even) { color: var(--muted); overflow-wrap: anywhere; }
+  .x { border: 0; background: var(--surface2); color: var(--ink); width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; cursor: pointer; flex: none; }
+  /* attachments of the open email */
+  .atts { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 20px; border-bottom: 1px solid var(--line); background: var(--surface2); }
+  .att { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 6px 6px 6px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); font-size: 13px; }
+  .att .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; color: var(--ink); }
+  .att .sz { color: var(--faint); font-size: 12px; flex: none; }
+  .att a { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; color: var(--muted); flex: none; }
+  .att a:hover { background: var(--surface2); color: var(--accent); }
+  .atts .note { font-size: 12.5px; color: var(--muted); align-self: center; }
+  .bodybox { flex: 1; min-height: 220px; background: #fff; }
+  .bodybox iframe { width: 100%; height: 100%; min-height: 300px; border: 0; display: block; background: #fff; }
+  .sf { padding: 14px 20px 18px; border-top: 1px solid var(--line); background: var(--surface); }
+  .modal.readonly .sf { display: none; }
+  .ronote { display: flex; gap: 8px; align-items: center; padding: 12px 20px 14px; border-top: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: 13px; }
+  .ronote .i { color: var(--accent); flex: none; }
+  .sf label { font-size: 13px; font-weight: 600; display: block; margin-bottom: 5px; }
+  .sf textarea { width: 100%; min-height: 64px; resize: vertical; padding: 9px 12px; border-radius: 11px; border: 1px solid var(--line); background: var(--surface2); color: var(--ink); font: inherit; }
+  .sf textarea:focus { outline: none; border-color: var(--accent); }
+  .sf textarea.bad { border-color: var(--no); box-shadow: 0 0 0 3px color-mix(in srgb, var(--no) 18%, transparent); }
+  .sf .row { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+  .sf .hint { flex: 1; font-size: 12.5px; color: var(--muted); min-width: 180px; }
+  .sf .hint.err { color: var(--no); font-weight: 600; }
+  .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; z-index: 40;
+           box-shadow: var(--shadow); display: flex; gap: 8px; align-items: center; }
+  /* systems (Darwinbox, Epicor, SAP, Ivalua, Microsoft) */
+  .systems { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .sysbtn { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px 7px 8px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface);
+            color: var(--ink); cursor: pointer; font: inherit; font-size: 13.5px; font-weight: 650; box-shadow: var(--shadow); transition: border-color .15s, transform .15s; }
+  .sysbtn:hover { border-color: var(--sc, var(--accent)); transform: translateY(-1px); }
+  .sysbtn.on { border-color: var(--sc, var(--accent)); background: color-mix(in srgb, var(--sc, var(--accent)) 10%, var(--surface)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sc, var(--accent)) 16%, transparent); }
+  .sysbtn .n { min-width: 22px; padding: 1px 7px; border-radius: 99px; font-size: 12px; text-align: center; background: var(--surface2); color: var(--muted); }
+  .sysbtn.on .n { background: var(--sc, var(--accent)); color: #fff; }
+  .sysbtn.empty { opacity: .5; }
+  .logo { width: 26px; height: 26px; border-radius: 8px; flex: none; display: inline-grid; place-items: center; color: #fff; font-size: 10.5px; font-weight: 800; letter-spacing: -.02em; background: var(--sc); }
+  tr.grp td { padding: 10px 14px; background: color-mix(in srgb, var(--sc) 7%, var(--surface)); border-bottom: 1px solid var(--line); box-shadow: inset 3px 0 0 var(--sc); }
+  tr.grp td > div { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+  tr.grp small { color: var(--muted); font-weight: 600; }
+  .source .cnt { align-self: flex-start; font-size: 12.5px; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: color-mix(in srgb, var(--c) 13%, transparent); color: var(--c); }
+  .source .cnt.wait { color: var(--muted); background: var(--surface2); display: inline-flex; align-items: center; gap: 7px; }
+  .source .cnt.wait .spin { width: 12px; height: 12px; }
+  .source .tags { display: flex; flex-wrap: wrap; gap: 5px; }
+  .source .tags span { font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; color: var(--sc); background: color-mix(in srgb, var(--sc) 12%, transparent); }
+  @media (max-width: 720px) { .sources { grid-template-columns: 1fr; } .search { max-width: none; margin-left: 0; } .bar h1 { font-size: 18px; } td, th { padding: 10px; } }
+  /* phones: one card per approval, systems and date ranges on one sliding row each (every system stays, as on a computer) */
+  @media (max-width: 720px) {
+    .wrap { padding: 14px 12px 40px; }
+    .hello h1 { font-size: 24px; } .source { padding: 18px; }
+    .bar { gap: 10px; margin-bottom: 10px; } .bar h1 { min-width: 0; flex-basis: 100%; }
+    .seg { width: 100%; } .seg button { flex: 1; justify-content: center; padding: 8px 6px; font-size: 13px; }
+    .filters { padding: 10px; gap: 8px; border-radius: 14px; }
+    .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; flex: 1 1 100%; margin: 0 -10px; padding: 0 10px; }
+    .chips::-webkit-scrollbar, .systems::-webkit-scrollbar { display: none; }
+    .chip { flex: none; }
+    .custom { flex: 1 1 100%; } .custom input[type=date] { flex: 1; min-width: 0; }
+    .search { min-width: 0; flex: 1; }
+    .systems { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 10px -12px 0; padding: 2px 12px 4px; gap: 6px; }
+    .sysbtn { flex: none; padding: 6px 10px 6px 6px; font-size: 13px; box-shadow: none; }
+    .logo { width: 22px; height: 22px; font-size: 9.5px; border-radius: 7px; }
+    .meta { font-size: 12.5px; gap: 4px 8px; margin: 10px 2px 8px; }
+    .meta span:has(b[data-no-i18n]) { flex-basis: 100%; overflow-wrap: anywhere; }
+    .tablebox { border-radius: 14px; }
+    tr.grp { padding: 0 !important; } tr.grp td { padding: 9px 12px !important; }
+    tr.item { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; align-items: center; }
+    tr.item > td { display: block !important; text-align: left !important; }
+    tr.item > td::before { display: none !important; }
+    tr.item .c-who, tr.item .subj { grid-column: 1 / -1; }
+    tr.item .who { min-width: 0; }
+    tr.item .who > div { min-width: 0; } tr.item .who b, tr.item .who small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    tr.item .subj { min-width: 0; max-width: none; padding-left: 44px !important; }
+    tr.item .when { grid-column: 1; padding-left: 44px !important; font-size: 13px; }
+    tr.item .c-act { grid-column: 2; grid-row: 3; }
+    tr.item .c-act .btn { padding: 7px 12px; }
+    .comment { max-width: none; }
+    tr.skel td::before { display: none !important; } tr.skel td { padding: 6px 0 !important; } tr.skel td:nth-child(n+3) { display: none !important; }
+    #historyFilters select { flex: 1 1 40%; min-width: 0; } #historyFilters .search { flex: 1 1 100%; }
+    .modal { padding: 0; place-items: stretch; }
+    .sheet { width: 100%; max-height: none; height: 100%; border-radius: 0; border: 0; }
+    .sh { padding: calc(14px + env(safe-area-inset-top, 0px)) 14px 12px; }
+    .sf { padding: 12px 14px calc(14px + env(safe-area-inset-bottom, 0px)); }
+    .sf .row .btn { flex: 1; } .sf .hint { flex-basis: 100%; }
+  }
+</style>
+</head>
+<body data-phone-tables>
+__ICONS__
+<div class="wrap">
+
+  <!-- 1. Outlook or Freshservice -->
+  <section id="chooser">
+    <div class="hello">
+      <h1>My Approval</h1>
+      <p>Where is the approval waiting for you?</p>
+    </div>
+    <div class="sources">
+      <button class="source outlook" data-go="outlook">
+        <span class="ic"><svg class="i"><use href="#i-mail"/></svg></span>
+        <h2>Outlook</h2>
+        <p>Emails in your mailbox asking you to approve something, read or unread, that you haven't answered yet, grouped by system. Darwinbox and Epicor ones are to view: you decide them in those systems.</p>
+        <div class="tags" id="olTags" data-no-i18n></div>
+        <span class="cnt wait" id="olCount"><span class="spin"></span>Checking…</span>
+        <span class="go">Show my emails <svg class="i sm"><use href="#i-arrow-right"/></svg></span>
+      </button>
+      <button class="source fresh" data-go="freshservice">
+        <span class="ic"><svg class="i"><use href="#i-ticket"/></svg></span>
+        <h2>Freshservice</h2>
+        <p>Ticket approvals assigned to you in Freshservice that are still waiting for a decision.</p>
+        <span class="cnt wait" id="fsCount"><span class="spin"></span>Checking…</span>
+        <span class="go">Show my tickets <svg class="i sm"><use href="#i-arrow-right"/></svg></span>
+      </button>
+    </div>
+    <div class="histlink"><button class="btn" data-go="history"><svg class="i sm"><use href="#i-history"/></svg> View my approval history</button></div>
+  </section>
+
+  <!-- 2. the table -->
+  <section id="board" hidden>
+    <div class="bar">
+      <h1 id="boardTitle"></h1>
+      <div class="seg" role="tablist">
+        <button data-go="outlook"><svg class="i sm"><use href="#i-mail"/></svg> Outlook</button>
+        <button data-go="freshservice"><svg class="i sm"><use href="#i-ticket"/></svg> Freshservice</button>
+        <button data-go="history"><svg class="i sm"><use href="#i-history"/></svg> History</button>
+      </div>
+    </div>
+
+    <div class="filters" id="pendingFilters">
+      <div class="chips" id="ranges">
+        <button class="chip" data-days="1">1 day</button>
+        <button class="chip" data-days="2">2 days</button>
+        <button class="chip" data-days="5">5 days</button>
+        <button class="chip" data-days="7">1 week</button>
+        <button class="chip" data-days="custom">Custom</button>
+      </div>
+      <div class="custom" id="customBox" hidden>
+        <input type="date" id="from" aria-label="From"> <span style="color:var(--faint)">to</span> <input type="date" id="to" aria-label="To">
+        <button class="btn primary" id="applyCustom">Apply</button>
+      </div>
+      <button class="btn" id="refresh" title="Search again"><svg class="i sm"><use href="#i-rotate-ccw"/></svg></button>
+      <div class="search"><svg class="i sm"><use href="#i-search"/></svg><input type="search" id="q" placeholder="Search sender or subject…" aria-label="Search the table"></div>
+    </div>
+
+    <div class="filters" id="historyFilters" hidden>
+      <select id="hSource" aria-label="Source"><option value="">All sources</option><option value="outlook">Outlook</option><option value="freshservice">Freshservice</option></select>
+      <select id="hDecision" aria-label="Decision"><option value="">All decisions</option><option value="approve">Approved</option><option value="reject">Rejected</option><option value="clarify">Replied</option></select>
+      <div class="search"><svg class="i sm"><use href="#i-search"/></svg><input type="search" id="hq" placeholder="Search subject, requester or comment…" aria-label="Search the history"></div>
+    </div>
+
+    <div class="systems" id="systems" hidden></div>
+    <div class="meta" id="meta"></div>
+    <div class="tablebox">
+      <div class="scroll"><table><thead id="thead"></thead><tbody id="tbody" data-no-i18n></tbody></table></div>
+      <div id="pager"></div>
+      <div class="empty" id="empty" hidden><img src="/static/brand/vira-pose-thumbsup.png" alt=""><b id="emptyTitle"></b><span id="emptyText"></span></div>
+      <div class="loadingnote" id="loadingNote" hidden><span class="spin"></span><span id="loadingText"></span></div>
+    </div>
+  </section>
+</div>
+
+<!-- the email / ticket with Approve and Reject -->
+<div class="modal" id="modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="sh">
+      <div class="t"><h2 id="mTitle" data-no-i18n></h2><div class="facts" id="mFacts" data-no-i18n></div></div>
+      <a class="btn" id="mOpen" target="_blank" rel="noopener" hidden><svg class="i sm"><use href="#i-external-link"/></svg> Outlook</a>
+      <button class="x" id="mClose" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="asked" id="mAsked" hidden></div>
+    <div class="atts" id="mAtts" hidden></div>
+    <div class="bodybox"><iframe id="mBody" sandbox="allow-popups allow-popups-to-escape-sandbox" title="Message"></iframe></div>
+    <div class="ronote" id="mRo" hidden><svg class="i sm"><use href="#i-eye"/></svg><span id="mRoText"></span></div>
+    <div class="sf">
+      <label for="mComment">Comment <span style="color:var(--faint);font-weight:400" id="mNeed">(required to reject)</span></label>
+      <textarea id="mComment" maxlength="2000" placeholder="Add a note for the requester…"></textarea>
+      <div class="row">
+        <span class="hint" id="mHint"></span>
+        <button class="btn ask" id="mAsk" hidden title="Reply to the requester with your question. The email leaves this list and comes back when they reply."><svg class="i sm"><use href="#i-reply"/></svg> Reply</button>
+        <button class="btn no" id="mReject"><svg class="i sm"><use href="#i-x"/></svg> Reject</button>
+        <button class="btn ok" id="mApprove"><svg class="i sm"><use href="#i-check"/></svg> Approve</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const T = s => (window.ViraUI && ViraUI.t ? ViraUI.t(s) : s);
+const COLORS = ["#6366f1", "#0ea5e9", "#14b8a6", "#f59e0b", "#ec4899", "#8b5cf6", "#10b981", "#ef4444"];
+const color = s => COLORS[[...String(s)].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
+const initials = s => (String(s).replace(/[^\p{L}\s]/gu, "").trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("") || "?").toUpperCase();
+
+// systems that send approval mails (the server tags each mail: approvals_page.SYSTEMS)
+const SYSTEMS = [["darwinbox", "Darwinbox", "#0891b2", "DB"], ["epicor", "Epicor", "#dc2626", "EP"], ["sap", "SAP", "#2563eb", "SAP"],
+                 ["ivalua", "Ivalua", "#ea580c", "IV"], ["microsoft", "Microsoft", "#16a34a", "MS"], ["other", "Other", "#64748b", "•••"]];
+const SYS = Object.fromEntries(SYSTEMS.map(([k, name, c, short]) => [k, { name, c, short }]));
+const logo = k => `<span class="logo" style="--sc:${SYS[k].c}">${SYS[k].short}</span>`;
+let sysFilter = "";
+const pg = { page: 1 }, hpg = { page: 1 };          // the page of the approvals table and of the history table
+// lists already asked for (the web app preloads the 1-week lists when it opens; the server keeps them for a few minutes)
+const asked = {};
+function fetchList(src, qs, fresh) {
+  const k = src + "?" + qs;
+  if (fresh || !asked[k]) asked[k] = api(`/api/web/approvals/${src}?${qs}${fresh ? "&fresh=1" : ""}`).catch(e => { delete asked[k]; throw e; });
+  return asked[k];
+}
+let view = "", items = [], decisions = [], range = { days: 7 }, sort = { key: "sent", dir: -1 }, current = null, loadSeq = 0;
+
+function toast(text) {
+  const t = document.createElement("div"); t.className = "toast"; t.textContent = text; document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3200);
+}
+async function api(path, opts = {}) {
+  const r = await fetch(path, { credentials: "same-origin", ...opts, headers: opts.body ? { "Content-Type": "application/json" } : {} });
+  if (r.status === 401) { location.href = "/auth/login?next=" + encodeURIComponent(location.pathname + location.hash); throw new Error("signed out"); }
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || "Something went wrong. Please try again.");
+  return data;
+}
+function fmt(iso) {
+  if (!iso) return ["", ""];
+  const d = new Date(iso); if (isNaN(d)) return [String(iso), ""];
+  const mins = Math.round((Date.now() - d) / 60000);
+  const rel = mins < 60 ? `${Math.max(mins, 1)} min ago` : mins < 1440 ? `${Math.round(mins / 60)} h ago` : `${Math.round(mins / 1440)} d ago`;
+  return [d.toLocaleString([], { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }), rel];
+}
+
+// ---------------------------------------------------------------- navigation
+function go(to) {
+  view = to;
+  if (location.hash !== "#" + to) window.history.replaceState(null, "", "#" + to);
+  $("chooser").hidden = true; $("board").hidden = false;
+  document.querySelectorAll(".seg button").forEach(b => b.classList.toggle("on", b.dataset.go === to));
+  const titles = { outlook: ["mail", "Outlook approvals"], freshservice: ["ticket", "Freshservice approvals"], history: ["history", "Approval history"] };
+  $("boardTitle").innerHTML = `<svg class="i"><use href="#i-${titles[to][0]}"/></svg> ${esc(T(titles[to][1]))}`;
+  $("pendingFilters").hidden = to === "history"; $("historyFilters").hidden = to !== "history";
+  sort = { key: to === "history" ? "at" : "sent", dir: -1 };
+  to === "history" ? loadHistory() : loadPending();
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) go(b.dataset.go); });
+
+// ---------------------------------------------------------------- pending approvals
+const PENDING_COLS = [["sender", "Sender"], ["subject", "Mail subject"], ["sent", "Sent on"], ["", ""]];
+const FRESH_COLS = [["sender", "Requester"], ["subject", "Ticket"], ["sent", "Requested on"], ["", ""]];
+
+function head(cols) {
+  $("thead").innerHTML = "<tr>" + cols.map(([k, label]) => k
+    ? `<th data-sort="${k}">${esc(T(label))}<span class="arrow">${sort.key === k ? (sort.dir > 0 ? "▲" : "▼") : "↕"}</span></th>`
+    : `<th class="nosort"></th>`).join("") + "</tr>";
+}
+$("thead").addEventListener("click", e => {
+  const th = e.target.closest("th[data-sort]"); if (!th) return;
+  sort = { key: th.dataset.sort, dir: sort.key === th.dataset.sort ? -sort.dir : (th.dataset.sort === "sent" || th.dataset.sort === "at" ? -1 : 1) };
+  view === "history" ? renderHistory() : renderPending();
+});
+const sorted = list => [...list].sort((a, b) => String(a[sort.key] ?? "").localeCompare(String(b[sort.key] ?? ""), undefined, { sensitivity: "base" }) * sort.dir);
+
+function skeleton(n = 5) {
+  $("tbody").innerHTML = Array.from({ length: n }, () => `<tr class="skel">${"<td><div></div></td>".repeat(4)}</tr>`).join("");
+}
+async function loadPending(fresh = false) {
+  const seq = ++loadSeq, src = view;
+  head(src === "outlook" ? PENDING_COLS : FRESH_COLS);
+  document.querySelectorAll("#ranges .chip").forEach(c => c.classList.toggle("on", range.days ? String(range.days) === c.dataset.days : c.dataset.days === "custom"));
+  $("customBox").hidden = !!range.days;
+  skeleton(); $("empty").hidden = true; $("meta").textContent = ""; $("pager").innerHTML = "";
+  $("loadingText").textContent = T(src === "outlook" ? "Searching your mailbox for approvals… this can take up to a minute." : "Loading your Freshservice approvals…");
+  $("loadingNote").hidden = false; $("refresh").disabled = true;
+  const qs = range.days ? `days=${range.days}` : `start=${range.start}&end=${range.end}`;
+  try {
+    const data = await fetchList(src, qs, fresh);
+    if (seq !== loadSeq) return;
+    items = data.items || []; pg.page = 1;
+    $("meta").dataset.period = data.period || ""; $("meta").dataset.filed = data.filed || "";
+    $("meta").dataset.note = data.note || "";
+    $("meta").dataset.mailbox = data.mailbox || "";
+    renderPending();
+  } catch (err) {
+    if (seq !== loadSeq) return;
+    items = []; $("tbody").innerHTML = ""; showEmpty("Couldn't load your approvals", err.message);
+  } finally {
+    if (seq === loadSeq) { $("loadingNote").hidden = true; $("refresh").disabled = false; }
+  }
+}
+function showEmpty(title, text) { $("empty").hidden = false; $("emptyTitle").textContent = T(title); $("emptyText").textContent = text; }
+
+function renderPending() {
+  head(view === "outlook" ? PENDING_COLS : FRESH_COLS);
+  const q = $("q").value.trim().toLowerCase();
+  const matched = items.filter(it => !q || [it.sender, it.sender_email, it.subject, it.what, it.ticket_id, SYS[it.system]?.name].join(" ").toLowerCase().includes(q));
+  const grouped = view === "outlook";
+  if (grouped && sysFilter && !matched.some(it => it.system === sysFilter) && !items.some(it => it.system === sysFilter)) sysFilter = "";
+  const order = it => SYSTEMS.findIndex(([k]) => k === (SYS[it.system] ? it.system : "other"));
+  const list = sorted(matched.filter(it => !grouped || !sysFilter || it.system === sysFilter));
+  if (grouped) list.sort((a, b) => order(a) - order(b));          // stable: keeps the chosen order inside each system
+  const shown = ViraUI.page(list, pg);
+  $("systems").hidden = !grouped || !items.length;
+  if (grouped) {
+    const n = k => matched.filter(it => it.system === k).length;
+    $("systems").innerHTML = `<button class="sysbtn ${sysFilter ? "" : "on"}" data-sys=""><span class="logo" style="--sc:var(--accent)">${icon("inbox")}</span>${esc(T("All"))}<span class="n">${matched.length}</span></button>`
+      + SYSTEMS.map(([k]) => `<button class="sysbtn ${sysFilter === k ? "on" : ""} ${n(k) ? "" : "empty"}" style="--sc:${SYS[k].c}" data-sys="${k}">${logo(k)}${esc(T(SYS[k].name))}<span class="n">${n(k)}</span></button>`).join("");
+  }
+  const m = $("meta");
+  m.innerHTML = `<span><b>${list.length}</b> ${esc(T(list.length === 1 ? "approval waiting" : "approvals waiting"))}${q && list.length !== items.length ? ` (${esc(T("of"))} ${items.length})` : ""}</span>`
+    + (m.dataset.period ? `<span>· ${esc(m.dataset.period)}</span>` : "")
+    + (view === "outlook" && m.dataset.mailbox ? `<span>· ${esc(T("mailbox"))} <b data-no-i18n>${esc(m.dataset.mailbox)}</b></span>` : "")
+    + (m.dataset.filed ? `<span class="filed">· ${esc(m.dataset.filed)}</span>` : "");
+  const row = it => {
+    const [when, rel] = fmt(it.sent);
+    const sub = view === "outlook" ? (it.what && it.what !== it.subject && !it.clarify ? it.what : "") : `#${it.ticket_id}${it.job ? " · " + it.job : ""}`;
+    return `<tr class="item"><td class="c-who"><div class="who"><span class="av" style="background:${color(it.sender || it.sender_email)}">${esc(initials(it.sender || it.sender_email))}</span>
+        <div><b>${esc(it.sender || it.sender_email)}</b><small>${esc(it.sender_email)}</small></div></div></td>
+      <td class="subj">${it.unread ? '<span class="dot" title="Unread"></span>' : ""}<b>${esc(it.subject)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}${it.due ? `<small>Due: ${esc(it.due)}</small>` : ""}${it.clarify ? `<span class="rtag">↩ ${esc(T("Reply to your question"))}</span>` : ""}</td>
+      <td class="when">${esc(when)}<small>${esc(rel)}</small></td>
+      <td class="c-act" style="text-align:right"><button class="btn" data-view="${esc(it.id)}"><svg class="i sm"><use href="#i-eye"/></svg> ${esc(T("View"))}</button></td></tr>`;
+  };
+  $("tbody").innerHTML = !grouped ? shown.map(row).join("") : SYSTEMS.map(([k]) => {
+    const rows = shown.filter(it => (SYS[it.system] ? it.system : "other") === k);
+    if (!rows.length) return "";
+    const all = list.filter(it => (SYS[it.system] ? it.system : "other") === k).length;
+    return `<tr class="grp" style="--sc:${SYS[k].c}"><td colspan="4"><div>${logo(k)}${esc(T(SYS[k].name))}<small>${all} ${esc(T(all === 1 ? "approval" : "approvals"))}</small></div></td></tr>` + rows.map(row).join("");
+  }).join("");
+  ViraUI.pager($("pager"), list.length, pg, renderPending);
+  if (!list.length) showEmpty(items.length ? "No match" : "You're all caught up",
+                             items.length ? T("Nothing matches your search.") : T(m.dataset.note || "Nothing is waiting for your approval in this period."));
+  else $("empty").hidden = true;
+}
+$("q").addEventListener("input", () => { pg.page = 1; renderPending(); });
+$("systems").addEventListener("click", e => { const b = e.target.closest("[data-sys]"); if (b) { sysFilter = b.dataset.sys; pg.page = 1; renderPending(); } });
+const icon = name => `<svg class="i sm"><use href="#i-${name}"/></svg>`;
+$("ranges").addEventListener("click", e => {
+  const c = e.target.closest(".chip"); if (!c) return;
+  if (c.dataset.days === "custom") {
+    document.querySelectorAll("#ranges .chip").forEach(x => x.classList.toggle("on", x === c));
+    $("customBox").hidden = false;
+    const today = new Date().toISOString().slice(0, 10);
+    $("to").value ||= today; $("from").value ||= new Date(Date.now() - 13 * 864e5).toISOString().slice(0, 10);
+    $("from").max = $("to").max = today;
+    return;
+  }
+  range = { days: +c.dataset.days }; loadPending();
+});
+$("applyCustom").onclick = () => {
+  if (!$("from").value || !$("to").value) return toast(T("Choose both dates."));
+  const [start, end] = [$("from").value, $("to").value].sort();
+  range = { start, end }; loadPending();
+};
+$("refresh").onclick = () => loadPending(true);
+
+// ---------------------------------------------------------------- view + decide
+function frame(html, type) {
+  const body = type === "text" ? `<pre style="white-space:pre-wrap;font:14px/1.5 Segoe UI,system-ui,sans-serif">${esc(html)}</pre>` : html;
+  $("mBody").srcdoc = `<!DOCTYPE html><html><head><meta charset="utf-8"><base target="_blank">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https: data:; style-src 'unsafe-inline' https:; font-src https: data:">
+    <style>body{margin:16px 20px;font:14px/1.55 "Segoe UI",system-ui,sans-serif;color:#1f1d33;background:#fff;overflow-wrap:anywhere}img{max-width:100%;height:auto}table{max-width:100%}</style>
+    </head><body>${body || "<p style='color:#888'>(No message text)</p>"}</body></html>`;
+}
+async function openItem(id) {
+  const it = items.find(x => x.id === id); if (!it) return;
+  current = it;
+  $("mTitle").textContent = it.subject; $("mComment").value = ""; $("mComment").classList.remove("bad");
+  $("mHint").className = "hint"; $("mHint").textContent = view === "outlook" ? T("Your decision is sent to the sender as a reply.") : T("Your decision is saved on the ticket in Freshservice.");
+  $("mApprove").disabled = $("mReject").disabled = $("mAsk").disabled = false;
+  $("mAsk").hidden = view !== "outlook";                      // Freshservice has no such step
+  $("mNeed").textContent = T(view === "outlook" ? "(required to reject or to reply)" : "(required to reject)");
+  $("mAsked").hidden = !it.clarify;
+  if (it.clarify) $("mAsked").innerHTML = `<b>${esc(T("You asked"))} · ${esc(fmt(it.clarify.asked_at)[0])}</b><span>${esc(it.clarify.question)}</span>`;
+  const [when] = fmt(it.sent);
+  const facts = view === "outlook"
+    ? [["From", `${it.sender} <${it.sender_email}>`], ["Sent", when]]
+    : [["Requester", `${it.sender}${it.sender_email ? ` <${it.sender_email}>` : ""}`], ["Ticket", `#${it.ticket_id}`], ["Job", it.job], ["Location", it.location], ["Requested", when]];
+  const showFacts = f => { $("mFacts").innerHTML = f.filter(([, v]) => v && v !== "Unknown").map(([k, v]) => `<span>${esc(T(k))}</span><span>${esc(v)}</span>`).join(""); };
+  showFacts(facts);
+  $("mOpen").hidden = !it.link; if (it.link) $("mOpen").href = it.link;
+  const ro = view === "outlook" && !!it.view_only;            // Darwinbox / Epicor: view only, decided in the system itself
+  $("modal").classList.toggle("readonly", ro); $("mRo").hidden = !ro;
+  $("mRoText").textContent = it.view_only || "";
+  $("modal").hidden = false; if (!ro) $("mComment").focus(); showFiles("", []);
+  if (view === "freshservice") return frame(it.html || "", "html");
+  frame(`<p style="color:#888">${esc(T("Loading the email…"))}</p>`, "html");
+  try {
+    const m = await api(`/api/web/approvals/outlook/mail?id=${encodeURIComponent(id)}`);
+    if (current !== it) return;
+    const list = a => a.map(x => x.name ? `${x.name} <${x.email}>` : x.email).join(", ");
+    showFacts([["From", `${m.from.name} <${m.from.email}>`], ["To", list(m.to)], ["Cc", list(m.cc)], ["Sent", fmt(m.sent)[0]],
+               ["Attachments", (m.files || []).length ? String(m.files.length) : m.attachments ? T("Open the email in Outlook to see them") : ""]]);
+    showFiles(id, m.files || []);
+    if (m.link) { $("mOpen").hidden = false; $("mOpen").href = m.link; }
+    frame(m.html, m.type);
+  } catch (err) { frame(`<p style="color:#b91c1c">${esc(err.message)}</p>`, "html"); }
+}
+// attachments: View opens PDFs, pictures and text in a new tab; Download saves any file
+const fsize = n => n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : n >= 1024 ? `${Math.round(n / 1024)} KB` : `${n} B`;
+function showFiles(mailId, files) {
+  const box = $("mAtts");
+  box.hidden = !files.length;
+  const base = `/api/web/approvals/outlook/attachment?id=${encodeURIComponent(mailId)}&att=`;
+  box.innerHTML = files.map(f => {
+    const url = base + encodeURIComponent(f.id);
+    const icon = f.kind === "item" ? "mail" : (f.type || "").startsWith("image/") ? "eye" : "file-text";
+    if (f.kind === "link") return `<span class="att" title="${esc(T("A link to a shared file. Open the email in Outlook to follow it."))}"><svg class="i sm"><use href="#i-paperclip"/></svg><span class="nm">${esc(f.name)}</span></span>`;
+    return `<span class="att"><svg class="i sm"><use href="#i-${icon}"/></svg><span class="nm" title="${esc(f.name)}">${esc(f.name)}</span>`
+      + (f.size ? `<span class="sz">${fsize(f.size)}</span>` : "")
+      + (f.view ? `<a href="${url}" target="_blank" rel="noopener" title="${esc(T("View"))}" aria-label="${esc(T("View"))} ${esc(f.name)}"><svg class="i sm"><use href="#i-eye"/></svg></a>` : "")
+      + `<a href="${url}&download=1" download title="${esc(T("Download"))}" aria-label="${esc(T("Download"))} ${esc(f.name)}"><svg class="i sm"><use href="#i-download"/></svg></a></span>`;
+  }).join("");
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-view]"); if (b) openItem(b.dataset.view); });
+function closeModal() { $("modal").hidden = true; current = null; $("mBody").srcdoc = ""; showFiles("", []); }
+$("mClose").onclick = closeModal;
+$("modal").addEventListener("click", e => { if (e.target === $("modal")) closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("modal").hidden) closeModal(); });
+$("mComment").addEventListener("input", () => { $("mComment").classList.remove("bad"); if ($("mHint").classList.contains("err")) $("mHint").className = "hint"; });
+
+async function decide(decision) {
+  const it = current; if (!it) return;
+  const comment = $("mComment").value.trim();
+  if ((decision === "reject" || decision === "clarify") && !comment) {
+    $("mComment").classList.add("bad"); $("mComment").focus();
+    $("mHint").className = "hint err"; $("mHint").textContent = T(decision === "clarify" ? "Please write what you need to know." : "Please add a comment to reject.");
+    return;
+  }
+  $("mApprove").disabled = $("mReject").disabled = $("mAsk").disabled = true;
+  $("mHint").className = "hint"; $("mHint").textContent = T(decision === "approve" ? "Approving…" : decision === "clarify" ? "Sending your question…" : "Rejecting…");
+  const url = view === "outlook" ? "/api/web/approvals/outlook/decision" : `/api/web/approvals/freshservice/${it.ticket_id}/${it.approval_id}/decision`;
+  try {
+    await api(url, { method: "POST", body: JSON.stringify({ id: it.id, decision, comment, subject: it.subject, requester: it.sender || it.sender_email }) });
+    items = items.filter(x => x !== it);
+    Object.values(asked).forEach(p => p.then(d => { d.items = (d.items || []).filter(x => x.id !== it.id); }).catch(() => {}));
+    closeModal(); renderPending();
+    toast(decision === "clarify" ? T("Question sent. The email comes back here when they reply.")
+          : T(decision === "approve" ? "Approved. The requester has been told." : "Rejected. The requester has been told."));
+  } catch (err) {
+    $("mApprove").disabled = $("mReject").disabled = $("mAsk").disabled = false;
+    $("mHint").className = "hint err"; $("mHint").textContent = err.message;
+  }
+}
+$("mApprove").onclick = () => decide("approve");
+$("mReject").onclick = () => decide("reject");
+$("mAsk").onclick = () => decide("clarify");
+
+// ---------------------------------------------------------------- history
+const HISTORY_COLS = [["at", "When"], ["source", "Source"], ["subject", "Subject"], ["requester", "Requester"], ["decision", "Decision"], ["comment", "Comment"], ["ok", "Status"]];
+async function loadHistory() {
+  const seq = ++loadSeq;
+  head(HISTORY_COLS); skeleton(4); $("pager").innerHTML = ""; $("empty").hidden = true; $("meta").textContent = ""; $("loadingNote").hidden = true;
+  try {
+    const data = await api("/api/web/approvals/history");
+    if (seq !== loadSeq) return;
+    decisions = data.items || []; renderHistory();
+  } catch (err) { if (seq === loadSeq) { $("tbody").innerHTML = ""; showEmpty("Couldn't load your history", err.message); } }
+}
+function renderHistory() {
+  head(HISTORY_COLS);
+  const q = $("hq").value.trim().toLowerCase(), src = $("hSource").value, dec = $("hDecision").value;
+  const list = sorted(decisions.filter(h => (!src || h.source === src) && (!dec || h.decision === dec)
+                                       && (!q || [h.subject, h.requester, h.comment].join(" ").toLowerCase().includes(q))));
+  const ok = list.filter(h => h.ok);
+  $("meta").innerHTML = `<span><b>${list.length}</b> ${esc(T(list.length === 1 ? "decision" : "decisions"))}</span>
+    <span>· <b>${ok.filter(h => h.decision === "approve").length}</b> ${esc(T("approved"))}</span><span>· <b>${ok.filter(h => h.decision === "reject").length}</b> ${esc(T("rejected"))}</span>`
+    + (ok.some(h => h.decision === "clarify") ? `<span>· <b>${ok.filter(h => h.decision === "clarify").length}</b> ${esc(T("replied"))}</span>` : "");
+  $("tbody").innerHTML = ViraUI.page(list, hpg).map(h => {
+    const [when, rel] = fmt(h.at);
+    return `<tr><td class="when">${esc(when)}<small>${esc(rel)}${h.channel ? " · " + esc(T(h.channel === "chat" ? "in chat" : "on this page")) : ""}</small></td>
+      <td><span class="pill ${esc(h.source)}">${esc(h.source === "outlook" ? "Outlook" : "Freshservice")}</span></td>
+      <td class="subj"><b>${esc(h.subject)}</b></td>
+      <td>${esc(h.requester)}</td>
+      <td><span class="pill ${esc(h.decision)}">${h.decision === "approve" ? "✓ " + esc(T("Approved")) : h.decision === "clarify" ? "↩ " + esc(T("Replied")) : "✕ " + esc(T("Rejected"))}</span></td>
+      <td class="comment">${esc(h.comment) || '<span style="color:var(--faint)">—</span>'}</td>
+      <td>${h.ok ? `<span class="pill sent">${esc(T("Sent"))}</span>` : `<span class="pill failed" title="${esc(h.detail)}">${esc(T("Failed"))}</span>`}</td></tr>`;
+  }).join("");
+  ViraUI.pager($("pager"), list.length, hpg, renderHistory);
+  if (!list.length) showEmpty(decisions.length ? "No match" : "No decisions yet", decisions.length ? T("Nothing matches your filters.") : T("Approvals and rejections you make appear here."));
+  else $("empty").hidden = true;
+}
+["hq", "hSource", "hDecision"].forEach(id => $(id).addEventListener("input", () => { hpg.page = 1; renderHistory(); }));
+
+// ---------------------------------------------------------------- start
+const start = location.hash.slice(1);
+if (["outlook", "freshservice", "history"].includes(start)) go(start);
+// the cards on the first screen: how many are waiting (1 week), and which systems the mails come from
+function countOn(id, src, tags) {
+  fetchList(src, "days=7").then(d => {
+    const n = (d.items || []).length, el = $(id);
+    el.className = "cnt"; el.textContent = n ? `${n} ${T("waiting")} · ${T("last 7 days")}` : T("Nothing waiting · last 7 days");
+    if (tags) {
+      const seen = SYSTEMS.map(([k]) => k).filter(k => k !== "other" && d.items.some(it => it.system === k));
+      $(tags).innerHTML = (seen.length ? seen : SYSTEMS.slice(0, 5).map(([k]) => k)).map(k => `<span style="--sc:${SYS[k].c}">${SYS[k].name}</span>`).join("");
+    }
+  }).catch(() => { const el = $(id); el.className = "cnt"; el.textContent = T("Open to see them"); });
+}
+$("olTags").innerHTML = SYSTEMS.slice(0, 5).map(([k, name, c]) => `<span style="--sc:${c}">${name}</span>`).join("");
+countOn("olCount", "outlook", "olTags"); countOn("fsCount", "freshservice");
+</script>
+</body>
+</html>

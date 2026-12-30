@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Roles and permissions · VIRA</title>
+<script src="/static/js/vira-ui.js?v=5"></script>
+<link rel="icon" href="/static/pwa/favicon-32.png?v=2" sizes="32x32">
+<style>
+  :root { --bg:#f5f6fb; --surface:#ffffff; --surface2:#f1f1f8; --ink:#14122a; --muted:#625f7d; --faint:#9a98b3; --line:#e8e7f3;
+          --accent:#5b5bd6; --accent2:#8b5cf6; --ok:#0f9d58; --warn:#d97706; --info:#2563eb; --no:#dc2626; --user:#6366f1; --group:#0e9aa7; --dept:#ea580c;
+          --shadow:0 1px 2px rgba(20,18,42,.04), 0 12px 32px -16px rgba(20,18,42,.22); --ring: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent); color-scheme: light; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg:#0b0a16; --surface:#15142a; --surface2:#1e1c36; --ink:#efeefb; --muted:#a6a3c8; --faint:#6f6c92; --line:#2a2846;
+    --accent:#8a8ffb; --accent2:#b892fb; --ok:#34d399; --warn:#fbbf24; --info:#60a5fa; --no:#f87171; --user:#8a8ffb; --group:#2dd4bf; --dept:#fb923c;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 14px 34px -16px rgba(0,0,0,.75); color-scheme: dark; } }
+  :root[data-theme="dark"] { --bg:#0b0a16; --surface:#15142a; --surface2:#1e1c36; --ink:#efeefb; --muted:#a6a3c8; --faint:#6f6c92; --line:#2a2846;
+    --accent:#8a8ffb; --accent2:#b892fb; --ok:#34d399; --warn:#fbbf24; --info:#60a5fa; --no:#f87171; --user:#8a8ffb; --group:#2dd4bf; --dept:#fb923c;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 14px 34px -16px rgba(0,0,0,.75); color-scheme: dark; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; }
+  .i { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .i.sm { width: 14px; height: 14px; }
+  .shell { display: grid; grid-template-columns: 236px 1fr; min-height: 100vh; }
+  aside { position: sticky; top: 0; height: 100vh; padding: 22px 14px; border-right: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 70%, var(--bg)); display: flex; flex-direction: column; gap: 4px; }
+  .brand { display: flex; gap: 11px; align-items: center; padding: 0 8px 18px; }
+  .brand .logo { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent2)); box-shadow: 0 10px 20px -10px var(--accent); }
+  .brand b { display: block; font-size: 15px; line-height: 1.2; } .brand span { font-size: 12px; color: var(--muted); }
+  .nav button { display: flex; width: 100%; align-items: center; gap: 10px; padding: 9px 11px; border: 0; background: none; border-radius: 11px; color: var(--muted); font: inherit; font-size: 14px; cursor: pointer; text-align: left; }
+  .nav button:hover { background: var(--surface2); color: var(--ink); }
+  .nav button.on { background: var(--surface); color: var(--ink); font-weight: 650; box-shadow: var(--shadow); }
+  .nav button.on .i { color: var(--accent); }
+  .nav em { margin-left: auto; font-style: normal; font-size: 11.5px; font-weight: 700; min-width: 22px; text-align: center; padding: 1px 7px; border-radius: 99px; background: var(--surface2); color: var(--muted); }
+  .nav em.hot { background: linear-gradient(135deg, #f43f5e, #f97316); color: #fff; }
+  .nav .sh { display: none; }
+  .navlabel { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--faint); padding: 14px 11px 4px; font-weight: 700; }
+  aside .me { margin-top: auto; padding: 12px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+  aside .me a { color: var(--accent); font-weight: 600; text-decoration: none; }
+  main { padding: 26px 30px 60px; min-width: 0; max-width: 1180px; }
+  .top { display: flex; align-items: flex-end; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
+  .top h1 { margin: 0; font-size: 26px; letter-spacing: -.02em; } .top p { margin: 2px 0 0; color: var(--muted); }
+  .top .grow { flex: 1; min-width: 220px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 22px; }
+  .stat { position: relative; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; box-shadow: var(--shadow); cursor: pointer; transition: transform .18s; }
+  .stat:hover { transform: translateY(-2px); }
+  .stat::after { content: ""; position: absolute; right: -30px; top: -30px; width: 110px; height: 110px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--c) 22%, transparent), transparent 70%); }
+  .stat .ic { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; color: var(--c); background: color-mix(in srgb, var(--c) 13%, transparent); margin-bottom: 10px; }
+  .stat b { display: block; font-size: 26px; line-height: 1; letter-spacing: -.02em; } .stat span { font-size: 12.5px; color: var(--muted); }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); }
+  .note { color: var(--muted); font-size: 13.5px; margin: 0 0 14px; }
+  .bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+  .grow { flex: 1; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 15px; border-radius: 11px; border: 0; cursor: pointer; font: inherit; font-size: 13.5px; font-weight: 650;
+         color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent2)); box-shadow: 0 8px 18px -10px var(--accent); white-space: nowrap; transition: transform .15s, filter .15s; }
+  .btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+  .btn.ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--line); box-shadow: none; }
+  .btn.ok { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 8px 18px -10px #059669; }
+  .btn.danger { background: var(--surface); color: var(--no); border: 1px solid color-mix(in srgb, var(--no) 30%, var(--line)); box-shadow: none; }
+  .btn:disabled { opacity: .45; cursor: default; transform: none; filter: none; }
+  .icon-btn { width: 34px; height: 34px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: var(--muted); cursor: pointer; display: inline-grid; place-items: center; }
+  .icon-btn:hover { color: var(--ink); border-color: var(--line); background: var(--surface2); }
+  .icon-btn.del:hover { color: var(--no); }
+  input[type=text], input[type=search], input[type=date], textarea, select { width: 100%; padding: 9px 12px; border-radius: 11px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; outline: none; }
+  input:focus, textarea:focus, select:focus { border-color: var(--accent); box-shadow: var(--ring); }
+  select { width: auto; }
+  .badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px; border-radius: 99px; font-size: 12px; font-weight: 650; white-space: nowrap; color: var(--b); background: color-mix(in srgb, var(--b) 12%, transparent); }
+  .badge.dot::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 99px; font-size: 12.5px; font-weight: 600; background: color-mix(in srgb, var(--accent) 11%, transparent); color: var(--accent); }
+  .chip.mod { background: color-mix(in srgb, var(--group) 12%, transparent); color: var(--group); }
+  .chip.none { background: var(--surface2); color: var(--faint); font-weight: 500; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .av { width: 36px; height: 36px; border-radius: 12px; flex: none; display: grid; place-items: center; color: #fff; font-size: 13px; font-weight: 700;
+        background: linear-gradient(135deg, var(--c), color-mix(in srgb, var(--c) 55%, #000)); }
+  .who { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .who b { display: block; } .who small { display: block; color: var(--muted); font-size: 12.5px; overflow-wrap: anywhere; }
+  .kind { font-weight: 650; color: var(--c); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--faint); font-weight: 700; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  td { padding: 12px 16px; border-top: 1px solid var(--line); vertical-align: middle; }
+  tbody tr:first-child td { border-top: 0; }
+  tbody tr:hover td { background: color-mix(in srgb, var(--surface2) 60%, transparent); }
+  tr.expired td { opacity: .55; }
+  .empty { text-align: center; color: var(--muted); padding: 40px 16px; }
+  .empty img { width: 110px; } .empty h3 { margin: 6px 0 2px; color: var(--ink); }
+  .loading { text-align: center; color: var(--muted); padding: 50px; }
+  .seg { display: inline-flex; background: var(--surface2); border-radius: 12px; padding: 3px; gap: 2px; flex-wrap: wrap; }
+  .seg button { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 7px 13px; border-radius: 9px; font: inherit; font-size: 13.5px; color: var(--muted); cursor: pointer; }
+  .seg button.on { background: var(--surface); color: var(--ink); font-weight: 650; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .give { padding: 20px; margin-bottom: 18px; display: grid; gap: 16px; background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 5%, var(--surface)), var(--surface)); }
+  .give h3 { margin: 0; font-size: 16px; display: flex; gap: 8px; align-items: center; }
+  .step { display: grid; gap: 8px; } .step > label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .finder { position: relative; }
+  .results { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 5; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 20px 40px -16px rgba(0,0,0,.35); max-height: 300px; overflow: auto; padding: 4px; }
+  .results button { display: flex; width: 100%; text-align: left; gap: 10px; align-items: center; padding: 8px 10px; border: 0; background: none; border-radius: 10px; color: inherit; font: inherit; cursor: pointer; }
+  .results button:hover, .results button:focus { background: var(--surface2); outline: none; }
+  .results .msg { padding: 12px; color: var(--muted); font-size: 13.5px; }
+  .picked { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 1.5px solid var(--accent); border-radius: 13px; background: color-mix(in srgb, var(--accent) 6%, var(--surface)); }
+  .pick { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pick label { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 11px; cursor: pointer; font-size: 13.5px; background: var(--surface); transition: border-color .15s, background .15s; }
+  .pick label:has(input:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, var(--surface)); color: var(--accent); font-weight: 600; }
+  .pick input { accent-color: var(--accent); margin: 0; }
+  .pick .grp { width: 100%; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--faint); margin-top: 4px; }
+  .step > label .hint { text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--faint); margin-left: 6px; }
+  .link { border: 0; background: none; color: var(--accent); font: inherit; font-size: 12.5px; font-weight: 650; cursor: pointer; padding: 2px 4px; border-radius: 6px; }
+  .link:hover { text-decoration: underline; }
+  .results button.on { background: color-mix(in srgb, var(--accent) 9%, var(--surface)); }
+  .recips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .rchip { display: inline-flex; align-items: center; gap: 9px; padding: 5px 6px 5px 5px; border-radius: 14px; max-width: 340px; animation: pop .18s;
+           background: color-mix(in srgb, var(--c) 9%, var(--surface)); border: 1px solid color-mix(in srgb, var(--c) 30%, var(--line)); }
+  .rchip .av { width: 30px; height: 30px; border-radius: 10px; font-size: 11.5px; }
+  .rchip .tx { min-width: 0; line-height: 1.25; } .rchip b { display: block; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rchip small { display: block; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rchip .x { width: 26px; height: 26px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; display: grid; place-items: center; flex: none; }
+  .rchip .x:hover { background: color-mix(in srgb, var(--no) 12%, transparent); color: var(--no); }
+  .whatbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--surface2); }
+  .tabs button { display: inline-flex; align-items: center; gap: 7px; border: 0; background: none; padding: 8px 15px; border-radius: 11px; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--muted); cursor: pointer; transition: background .18s, color .18s, box-shadow .18s; }
+  .tabs button:hover { color: var(--ink); }
+  .tabs button.on { color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent2)); box-shadow: 0 8px 16px -10px var(--accent); }
+  .tabs em { font-style: normal; font-size: 11px; font-weight: 700; min-width: 20px; padding: 0 6px; line-height: 18px; border-radius: 99px; text-align: center; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
+  .tabs em:empty { display: none; } .tabs button.on em { background: rgba(255,255,255,.25); color: #fff; }
+  .wsearch { flex: 1; min-width: 180px; max-width: 280px; margin-left: auto; position: relative; }
+  .wsearch .i { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--faint); }
+  .wsearch input { padding-left: 32px; border-radius: 12px; }
+  .pick2 { display: grid; gap: 14px; max-height: 430px; overflow: auto; padding: 2px; margin: -2px; }
+  .mgrp { display: grid; gap: 8px; }
+  .mgrp .mgh { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--faint); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+  .tile { display: flex; align-items: flex-start; gap: 11px; text-align: left; padding: 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: inherit; font: inherit; cursor: pointer;
+          transition: border-color .18s, background .18s, transform .18s, box-shadow .18s; }
+  .tile:hover { transform: translateY(-1px); box-shadow: var(--shadow); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+  .tile:focus-visible { outline: none; box-shadow: var(--ring); }
+  .tile.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .tile .tic { width: 32px; height: 32px; border-radius: 10px; flex: none; display: grid; place-items: center; color: var(--c); background: color-mix(in srgb, var(--c) 13%, transparent); }
+  .tile .tx { flex: 1; min-width: 0; } .tile b { display: block; font-size: 13.5px; line-height: 1.3; }
+  .tile small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--muted); font-size: 12px; line-height: 1.4; margin-top: 2px; }
+  .tick { width: 20px; height: 20px; border-radius: 7px; flex: none; display: grid; place-items: center; border: 1.5px solid var(--line); color: transparent; transition: all .15s; }
+  .tick.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .tick .i { width: 12px; height: 12px; stroke-width: 3; }
+  .sum { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 12px; border-top: 1px dashed var(--line); }
+  .sum span { flex: 1; color: var(--muted); font-size: 13.5px; min-width: 200px; }
+  .reqs { display: grid; gap: 12px; }
+  .req { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: start; padding: 18px; animation: rise .35s both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+  .req h4 { margin: 0; font-size: 15px; } .req .meta { color: var(--muted); font-size: 13px; }
+  .req blockquote { margin: 10px 0 0; padding: 10px 14px; border-left: 3px solid var(--accent); background: var(--surface2); border-radius: 0 12px 12px 0; font-size: 14px; }
+  .req .acts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+  .card { padding: 18px; display: flex; flex-direction: column; gap: 10px; position: relative; overflow: hidden; }
+  .card::before { content: ""; position: absolute; left: 0; top: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+  .card.everyone::before { background: linear-gradient(90deg, #10b981, #22d3ee); }
+  .card h3 { margin: 0; font-size: 16px; } .card p { margin: 0; color: var(--muted); font-size: 13.5px; }
+  .card .foot { display: flex; gap: 8px; align-items: center; margin-top: auto; padding-top: 6px; }
+  .card .foot span { flex: 1; color: var(--muted); font-size: 12.5px; }
+  .grouphead { padding: 11px 18px; background: var(--surface2); font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .panel > .grouphead:first-child { border-radius: 18px 18px 0 0; }
+  .mrow { display: flex; gap: 16px; align-items: center; padding: 14px 18px; border-top: 1px solid var(--line); }
+  .mrow .tx { flex: 1; min-width: 0; } .mrow p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+  .mrow .tools { font-size: 11.5px; color: var(--faint); margin-top: 3px; }
+  .toggle { display: inline-flex; background: var(--surface2); border-radius: 11px; padding: 3px; flex: none; }
+  .toggle button { border: 0; background: none; padding: 6px 12px; border-radius: 8px; font: inherit; font-size: 13px; color: var(--muted); cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+  .toggle button.on[data-r="0"] { background: var(--surface); color: var(--ok); font-weight: 650; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .switches { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; flex: none; }
+  .toggle button.on[data-a="0"] { background: var(--surface); color: var(--muted); font-weight: 650; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .toggle button.on[data-a="1"] { background: var(--surface); color: var(--warn); font-weight: 650; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .toggle.appr.off { opacity: .45; }
+  .toggle button:disabled { cursor: default; }
+  .toggle button.on[data-r="1"] { background: var(--surface); color: var(--accent); font-weight: 650; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .scrim { position: fixed; inset: 0; background: rgba(12,10,30,.45); backdrop-filter: blur(3px); z-index: 20; display: grid; place-items: center; padding: 16px; animation: fade .2s; }
+  @keyframes fade { from { opacity: 0; } }
+  .dialog { width: min(600px, 100%); max-height: calc(100vh - 32px); overflow: auto; background: var(--surface); border-radius: 22px; padding: 22px; box-shadow: 0 40px 80px -30px rgba(0,0,0,.55); display: grid; gap: 14px; animation: pop .22s cubic-bezier(.2,.9,.3,1.2); }
+  @keyframes pop { from { transform: scale(.96); opacity: 0; } }
+  .dialog h3 { margin: 0; font-size: 18px; }
+  label.f { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .dialog .acts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 2px; }
+  .modpick { display: grid; gap: 14px; }
+  .modpick .mg { display: grid; gap: 6px; }
+  .modpick .mgh { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .modpick .mgh button { border: 0; background: none; color: var(--accent); font: inherit; font-size: 12px; text-transform: none; letter-spacing: 0; cursor: pointer; font-weight: 650; }
+  .modpick .grid2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 6px; }
+  .modpick label { display: flex; gap: 8px; align-items: flex-start; padding: 9px 11px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; font-size: 13.5px; }
+  .modpick label:has(input:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
+  .modpick input { accent-color: var(--accent); margin-top: 3px; }
+  .modpick small { display: block; color: var(--muted); font-size: 12px; }
+  .err { color: var(--no); font-size: 13.5px; min-height: 1em; }
+  .files { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .files .thumb { position: relative; width: 92px; height: 70px; padding: 0; border: 1px solid var(--line); border-radius: 11px; overflow: hidden; cursor: zoom-in; background: var(--surface2); }
+  .files .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .2s; } .files .thumb:hover img { transform: scale(1.06); }
+  .files .thumb em { position: absolute; left: 4px; bottom: 4px; font-style: normal; font-size: 10px; font-weight: 700; padding: 0 6px; border-radius: 99px; background: var(--accent); color: #fff; }
+  .files .pdf { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 11px; color: var(--ink); text-decoration: none; font-size: 13px; max-width: 240px; }
+  .files .pdf .i { color: var(--no); } .files .pdf span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .files .pdf small { display: block; color: var(--muted); font-size: 11.5px; }
+  .asked { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; padding: 9px 12px; border-radius: 12px; font-size: 13.5px; background: color-mix(in srgb, var(--warn) 10%, var(--surface)); }
+  .asked .i { color: var(--warn); margin-top: 3px; } .asked.again { background: color-mix(in srgb, var(--accent) 9%, var(--surface)); } .asked.again .i { color: var(--accent); }
+  .req.waiting { border-style: dashed; }
+  .tl { margin-top: 10px; font-size: 13px; } .tl summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+  .tl ol { list-style: none; margin: 10px 0 0; padding: 0 0 0 4px; border-left: 2px solid var(--line); }
+  .tl li { position: relative; display: flex; gap: 10px; padding: 0 0 12px 18px; }
+  .tl .dot { position: absolute; left: -12px; top: 0; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: var(--c); }
+  .tl .dot .i { width: 12px; height: 12px; } .tl small { color: var(--muted); } .tl p { margin: 2px 0 0; color: var(--ink); }
+  .scrim.lb { cursor: zoom-out; } .lb figure { margin: 0; max-width: min(1100px, 100%); text-align: center; }
+  .lb img { max-width: 100%; max-height: calc(100vh - 90px); border-radius: 14px; box-shadow: 0 30px 60px -20px rgba(0,0,0,.6); background: #fff; }
+  .lb figcaption { color: #fff; margin-top: 10px; font-size: 13.5px; } .lb figcaption a { color: #c7d2fe; }
+  .mailopt { display: flex; align-items: center; gap: 10px; padding: 11px 13px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface2); font-size: 13.5px; }
+  .mailopt input { accent-color: var(--accent); width: 17px; height: 17px; margin: 0; }
+  .mailopt span { flex: 1; } .mailopt small { display: block; color: var(--muted); font-size: 12px; }
+  .preview { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #f5f6fb; }
+  .preview .subj { padding: 9px 13px; font-size: 12.5px; color: var(--muted); background: var(--surface); border-bottom: 1px solid var(--line); }
+  .preview iframe { width: 100%; height: 420px; border: 0; display: block; background: #f5f6fb; }
+  .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 11px 18px; border-radius: 14px; font-size: 14px; z-index: 40; box-shadow: var(--shadow); animation: pop .2s; }
+  .profile { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding: 18px; }
+  @media (max-width: 900px) {
+    .shell { grid-template-columns: 1fr; grid-template-rows: auto 1fr; align-content: start; }
+    aside { position: static; height: auto; flex-direction: row; overflow-x: auto; padding: 10px; gap: 4px; border-right: 0; border-bottom: 1px solid var(--line); scrollbar-width: none; }
+    .brand, .navlabel, aside .me { display: none; }
+    aside { display: block; overflow: visible; padding: 10px 12px; }
+    .nav { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .nav button { position: relative; flex-direction: column; justify-content: flex-start; gap: 5px; padding: 9px 4px 8px; font-size: 12px; line-height: 1.2;
+                  text-align: center; white-space: normal; border: 1px solid transparent; }
+    .nav button.on { border-color: color-mix(in srgb, var(--accent) 30%, var(--line)); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+    .nav button .i { width: 21px; height: 21px; }
+    .nav em { position: absolute; top: 4px; left: calc(50% + 6px); margin: 0; min-width: 18px; padding: 0 5px; font-size: 10.5px; line-height: 17px; }
+    main { padding: 18px 14px 50px; } .stats { grid-template-columns: repeat(2, 1fr); }
+    .req { grid-template-columns: auto 1fr; } .req .acts { grid-column: 1 / -1; justify-content: flex-start; }
+    .hide-sm { display: none; } td, th { padding: 10px; } .mrow { flex-wrap: wrap; } .mrow .tx { flex-basis: 100%; } .switches { width: 100%; align-items: stretch; } .switches .toggle { display: flex; } .switches .toggle button { flex: 1; justify-content: center; }
+  }
+  @media (max-width: 640px) {
+    .nav { grid-template-columns: repeat(4, 1fr); }
+    .nav .lg { display: none; } .nav .sh { display: inline; }
+  }
+  /* phones: every table becomes a list of cards (who first, then the details and buttons wrap underneath) */
+  @media (max-width: 640px) {
+    table, tbody, tr, td { display: block; }
+    thead { display: none; }
+    tr { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 13px 14px; border-top: 1px solid var(--line); }
+    tbody tr:first-child { border-top: 0; }
+    td { border: 0; padding: 0; min-width: 0; max-width: 100%; }
+    td:first-child { flex-basis: 100%; }
+    td:last-child:not(:first-child) { margin-left: auto; }
+    td:empty { display: none; }
+    .acts { flex-wrap: wrap; } .req .acts .btn { flex: 1 1 auto; justify-content: center; }
+    .stats { gap: 10px; } h1 { font-size: 26px; }
+  }
+</style>
+</head>
+<body>
+__ICONS__
+<div class="shell">
+  <aside>
+    <div class="brand"><div class="logo"><svg class="i"><use href="#i-shield-check"/></svg></div><div><b>Access control</b><span>VIRA administration</span></div></div>
+    <div class="nav" id="nav">
+      <div class="navlabel">Manage</div>
+      <button type="button" data-tab="requests"><svg class="i"><use href="#i-inbox"/></svg><span class="lg">Requests</span><span class="sh">Requests</span> <em id="nReq">0</em></button>
+      <button type="button" data-tab="access"><svg class="i"><use href="#i-users"/></svg><span class="lg">Who has access</span><span class="sh">Access</span> <em id="nAccess">0</em></button>
+      <button type="button" data-tab="roles"><svg class="i"><use href="#i-key-round"/></svg><span class="lg">Roles</span><span class="sh">Roles</span> <em id="nRoles">0</em></button>
+      <button type="button" data-tab="modules"><svg class="i"><use href="#i-lock"/></svg><span class="lg">Modules</span><span class="sh">Modules</span> <em id="nLocked">0</em></button>
+      <div class="navlabel">Review</div>
+      <button type="button" data-tab="check"><svg class="i"><use href="#i-user-check"/></svg><span class="lg">Check a person</span><span class="sh">Check</span></button>
+      <button type="button" data-tab="log"><svg class="i"><use href="#i-shield-check"/></svg><span class="lg">Access log</span><span class="sh">Log</span></button>
+      <button type="button" data-tab="history"><svg class="i"><use href="#i-history"/></svg><span class="lg">Change history</span><span class="sh">History</span></button>
+    </div>
+    <div class="me">Everything here is saved in the database and every change is recorded.<br><a href="/access">See my own access →</a><br><a href="/admin/external">External screen and blocked words →</a><br><a href="/admin/access-requests">Access request types →</a></div>
+  </aside>
+  <main>
+    <div class="top"><div class="grow"><h1 id="title">Roles and permissions</h1><p id="subtitle">Decide who can use each part of VIRA.</p></div></div>
+    <div class="stats" id="stats"></div>
+    <div id="main"><div class="loading">Loading…</div></div>
+  </main>
+</div>
+<div id="host"></div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+try { const t = localStorage.getItem("vira_theme"); if (t && t !== "system") document.documentElement.dataset.theme = t; } catch {}
+const KINDS = { user: { label: "Person", ic: "user", c: "var(--user)" }, group: { label: "Group", ic: "users", c: "var(--group)" }, department: { label: "Department", ic: "building-2", c: "var(--dept)" } };
+const TITLES = { requests: ["Access requests", "People asking for a module. Approve permanently or until a date, or reject."],
+  access: ["Who has access", "Give roles or single modules to people, groups and departments, permanently or for a while."],
+  roles: ["Roles", "A role is a named set of modules. Give roles instead of modules one by one."],
+  modules: ["Modules", "Open a module to everyone, or lock it to people who have been given access."],
+  check: ["Check a person", "What someone can use, and exactly where it comes from."],
+  log: ["Access log", "Every time someone used, or tried to use, a module."], history: ["Change history", "Every change to roles, access and requests."] };
+const initials = n => String(n || "?").split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase();
+const when = iso => iso ? new Date(iso).toLocaleString([], { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+const day = iso => new Date(iso).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
+const daysLeft = iso => { const a = new Date(iso), b = new Date(); return Math.round((new Date(a.getFullYear(), a.getMonth(), a.getDate()) - new Date(b.getFullYear(), b.getMonth(), b.getDate())) / 86400000); };   // calendar days
+const isoDay = d => d.toISOString().slice(0, 10);
+const ASKED = (location.hash || "").slice(1);   // a tab named in the link wins over "open on Requests"
+let S = null, tab = ASKED || "access";
+
+function toast(text) { const t = document.createElement("div"); t.className = "toast"; t.textContent = text; document.body.appendChild(t); setTimeout(() => t.remove(), 2800); }
+async function api(path, method = "GET", body) {
+  const resp = await fetch(path, { method, credentials: "same-origin", headers: body ? { "Content-Type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined });
+  if (resp.status === 401) { location.href = "/auth/login?next=/admin/access"; throw new Error("signed out"); }
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok || data.error) throw new Error(data.error || "Something went wrong. Please try again.");
+  return data;
+}
+const roleName = id => (S.roles.find(r => r.id === id) || {}).name || "Deleted role";
+const modLabel = key => (S.modules.find(m => m.key === key) || {}).label || key;
+const groups = () => { const out = new Map(); S.modules.forEach(m => { if (!out.has(m.group)) out.set(m.group, []); out.get(m.group).push(m); }); return [...out]; };
+const permChips = perms => perms.length ? perms.map(p => `<span class="chip">${esc(modLabel(p))}</span>`).join("") : `<span class="chip none">No modules yet</span>`;
+const avatar = (type, name) => `<div class="av" style="--c:${KINDS[type].c}">${type === "user" ? esc(initials(name)) : `<svg class="i sm"><use href="#i-${KINDS[type].ic}"/></svg>`}</div>`;
+function duration(expires, expired) {
+  if (!expires) return `<span class="badge" style="--b:var(--ok)">Permanent</span>`;
+  if (expired) return `<span class="badge" style="--b:var(--faint)">Ended ${esc(day(expires))}</span>`;
+  const n = daysLeft(expires);
+  return `<span class="badge dot" style="--b:${n <= 7 ? "var(--no)" : "var(--warn)"}">${n <= 1 ? "Ends today" : n <= 14 ? `Ends in ${n} days` : "Until " + esc(day(expires))}</span>`;
+}
+const entries = () => [...S.assignments.map(a => ({ ...a, what: "role", label: roleName(a.role) })), ...S.grants.map(g => ({ ...g, what: "module", label: modLabel(g.module) }))];
+
+async function load() {
+  S = await api("/api/admin/access");
+  const live = entries().filter(e => !e.expired), pending = S.requests.filter(r => r.status === "pending");
+  const soon = live.filter(e => e.expires && daysLeft(e.expires) <= 7), locked = S.modules.filter(m => m.restricted);
+  $("nReq").textContent = pending.length; $("nReq").classList.toggle("hot", pending.length > 0);
+  $("nAccess").textContent = live.length; $("nRoles").textContent = S.roles.length; $("nLocked").textContent = locked.length;
+  $("stats").innerHTML = [["inbox", "#f43f5e", pending.length, "Requests waiting", "requests"], ["users", "#6366f1", live.length, "Access given", "access"],
+    ["clock", "#d97706", soon.length, "Temporary, ending within 7 days", "access"], ["lock", "#0e9aa7", `${locked.length}/${S.modules.length}`, "Modules locked", "modules"]]
+    .map(([ic, c, n, t, go]) => `<div class="stat" style="--c:${c}" data-go="${go}"><div class="ic"><svg class="i"><use href="#i-${ic}"/></svg></div><b>${n}</b><span>${t}</span></div>`).join("");
+  draw();
+}
+function draw() {
+  if (!TITLES[tab]) tab = "access";
+  history.replaceState(null, "", "#" + tab);
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
+  $("title").textContent = TITLES[tab][0]; $("subtitle").textContent = TITLES[tab][1];
+  $("main").onclick = null;
+  ({ requests: drawRequests, access: drawAccess, roles: drawRoles, modules: drawModules, check: drawCheck, log: drawLog, history: drawHistory })[tab]();
+}
+$("nav").onclick = e => { const b = e.target.closest("button"); if (b) { tab = b.dataset.tab; draw(); } };
+$("stats").onclick = e => { const s = e.target.closest("[data-go]"); if (s) { tab = s.dataset.go; draw(); } };
+
+// ---------------------------------------------------------------- duration picker (shared)
+const DURS = [["permanent", "Permanent"], ["7", "1 week"], ["30", "1 month"], ["90", "3 months"], ["date", "Until…"]];
+function durPicker(id, initial) {
+  const start = initial ? "date" : "permanent";
+  return `<div class="seg" id="${id}" data-v="${start}">${DURS.map(([k, t]) => `<button type="button" data-d="${k}" class="${k === start ? "on" : ""}">${t}</button>`).join("")}</div>
+    <input type="date" id="${id}Date" ${start === "date" ? "" : "hidden"} value="${initial ? isoDay(new Date(initial)) : ""}" min="${isoDay(new Date(Date.now() + 86400000))}" style="max-width:220px">`;
+}
+function wireDur(id) {
+  $(id).onclick = e => { const b = e.target.closest("button"); if (!b) return; $(id).dataset.v = b.dataset.d;
+    $(id).querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); $(id + "Date").hidden = b.dataset.d !== "date"; if (b.dataset.d === "date") $(id + "Date").focus(); };
+}
+function durValue(id) {
+  const v = $(id).dataset.v;
+  if (v === "permanent") return "permanent";
+  if (v === "date") { if (!$(id + "Date").value) throw new Error("Pick the last day of access."); return $(id + "Date").value; }
+  return isoDay(new Date(Date.now() + (+v) * 86400000));
+}
+const durText = id => { const v = $(id).dataset.v; return v === "permanent" ? "permanently" : v === "date" ? ($(id + "Date").value ? "until " + day($(id + "Date").value) : "until a date") : "for " + DURS.find(d => d[0] === v)[1]; };
+
+// ---------------------------------------------------------------- requests
+const ord = n => n + ({ 1: "st", 2: "nd", 3: "rd" }[n % 10 > 3 || [11, 12, 13].includes(n % 100) ? 0 : n % 10] || "th");
+const fsize = n => n < 1024 * 1024 ? Math.max(1, Math.round(n / 1024)) + " KB" : (n / 1048576).toFixed(1) + " MB";
+// attachments: screenshots shown as thumbnails (click to enlarge), PDFs as files
+function filesHtml(files) {
+  if (!files.length) return "";
+  return `<div class="files">${files.map(x => x.type.startsWith("image/")
+    ? `<button type="button" class="thumb" data-img="${esc(x.url)}" data-name="${esc(x.name)}" title="${esc(x.name)} · ${fsize(x.size)}${x.round > 1 ? " · sent with round " + x.round : ""}"><img src="${esc(x.url)}" alt="${esc(x.name)}" loading="lazy">${x.round > 1 ? `<em>Round ${x.round}</em>` : ""}</button>`
+    : `<a class="pdf" href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(x.name)}"><svg class="i"><use href="#i-file-text"/></svg><span>${esc(x.name)}<small>${fsize(x.size)}${x.round > 1 ? " · round " + x.round : ""}</small></span></a>`).join("")}</div>`;
+}
+const EV = { to_manager: ["Emailed their manager", "var(--info)", "user-check"], reminded: ["Reminded their manager", "var(--info)", "bell"],
+  no_manager: ["No manager in Microsoft 365", "var(--warn)", "user-check"], email_failed: ["Email not sent", "var(--warn)", "mail"], submitted: ["Asked", "var(--info)", "send"], files: ["Added files", "var(--info)", "paperclip"], info: ["Asked for approval", "var(--warn)", "paperclip"],
+  rejected: ["Rejected", "var(--no)", "x"], approved: ["Approved", "var(--ok)", "check"], resubmitted: ["Sent again", "var(--accent)", "rotate-ccw"], cancelled: ["Cancelled", "var(--faint)", "x"] };
+function timelineHtml(events) {
+  if (events.length < 2) return "";
+  return `<details class="tl"><summary>History · ${events.length} steps</summary><ol>${events.map(e => { const [t, c, ic] = EV[e.kind] || [e.kind, "var(--muted)", "history"];
+    return `<li style="--c:${c}"><span class="dot"><svg class="i sm"><use href="#i-${ic}"/></svg></span><div><b>${t}</b> <small>${esc(e.by || "")} · ${esc(when(e.at))}</small>${e.note ? `<p>${esc(e.note)}</p>` : ""}</div></li>`; }).join("")}</ol></details>`;
+}
+function reqCard(r, i) {
+  const waiting = r.status === "needs_info", mgr = r.status === "manager", last = [...r.events].reverse().find(e => e.kind === "resubmitted"), asked = [...r.events].reverse().find(e => e.kind === "info" || e.kind === "rejected");
+  return `<article class="panel req ${waiting ? "waiting" : ""}" style="animation-delay:${i * 40}ms">${avatar("user", r.name)}
+    <div style="min-width:0"><h4>${esc(r.name)} <span style="font-weight:400;color:var(--muted)">wants</span> <span class="chip">${esc(modLabel(r.module))}</span>
+        ${r.round > 1 ? `<span class="badge" style="--b:var(--accent)"><svg class="i sm"><use href="#i-rotate-ccw"/></svg>Sent ${ord(r.round)} time</span>` : ""}
+        ${r.files.length ? `<span class="badge" style="--b:var(--info)"><svg class="i sm"><use href="#i-paperclip"/></svg>${r.files.length}</span>` : ""}
+        ${(S.modules.find(m => m.key === r.module) || {}).approval && !mgr ? `<span class="badge" style="--b:var(--accent)" title="${r.manager ? "Their manager decided or it was sent back to you" : "No manager is set for them in Microsoft 365, so you decide"}"><svg class="i sm"><use href="#i-user-check"/></svg>Manager approval module</span>` : ""}</h4>
+      <div class="meta">${esc([r.email, r.department].filter(Boolean).join(" · "))} · asked ${esc(when(r.at))} · ${r.until ? "until " + esc(day(r.until)) : "permanently"}</div>
+      <blockquote>${esc(r.reason)}</blockquote>
+      ${mgr ? `<div class="asked" style="background:color-mix(in srgb, var(--info) 9%, var(--surface))"><svg class="i sm"><use href="#i-user-check"/></svg><span><b>Waiting for their manager, ${esc(r.manager ? r.manager.name : "")}</b>${r.manager ? ` · ${esc(r.manager.email)}` : ""}. Their approval gives access straight away; you can still decide here if needed.</span></div>` : ""}
+      ${waiting ? `<div class="asked"><svg class="i sm"><use href="#i-clock"/></svg><span><b>Waiting for ${esc(r.name.split(" ")[0])}</b> · you asked: ${esc(r.note || "")}</span></div>` : ""}
+      ${!waiting && last ? `<div class="asked again"><svg class="i sm"><use href="#i-rotate-ccw"/></svg><span><b>Sent again ${esc(when(last.at))}</b>${asked ? ` after “${esc(asked.note || EV[asked.kind][0])}”` : ""}${last.note ? ` · ${esc(last.note)}` : ""}</span></div>` : ""}
+      ${filesHtml(r.files)}${timelineHtml(r.events)}</div>
+    <div class="acts"><button class="btn danger" type="button" data-reject="${r.id}"><svg class="i sm"><use href="#i-x"/></svg>Reject</button>
+      ${waiting || mgr ? "" : `<button class="btn ghost" type="button" data-info="${r.id}"><svg class="i sm"><use href="#i-paperclip"/></svg>Ask for approval</button>`}
+      <button class="btn ok" type="button" data-approve="${r.id}"><svg class="i sm"><use href="#i-check"/></svg>Approve</button></div></article>`;
+}
+function drawRequests() {
+  const pending = S.requests.filter(r => r.status === "pending"), waiting = S.requests.filter(r => r.status === "needs_info"), managers = S.requests.filter(r => r.status === "manager");
+  const done = S.requests.filter(r => !["pending", "needs_info", "manager"].includes(r.status)).slice(0, 30);
+  const ST = { approved: ["var(--ok)", "Approved"], rejected: ["var(--no)", "Rejected"], cancelled: ["var(--faint)", "Cancelled"] };
+  const head = t => `<h3 style="margin:26px 2px 10px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)">${t}</h3>`;
+  $("main").innerHTML = (pending.length ? `<div class="reqs">${pending.map(reqCard).join("")}</div>`
+    : `<div class="panel empty"><img src="/static/brand/vira-pose-thumbsup.png" alt=""><h3>All caught up</h3><p>No one is waiting for a decision right now.</p></div>`)
+    + (managers.length ? head("Waiting for a manager") + `<div class="reqs">${managers.map(reqCard).join("")}</div>` : "")
+    + (waiting.length ? head("Waiting for the requester") + `<div class="reqs">${waiting.map(reqCard).join("")}</div>` : "")
+    + (done.length ? head("Recent decisions") + `<div class="panel"><table><tbody>${done.map(r => `<tr><td><div class="who">${avatar("user", r.name)}<div><b>${esc(r.name)}</b><small>${esc(modLabel(r.module))}${r.round > 1 ? ` · sent ${r.round} times` : ""}${r.files.length ? ` · ${r.files.length} file${r.files.length > 1 ? "s" : ""}` : ""}</small></div></div></td>
+        <td><span class="badge dot" style="--b:${ST[r.status][0]}">${ST[r.status][1]}</span>${r.status === "approved" ? ` <small style="color:var(--muted)">${r.granted ? "until " + esc(day(r.granted)) : "permanent"}</small>` : ""}
+          ${r.emailed ? `<span class="badge" style="--b:${r.emailed === "sent" ? "var(--info)" : "var(--warn)"}" title="${esc(r.emailed)}"><svg class="i sm"><use href="#i-mail"/></svg>${r.emailed === "sent" ? "Emailed" : "Email not sent"}</span>` : ""}</td>
+        <td class="hide-sm"><small style="color:var(--muted)">${esc(r.by || "")}<br>${esc(when(r.decided))}</small></td></tr>`).join("")}</tbody></table></div>` : "");
+  $("main").onclick = e => {
+    const a = e.target.closest("[data-approve]"), r = e.target.closest("[data-reject]"), q = e.target.closest("[data-info]"), t = e.target.closest("[data-img]");
+    if (a) decide(S.requests.find(x => x.id === +a.dataset.approve), "approve");
+    if (r) decide(S.requests.find(x => x.id === +r.dataset.reject), "reject");
+    if (q) decide(S.requests.find(x => x.id === +q.dataset.info), "info");
+    if (t) lightbox(t.dataset.img, t.dataset.name);
+  };
+}
+function lightbox(url, name) {
+  $("host").innerHTML = `<div class="scrim lb" id="scrim"><figure><img src="${esc(url)}" alt="${esc(name)}"><figcaption>${esc(name)} · <a href="${esc(url)}" target="_blank" rel="noopener">Open full size</a></figcaption></figure></div>`;
+  $("scrim").onclick = e => { if (e.target.tagName !== "A") $("host").innerHTML = ""; };
+}
+function decide(req, decision) {
+  const approve = decision === "approve", info = decision === "info";
+  const T = { approve: ["Approve", "ok", "Message to them (optional)", "e.g. Approved for the Q1 audit. Please don't share exports outside Procurement."],
+    reject: ["Reject", "danger", "Why not? (shown to them)", "e.g. Please get your line manager's approval and send this request again."],
+    info: ["Ask for approval", "", "What do they need to send?", "e.g. Please attach a screenshot of your line manager's approval (email or Teams message)."] }[decision];
+  $("host").innerHTML = `<div class="scrim" id="scrim"><form class="dialog" id="df" role="dialog">
+    <div class="who">${avatar("user", req.name)}<div><h3>${T[0]} · ${esc(modLabel(req.module))}</h3><small>for ${esc(req.name)} · asked ${req.until ? "until " + esc(day(req.until)) : "permanently"}${req.files.length ? ` · ${req.files.length} attachment${req.files.length > 1 ? "s" : ""}` : ""}</small></div></div>
+    ${info ? `<p class="note" style="margin:0">The request stays open. ${esc(req.name.split(" ")[0])} attaches what you ask for and sends it back, with the same request number and history.</p>
+      <div class="chips" id="quick">${["Please attach a screenshot of your line manager's approval.", "Please attach your manager's approval email (screenshot or PDF).", "Please tell us which project or client this is for."].map(t => `<button type="button" class="chip" data-t="${esc(t)}" style="border:0;cursor:pointer">${esc(t)}</button>`).join("")}</div>` : ""}
+    ${req.files.length ? filesHtml(req.files) : ""}
+    ${approve ? `<div class="step"><label>How long?</label>${durPicker("ddur", req.until)}</div>` : ""}
+    <label class="f">${T[2]}<textarea id="dnote" rows="3" maxlength="400" placeholder="${esc(T[3])}" ${info ? "required" : ""}></textarea></label>
+    <label class="mailopt"><input type="checkbox" id="dmail" ${req.email ? "checked" : "disabled"}><span><b>Email ${esc(req.name.split(" ")[0])} ${info ? "what's needed" : "the decision"}</b>
+      <small>${req.email ? `A personal email to ${esc(req.email)} with all the details, your message and ${info || !approve ? "a button to attach it and send the request again" : "a link back to VIRA"}.` : "No email address is known for this person."}</small></span>
+      <button class="btn ghost" type="button" id="dprev" ${req.email ? "" : "disabled"}><svg class="i sm"><use href="#i-eye"/></svg>Preview</button></label>
+    <div class="preview" id="pv" hidden><div class="subj" id="pvs"></div><iframe id="pvf" title="Email preview" sandbox></iframe></div>
+    <div class="err" id="derr"></div>
+    <div class="acts"><button class="btn ghost" type="button" id="dc">Cancel</button><button class="btn ${T[1]}" type="submit">${T[0]}</button></div></form></div>`;
+  if (approve) wireDur("ddur");
+  const close = () => $("host").innerHTML = "";
+  $("dc").onclick = close; $("scrim").onclick = e => { if (e.target.id === "scrim") close(); };
+  if ($("quick")) $("quick").onclick = e => { const b = e.target.closest("[data-t]"); if (b) { $("dnote").value = b.dataset.t; live(); } };
+  $("df").addEventListener("click", e => { const t = e.target.closest("[data-img]"); if (t) window.open(t.dataset.img, "_blank", "noopener"); });
+  const body = () => { const b = { note: $("dnote").value, email: $("dmail").checked }; if (approve) b.until = durValue("ddur"); return b; };
+  let timer;
+  const preview = async () => {
+    try { const p = await api(`/api/admin/requests/${req.id}/${decision}/preview`, "POST", body());
+      $("pvs").innerHTML = `<b>${esc(p.subject)}</b><br>From ${esc(p.from)} · to ${esc(p.to)}`; $("pvf").srcdoc = p.html; $("pv").hidden = false; $("derr").textContent = "";
+    } catch (ex) { $("derr").textContent = ex.message; }
+  };
+  $("dprev").onclick = () => { if (!$("pv").hidden) { $("pv").hidden = true; return; } preview(); };
+  const live = () => { if (!$("pv").hidden) { clearTimeout(timer); timer = setTimeout(preview, 400); } };   // the preview follows what you type
+  $("dnote").oninput = live; $("df").addEventListener("click", e => { if (e.target.closest("#ddur")) live(); }); $("df").addEventListener("change", live);
+  $("df").onsubmit = async e => {
+    e.preventDefault();
+    const btn = e.submitter; if (btn) btn.disabled = true;
+    try {
+      const r = await api(`/api/admin/requests/${req.id}/${decision}`, "POST", body());
+      const mail = r.email === "sent" ? " · email sent" : r.email ? " · email " + r.email.split(":")[0] : "";
+      close(); toast((approve ? `${req.name} now has ${modLabel(req.module)}` : info ? `Asked ${req.name.split(" ")[0]} for approval` : "Request rejected") + mail); await load();
+    } catch (ex) { $("derr").textContent = ex.message; if (btn) btn.disabled = false; }
+  };
+}
+
+// ---------------------------------------------------------------- who has access
+let giveKind = "user", giveWhat = "roles", accFilter = "live", whatQ = "";
+const accPg = { page: 1 }, logPg = { page: 1 }, auditPg = { page: 1 };   // pages of the access list, access log and change history
+let picked = [];                                  // recipients: { type, key, name, detail }, any mix of people, groups, departments
+const sel = { roles: new Set(), modules: new Set() };   // what to give: kept while switching between Roles and Single modules
+const pickKey = p => `${p.type}:${p.key}`;
+function drawAccess() {
+  $("main").innerHTML = `
+    <section class="panel give">
+      <h3><svg class="i"><use href="#i-plus"/></svg>Give access</h3>
+      <div class="step"><label>1 · To whom <span class="hint">add as many people, groups and departments as you need</span></label>
+        <div class="seg" id="kinds">${Object.entries(KINDS).map(([k, v]) => `<button type="button" data-k="${k}" class="${k === giveKind ? "on" : ""}"><svg class="i sm"><use href="#i-${v.ic}"/></svg>${v.label}</button>`).join("")}</div>
+        <div class="finder" id="finder"></div>
+        <div class="recips" id="recips"></div></div>
+      <div class="step"><label>2 · What <span class="hint">pick roles, single modules, or both</span></label>
+        <div class="whatbar">
+          <div class="tabs" id="what">
+            <button type="button" data-w="roles" class="${giveWhat === "roles" ? "on" : ""}"><svg class="i sm"><use href="#i-key-round"/></svg>Roles<em id="nSelRoles"></em></button>
+            <button type="button" data-w="modules" class="${giveWhat === "modules" ? "on" : ""}"><svg class="i sm"><use href="#i-lock"/></svg>Single modules<em id="nSelMods"></em></button>
+          </div>
+          <div class="wsearch"><svg class="i sm"><use href="#i-search"/></svg><input type="search" id="wq" placeholder="Filter…" value="${esc(whatQ)}"></div>
+        </div>
+        <div class="pick2" id="pick"></div></div>
+      <div class="step"><label>3 · How long</label>${durPicker("gdur")}</div>
+      <div class="sum"><span id="gsum">Choose who, then what to give.</span><span class="err" id="giveErr" style="flex:0 1 auto"></span>
+        <button class="btn" type="button" id="giveBtn" disabled><svg class="i sm"><use href="#i-check"/></svg>Give access</button></div>
+    </section>
+    <div class="bar"><input type="search" id="flt" placeholder="Filter by name, role, module or type…" style="max-width:340px">
+      <div class="seg" id="af">${[["live", "Active"], ["temp", "Temporary"], ["expired", "Ended"], ["all", "All"]].map(([k, t]) => `<button type="button" data-f="${k}" class="${k === accFilter ? "on" : ""}">${t}</button>`).join("")}</div></div>
+    <div class="panel" id="list"></div>`;
+  $("kinds").onclick = e => { const b = e.target.closest("button"); if (b) { giveKind = b.dataset.k; document.querySelectorAll("#kinds button").forEach(x => x.classList.toggle("on", x === b)); drawFinder(); $("who").focus(); } };
+  $("what").onclick = e => { const b = e.target.closest("button"); if (b) { giveWhat = b.dataset.w; document.querySelectorAll("#what button").forEach(x => x.classList.toggle("on", x === b)); drawPick(); } };
+  $("wq").oninput = e => { whatQ = e.target.value.trim().toLowerCase(); drawPick(); };
+  $("af").onclick = e => { const b = e.target.closest("button"); if (b) { accFilter = b.dataset.f; accPg.page = 1; document.querySelectorAll("#af button").forEach(x => x.classList.toggle("on", x === b)); drawList(); } };
+  wireDur("gdur"); $("gdur").addEventListener("click", updateGive); $("gdurDate").oninput = updateGive;
+  drawFinder(); drawRecips(); drawPick();
+  $("giveBtn").onclick = give;
+  $("flt").oninput = () => { accPg.page = 1; drawList(); };
+  drawList();
+}
+const tick = on => `<span class="tick ${on ? "on" : ""}"><svg class="i sm"><use href="#i-check"/></svg></span>`;
+function drawPick() {
+  const q = whatQ, match = (...t) => !q || t.join(" ").toLowerCase().includes(q);
+  if (giveWhat === "roles") {
+    const roles = S.roles.filter(r => match(r.name, r.description || "", r.permissions.map(modLabel).join(" ")));
+    $("pick").innerHTML = !S.roles.length ? '<span class="note">No roles yet. Create one on the Roles page.</span>'
+      : roles.length ? `<div class="tiles">${roles.map(r => { const on = sel.roles.has(String(r.id)); return `
+        <button type="button" class="tile ${on ? "on" : ""}" data-role="${r.id}" aria-pressed="${on}">
+          <span class="tic" style="--c:var(--accent)"><svg class="i sm"><use href="#i-key-round"/></svg></span>
+          <span class="tx"><b>${esc(r.name)}</b><small>${r.permissions.length} module${r.permissions.length === 1 ? "" : "s"}: ${esc(r.permissions.slice(0, 4).map(modLabel).join(", "))}${r.permissions.length > 4 ? "…" : ""}</small></span>${tick(on)}</button>`; }).join("")}</div>`
+      : '<span class="note">No role matches.</span>';
+  } else {
+    const out = groups().map(([g, ms]) => {
+      const list = ms.filter(m => (!m.fixed || m.key === "admin") && match(m.label, m.description || "", g));
+      if (!list.length) return "";
+      const all = list.every(m => sel.modules.has(m.key));
+      return `<div class="mgrp"><div class="mgh"><span>${esc(g)}</span><button type="button" class="link" data-all="${esc(g)}">${all ? "Clear group" : "Select group"}</button></div>
+        <div class="tiles">${list.map(m => { const on = sel.modules.has(m.key); return `
+          <button type="button" class="tile ${on ? "on" : ""}" data-mod="${m.key}" aria-pressed="${on}">
+            <span class="tic" style="--c:var(--group)"><svg class="i sm"><use href="#i-lock"/></svg></span>
+            <span class="tx"><b>${esc(m.label)}</b><small>${esc(m.description || "")}</small></span>${tick(on)}</button>`; }).join("")}</div></div>`;
+    }).join("");
+    $("pick").innerHTML = out || '<span class="note">No module matches.</span>';
+  }
+  $("pick").onclick = e => {
+    const all = e.target.closest("[data-all]"), t = e.target.closest(".tile");
+    if (all) {
+      const list = (groups().find(([g]) => g === all.dataset.all) || [, []])[1].filter(m => (!m.fixed || m.key === "admin") && (!whatQ || [m.label, m.description || "", all.dataset.all].join(" ").toLowerCase().includes(whatQ)));
+      const every = list.every(m => sel.modules.has(m.key));
+      list.forEach(m => every ? sel.modules.delete(m.key) : sel.modules.add(m.key));
+      return drawPick();
+    }
+    if (!t) return;
+    const [set, id] = t.dataset.role ? [sel.roles, t.dataset.role] : [sel.modules, t.dataset.mod];
+    set.has(id) ? set.delete(id) : set.add(id);
+    t.classList.toggle("on", set.has(id)); t.setAttribute("aria-pressed", set.has(id)); t.querySelector(".tick").classList.toggle("on", set.has(id));
+    updateGive();
+  };
+  updateGive();
+}
+function drawRecips() {
+  $("recips").innerHTML = picked.length ? picked.map((p, i) => `<span class="rchip" style="--c:${KINDS[p.type].c}">${avatar(p.type, p.name)}<span class="tx"><b>${esc(p.name)}</b><small>${KINDS[p.type].label}${p.detail ? " · " + esc(p.detail) : ""}</small></span>
+      <button type="button" class="x" data-rm="${i}" aria-label="Remove ${esc(p.name)}"><svg class="i sm"><use href="#i-x"/></svg></button></span>`).join("")
+    + (picked.length > 1 ? `<button type="button" class="link" id="clrRecips">Clear all</button>` : "")
+    : `<span class="note" style="margin:0">Nobody chosen yet. Search above and click to add.</span>`;
+  $("recips").onclick = e => {
+    const rm = e.target.closest("[data-rm]");
+    if (rm) picked.splice(+rm.dataset.rm, 1); else if (e.target.closest("#clrRecips")) picked = []; else return;
+    drawRecips(); updateGive();
+  };
+}
+function drawFinder() {
+  const ph = { user: "Search people by name or email…", group: "Search Microsoft Entra groups…", department: "Search departments…" }[giveKind];
+  $("finder").innerHTML = `<input type="search" id="who" placeholder="${ph}" autocomplete="off"><div class="results" id="results" hidden></div>`;
+  let timer, seq = 0, found = [];
+  const paint = () => {
+    $("results").innerHTML = found.length ? found.map((f, i) => { const on = picked.some(p => pickKey(p) === `${giveKind}:${f.key}`); return `
+      <button type="button" data-i="${i}" class="${on ? "on" : ""}">${avatar(giveKind, f.name)}<div class="who" style="flex:1"><div><b>${esc(f.name)}</b><small>${esc(f.detail || "")}</small></div></div>${tick(on)}</button>`; }).join("")
+      : `<div class="msg">Nothing found. Try the start of the name.</div>`;
+  };
+  $("who").oninput = e => {
+    clearTimeout(timer); const q = e.target.value.trim();
+    if (q.length < 2) { $("results").hidden = true; return; }
+    timer = setTimeout(async () => {
+      const mine = ++seq; $("results").hidden = false; $("results").innerHTML = `<div class="msg">Searching…</div>`;
+      try {
+        const res = await api(`/api/admin/directory?type=${giveKind}&q=${encodeURIComponent(q)}`);
+        if (mine !== seq) return;
+        found = res; paint();
+      } catch (ex) { if (mine === seq) $("results").innerHTML = `<div class="msg">${esc(ex.message)}</div>`; }
+    }, 280);
+  };
+  // click a result to add it (click again to take it off); the list stays open so several can be added in a row
+  $("results").onmousedown = e => e.preventDefault();
+  $("results").onclick = ev => {
+    const b = ev.target.closest("button[data-i]"); if (!b) return;
+    const f = found[+b.dataset.i], k = `${giveKind}:${f.key}`, at = picked.findIndex(p => pickKey(p) === k);
+    at >= 0 ? picked.splice(at, 1) : picked.push({ type: giveKind, key: f.key, name: f.name, detail: f.detail });
+    paint(); drawRecips(); updateGive();
+  };
+  $("who").onblur = () => setTimeout(() => { if ($("results")) $("results").hidden = true; }, 150);
+  $("who").onfocus = e => { if (found.length && e.target.value.trim().length >= 2) { $("results").hidden = false; paint(); } };
+}
+function updateGive() {
+  const roles = [...sel.roles].filter(id => S.roles.some(r => String(r.id) === id)), mods = [...sel.modules];
+  $("nSelRoles").textContent = roles.length || ""; $("nSelMods").textContent = mods.length || "";
+  $("giveBtn").disabled = !picked.length || !(roles.length + mods.length); $("giveErr").textContent = "";
+  const names = [...roles.map(id => roleName(+id)), ...mods.map(modLabel)];
+  const whoText = picked.length === 1 ? picked[0].name : `${picked.length} recipients`;
+  $("gsum").innerHTML = picked.length && names.length
+    ? `Give <b>${esc(names.length > 4 ? names.slice(0, 4).join(", ") + ` and ${names.length - 4} more` : names.join(", "))}</b> to <b>${esc(whoText)}</b> ${esc(durText("gdur"))}.`
+    : !picked.length ? "Choose who, then what to give." : "Now choose roles or modules to give.";
+  $("giveBtn").lastChild.textContent = picked.length > 1 ? `Give access to ${picked.length}` : "Give access";
+}
+async function give() {
+  $("giveBtn").disabled = true;
+  const roles = [...sel.roles].map(Number).filter(id => S.roles.some(r => r.id === id)), modules = [...sel.modules], until = durValue("gdur");
+  const failed = [], total = picked.length, single = total === 1 ? picked[0].name : null;
+  for (const p of [...picked]) {
+    try {
+      await api("/api/admin/assignments", "POST", { type: p.type, key: p.key, name: p.name, detail: p.detail, until, roles, modules });
+      picked = picked.filter(x => pickKey(x) !== pickKey(p));
+    } catch (ex) { failed.push(`${p.name}: ${ex.message}`); }
+  }
+  if (!failed.length) { toast(`Access given to ${single || total + " recipients"}`); sel.roles.clear(); sel.modules.clear(); await load(); return; }
+  if (failed.length < total) toast(`Access given to ${total - failed.length} of ${total}`);
+  await load();   // keeps only the recipients that failed, so they can be tried again
+  $("giveErr").textContent = `Not given to ${failed.join("; ")}`;
+}
+function drawList() {
+  const q = ($("flt")?.value || "").trim().toLowerCase();
+  const rows = entries().filter(e => (accFilter === "all" || (accFilter === "live" && !e.expired) || (accFilter === "temp" && e.expires && !e.expired) || (accFilter === "expired" && e.expired))
+    && (!q || [e.name, e.detail, e.label, KINDS[e.type].label, e.what].join(" ").toLowerCase().includes(q)));
+  if (!entries().length) { $("list").innerHTML = `<div class="empty"><img src="/static/brand/vira-pose-present.png" alt=""><h3>Nobody has been given access yet</h3><p>Use the form above to give your first role or module.</p></div>`; return; }
+  $("list").innerHTML = rows.length ? `<table><thead><tr><th>Who</th><th>Access</th><th>How long</th><th class="hide-sm">Given by</th><th></th></tr></thead><tbody>${ViraUI.page(rows, accPg).map(e => `
+    <tr class="${e.expired ? "expired" : ""}"><td><div class="who">${avatar(e.type, e.name)}<div style="min-width:0"><b>${esc(e.name)}</b><small><span class="kind" style="--c:${KINDS[e.type].c}">${KINDS[e.type].label}</span>${e.detail ? " · " + esc(e.detail) : ""}</small></div></div></td>
+      <td><span class="chip ${e.what === "module" ? "mod" : ""}"><svg class="i sm"><use href="#i-${e.what === "role" ? "key-round" : "lock"}"/></svg>${esc(e.label)}</span>${e.request ? ' <small style="color:var(--muted)">by request</small>' : ""}</td>
+      <td>${duration(e.expires, e.expired)}</td>
+      <td class="hide-sm"><small style="color:var(--muted)">${esc(e.by || "")}<br>${esc(when(e.at))}</small></td>
+      <td style="text-align:right;white-space:nowrap"><button class="icon-btn" type="button" data-edit="${e.what}:${e.id}" title="Change how long" aria-label="Change how long"><svg class="i"><use href="#i-clock"/></svg></button><button class="icon-btn del" type="button" data-remove="${e.what}:${e.id}" title="Remove access" aria-label="Remove access"><svg class="i"><use href="#i-trash-2"/></svg></button></td></tr>`).join("")}</tbody></table><div id="accPager"></div>`
+    : `<div class="empty">Nothing matches.</div>`;
+  ViraUI.pager($("accPager"), rows.length, accPg, drawList);
+  $("list").onclick = async ev => {
+    const rm = ev.target.closest("[data-remove]"), ed = ev.target.closest("[data-edit]"), ref = rm ? rm.dataset.remove : ed ? ed.dataset.edit : null;
+    if (!ref) return;
+    const [what, id] = ref.split(":"), e = entries().find(x => x.what === what && x.id === +id), path = `/api/admin/${what === "role" ? "assignments" : "grants"}/${id}`;
+    if (rm) { if (!confirm(`Remove ${e.label} from ${e.name}?`)) return; try { await api(path, "DELETE"); toast("Access removed"); await load(); } catch (x) { toast(x.message); } return; }
+    $("host").innerHTML = `<div class="scrim" id="scrim"><form class="dialog" id="ef" style="width:min(480px,100%)"><div class="who">${avatar(e.type, e.name)}<div><h3>How long?</h3><small>${esc(e.label)} for ${esc(e.name)}</small></div></div>
+      <div class="step">${durPicker("edur", e.expired ? null : e.expires)}</div><div class="err" id="eerr"></div>
+      <div class="acts"><button class="btn ghost" type="button" id="ec">Cancel</button><button class="btn" type="submit">Save</button></div></form></div>`;
+    wireDur("edur");
+    const close = () => $("host").innerHTML = "";
+    $("ec").onclick = close; $("scrim").onclick = x => { if (x.target.id === "scrim") close(); };
+    $("ef").onsubmit = async x => { x.preventDefault(); try { await api(path, "PUT", { until: durValue("edur") }); close(); toast("Saved"); await load(); } catch (er) { $("eerr").textContent = er.message; } };
+  };
+}
+
+// ---------------------------------------------------------------- roles
+function drawRoles() {
+  const open = S.modules.filter(m => !m.restricted).map(m => m.key);
+  $("main").innerHTML = `<div class="bar"><p class="note grow" style="margin:0">Give roles to people, groups or departments on “Who has access”.</p>
+      <button class="btn" type="button" id="newRole"><svg class="i sm"><use href="#i-plus"/></svg>New role</button></div>
+    <div class="cards"><article class="panel card everyone"><h3>Everyone</h3><p>Every signed-in person can use these, without a role.</p>
+        <div class="chips">${permChips(open)}</div><div class="foot"><span>Default access · ${open.length} modules</span><button class="btn ghost" type="button" id="toModules"><svg class="i sm"><use href="#i-lock"/></svg>Modules</button></div></article>
+      ${S.roles.map(r => { const n = S.assignments.filter(a => a.role === r.id && !a.expired).length;
+        return `<article class="panel card"><h3>${esc(r.name)}</h3>${r.description ? `<p>${esc(r.description)}</p>` : ""}<div class="chips">${permChips(r.permissions)}</div>
+          <div class="foot"><span>${n ? `Given ${n} time${n === 1 ? "" : "s"}` : "Not given to anyone yet"}</span>
+          <button class="btn ghost" type="button" data-edit="${r.id}"><svg class="i sm"><use href="#i-square-pen"/></svg>Edit</button>
+          <button class="icon-btn del" type="button" data-del="${r.id}" title="Delete role" aria-label="Delete ${esc(r.name)}"><svg class="i"><use href="#i-trash-2"/></svg></button></div></article>`; }).join("")}</div>`;
+  $("newRole").onclick = () => editRole(null);
+  $("toModules").onclick = () => { tab = "modules"; draw(); };
+  $("main").onclick = async e => {
+    const ed = e.target.closest("[data-edit]"); if (ed) return editRole(S.roles.find(r => r.id === +ed.dataset.edit));
+    const del = e.target.closest("[data-del]"); if (!del) return;
+    const r = S.roles.find(x => x.id === +del.dataset.del), n = S.assignments.filter(a => a.role === r.id).length;
+    if (!confirm(`Delete the role "${r.name}"?${n ? `\n\nIt's given ${n} time${n === 1 ? "" : "s"}; they will lose the access it gives.` : ""}`)) return;
+    try { await api(`/api/admin/roles/${r.id}`, "DELETE"); toast("Role deleted"); await load(); } catch (ex) { toast(ex.message); }
+  };
+}
+function editRole(role) {
+  $("host").innerHTML = `<div class="scrim" id="scrim"><form class="dialog" id="roleForm" role="dialog" aria-label="${role ? "Edit role" : "New role"}" style="width:min(700px,100%)">
+    <h3>${role ? "Edit role" : "New role"}</h3>
+    <label class="f">Name<input type="text" id="rName" maxlength="100" required value="${esc(role?.name || "")}" placeholder="e.g. Procurement team"></label>
+    <label class="f">Description<input type="text" id="rDesc" maxlength="400" value="${esc(role?.description || "")}" placeholder="What this role is for"></label>
+    <div class="bar" style="margin:0"><div class="grow" style="font-size:13px;font-weight:600;color:var(--muted)">Modules <span id="pickCount"></span></div>
+      <input type="search" id="pickFind" placeholder="Find a module…" style="max-width:190px"><button class="btn ghost" type="button" id="pickAll">Select all</button></div>
+    <div class="modpick">${groups().map(([g, mods]) => `<div class="mg"><div class="mgh">${esc(g)}<button type="button">Select group</button></div><div class="grid2">${mods.filter(m => !m.fixed || m.key === "admin").map(m =>
+      `<label data-find="${esc((m.label + " " + m.description + " " + g).toLowerCase())}"><input type="checkbox" value="${m.key}" ${role?.permissions.includes(m.key) ? "checked" : ""}>
+      <span><b>${esc(m.label)}</b>${m.restricted ? "" : ' <span class="badge" style="--b:var(--ok)">Everyone</span>'}<small>${esc(m.description)}</small></span></label>`).join("")}</div></div>`).join("")}</div>
+    <div class="err" id="rErr"></div>
+    <div class="acts"><button class="btn ghost" type="button" id="rCancel">Cancel</button><button class="btn" type="submit">${role ? "Save" : "Create role"}</button></div></form></div>`;
+  const close = () => $("host").innerHTML = "";
+  $("rCancel").onclick = close; $("scrim").onclick = e => { if (e.target.id === "scrim") close(); };
+  $("rName").focus();
+  const boxes = () => [...document.querySelectorAll(".modpick input")];
+  const count = () => $("pickCount").textContent = `(${boxes().filter(b => b.checked).length} of ${boxes().length})`;
+  count(); document.querySelector(".modpick").onchange = count;
+  $("pickAll").onclick = () => { const all = boxes().every(b => b.checked); boxes().forEach(b => b.checked = !all); count(); };
+  document.querySelectorAll(".mgh button").forEach(b => b.onclick = () => { const g = [...b.closest(".mg").querySelectorAll("input")], all = g.every(i => i.checked); g.forEach(i => i.checked = !all); count(); });
+  $("pickFind").oninput = e => { const q = e.target.value.trim().toLowerCase();
+    document.querySelectorAll(".modpick label").forEach(l => l.hidden = q && !l.dataset.find.includes(q));
+    document.querySelectorAll(".modpick .mg").forEach(g => g.hidden = ![...g.querySelectorAll("label")].some(l => !l.hidden)); };
+  $("roleForm").onsubmit = async e => {
+    e.preventDefault();
+    const body = { name: $("rName").value, description: $("rDesc").value, permissions: boxes().filter(b => b.checked).map(i => i.value) };
+    try { await api(role ? `/api/admin/roles/${role.id}` : "/api/admin/roles", role ? "PUT" : "POST", body); close(); toast(role ? "Role saved" : "Role created"); await load(); }
+    catch (ex) { $("rErr").textContent = ex.message; }
+  };
+}
+
+// ---------------------------------------------------------------- modules
+function drawModules() {
+  const nAppr = S.modules.filter(m => m.approval).length;
+  $("main").innerHTML = `<div class="bar"><input type="search" id="mfind" placeholder="Find a module…" style="max-width:320px"><p class="note grow" style="margin:0">People without access don't see a locked module anywhere in VIRA; asking for it in chat shows the 403 card with Request access.
+      With <b>Manager approval</b>, a request goes to the person's manager in Microsoft 365 by email (Approve / Reject buttons, the person copied) and to their <i>To approve</i> list in VIRA; the manager's approval gives access straight away${nAppr ? ` (${nAppr} module${nAppr > 1 ? "s" : ""} now)` : ""}. No manager set: you decide, as usual.</p></div>
+    <div class="panel">${groups().map(([g, mods]) => `<div class="grouphead">${esc(g)}</div>` + mods.map(m => `<div class="mrow" data-find="${esc((m.label + " " + m.description + " " + g).toLowerCase())}">
+      <div class="tx"><b>${esc(m.label)}</b>${m.approval ? ` <span class="badge" style="--b:var(--warn)"><svg class="i sm"><use href="#i-user-check"/></svg>Manager approves</span>` : ""}<p>${esc(m.description)}</p>${m.tools.length ? `<div class="tools">AI actions: ${esc(m.tools.join(", "))}</div>` : ""}
+        ${m.fixed ? `<div class="tools">Always locked: administrators only.</div>` : S.everyone.includes(m.key) !== !m.restricted ? `<div class="tools">Changed by an administrator · default: ${S.everyone.includes(m.key) ? "everyone" : "locked"}</div>` : ""}
+        ${m.max_files_default ? `<label class="tools maxfiles">Max documents per request <input type="number" data-max="${m.key}" min="2" max="50" step="1" value="${m.max_files}" style="width:70px;margin-left:6px"
+          title="The most documents a person can send in one request"> ${m.max_files !== m.max_files_default ? `<span>· default ${m.max_files_default}</span>` : ""}</label>` : ""}</div>
+      <div class="switches">
+        <div class="toggle" data-mod="${m.key}" title="Who can use it"><button type="button" data-r="0" class="${m.restricted ? "" : "on"}" ${m.fixed ? "disabled" : ""}><svg class="i sm"><use href="#i-users"/></svg>Everyone</button>
+          <button type="button" data-r="1" class="${m.restricted ? "on" : ""}" ${m.fixed ? "disabled" : ""}><svg class="i sm"><use href="#i-lock"/></svg>Locked</button></div>
+        ${m.fixed ? "" : `<div class="toggle appr ${m.restricted ? "" : "off"}" data-appr="${m.key}" title="${m.restricted ? "Who approves requests: VIRA administrators, or the person's manager" : "Open to everyone, so nobody needs to request it"}">
+          <button type="button" data-a="0" class="${m.approval ? "" : "on"}" ${m.restricted ? "" : "disabled"}><svg class="i sm"><use href="#i-shield-check"/></svg>Admins approve</button>
+          <button type="button" data-a="1" class="${m.approval ? "on" : ""}" ${m.restricted ? "" : "disabled"}><svg class="i sm"><use href="#i-user-check"/></svg>Manager approves</button></div>`}</div></div>`).join("")).join("")}</div>`;
+  $("mfind").oninput = e => { const q = e.target.value.trim().toLowerCase(); document.querySelectorAll(".mrow").forEach(m => m.hidden = q && !m.dataset.find.includes(q)); };
+  $("main").onchange = async e => {
+    const inp = e.target.closest("input[data-max]"); if (!inp) return;
+    const key = inp.dataset.max, n = Math.round(+inp.value);
+    if (!(n >= 2 && n <= 50)) { toast("Choose a number from 2 to 50"); inp.value = S.modules.find(m => m.key === key).max_files; return; }
+    try { await api(`/api/admin/modules/${key}`, "PUT", { max_files: n }); toast(`${modLabel(key)}: up to ${n} documents per request`); await load(); }
+    catch (ex) { toast(ex.message); }
+  };
+  $("main").onclick = async e => {
+    const b = e.target.closest(".toggle button"); if (!b || b.disabled || b.classList.contains("on")) return;
+    const ap = b.closest("[data-appr]");
+    if (ap) {
+      const key = ap.dataset.appr, on = b.dataset.a === "1";
+      try { await api(`/api/admin/modules/${key}`, "PUT", { needs_approval: on });
+        toast(on ? `Requests for ${modLabel(key)} now go to the person's manager` : `Requests for ${modLabel(key)} now come to VIRA administrators`); await load(); }
+      catch (ex) { toast(ex.message); }
+      return;
+    }
+    const key = b.closest(".toggle").dataset.mod, restricted = b.dataset.r === "1";
+    try { await api(`/api/admin/modules/${key}`, "PUT", { restricted }); toast(restricted ? `${modLabel(key)} is now locked` : `${modLabel(key)} is now open to everyone`); await load(); }
+    catch (ex) { toast(ex.message); }
+  };
+}
+
+// ---------------------------------------------------------------- check a person
+function drawCheck() {
+  $("main").innerHTML = `<section class="panel" style="padding:18px;margin-bottom:14px"><div class="finder"><input type="search" id="cwho" placeholder="Search people by name or email…" autocomplete="off"><div class="results" id="cres" hidden></div></div></section><div id="cout"></div>`;
+  let timer;
+  $("cwho").oninput = e => {
+    clearTimeout(timer); const q = e.target.value.trim();
+    if (q.length < 2) { $("cres").hidden = true; return; }
+    timer = setTimeout(async () => {
+      $("cres").hidden = false; $("cres").innerHTML = `<div class="msg">Searching…</div>`;
+      try {
+        const found = await api(`/api/admin/directory?type=user&q=${encodeURIComponent(q)}`);
+        $("cres").innerHTML = found.map((f, i) => `<button type="button" data-i="${i}">${avatar("user", f.name)}<div class="who"><div><b>${esc(f.name)}</b><small>${esc(f.detail)}</small></div></div></button>`).join("") || `<div class="msg">Nothing found.</div>`;
+        $("cres").onclick = ev => { const b = ev.target.closest("button[data-i]"); if (b) { $("cres").hidden = true; $("cwho").value = found[+b.dataset.i].name; check(found[+b.dataset.i].key); } };
+      } catch (ex) { $("cres").innerHTML = `<div class="msg">${esc(ex.message)}</div>`; }
+    }, 280);
+  };
+}
+async function check(oid) {
+  $("cout").innerHTML = `<div class="loading">Checking…</div>`;
+  try {
+    const c = await api(`/api/admin/check?user=${encodeURIComponent(oid)}`), yes = c.modules.filter(m => m.allowed).length;
+    $("cout").innerHTML = `<div class="panel profile"><div class="av" style="--c:var(--user);width:52px;height:52px;font-size:17px">${esc(initials(c.name))}</div>
+        <div class="grow"><b style="font-size:17px">${esc(c.name)}</b><div style="color:var(--muted);font-size:13.5px">${esc([c.email, c.job, c.department && "Department: " + c.department, `${c.groups} groups`].filter(Boolean).join(" · "))}</div></div>
+        <span class="badge" style="--b:var(--accent);font-size:13px;padding:5px 12px">${yes} of ${c.modules.length} modules</span>${c.admin ? '<span class="badge" style="--b:var(--warn)">Administrator</span>' : ""}</div>
+      <div class="panel" style="margin-top:12px"><table><thead><tr><th>Module</th><th>Access</th></tr></thead><tbody>${c.modules.map(m => `<tr><td>${esc(m.label)} <small style="color:var(--faint)">${esc(m.group)}</small></td>
+        <td>${!m.restricted ? '<span class="badge" style="--b:var(--ok)">Everyone</span>' : m.allowed ? '<span class="badge dot" style="--b:var(--accent)">Granted</span>' : '<span class="badge" style="--b:var(--no)">No access · 403</span>'}</td></tr>`).join("")}</tbody></table></div>
+      <div class="panel" style="margin-top:12px;padding:16px"><b>Where it comes from</b>
+        ${c.sources.length ? `<table style="margin-top:8px"><tbody>${c.sources.map(s => `<tr><td><span class="chip ${s.kind === "module" ? "mod" : ""}">${esc(s.role)}</span></td><td>${esc(s.how)}: <b>${esc(s.name)}</b></td><td>${duration(s.expires, false)}</td></tr>`).join("")}</tbody></table>`
+          : `<p class="note" style="margin:6px 0 0">Nothing gives them access${c.admin ? ", but they are an administrator (VIRA_ADMINS)" : ""}.</p>`}</div>`;
+  } catch (ex) { $("cout").innerHTML = `<p class="err">${esc(ex.message)}</p>`; }
+}
+
+// ---------------------------------------------------------------- access log
+const CHANNELS = { webchat: "Web app", msteams: "Teams", "web page": "Web page" };
+function drawLog() {
+  $("main").innerHTML = `<div class="bar"><select id="lres"><option value="">Allowed and refused</option><option value="denied">Refused only (403)</option><option value="allowed">Allowed only</option></select>
+      <select id="lmod"><option value="">All modules</option>${S.modules.map(m => `<option value="${m.key}">${esc(m.label)}</option>`).join("")}</select>
+      <input type="search" id="lq" placeholder="Search person or email…" style="max-width:260px"><button class="btn ghost" type="button" id="lrefresh"><svg class="i sm"><use href="#i-rotate-ccw"/></svg>Refresh</button></div>
+    <div id="lout"><div class="loading">Loading…</div></div>`;
+  let timer, rows = [], seq = 0;
+  const show = () => {
+      $("lout").innerHTML = rows.length ? `<div class="panel"><table><thead><tr><th>When</th><th>Who</th><th>Module</th><th>Result</th><th class="hide-sm">Where · how</th></tr></thead><tbody>${ViraUI.page(rows, logPg).map(r => `<tr>
+        <td style="white-space:nowrap">${esc(when(r.at))}</td><td><div class="who">${avatar("user", r.name)}<div><b>${esc(r.name || "Unknown")}</b><small>${esc(r.email || "")}</small></div></div></td>
+        <td>${esc(modLabel(r.module))}</td><td>${r.allowed ? '<span class="badge dot" style="--b:var(--ok)">Allowed</span>' : '<span class="badge dot" style="--b:var(--no)">Refused · 403</span>'}</td>
+        <td class="hide-sm"><small style="color:var(--muted)">${esc(CHANNELS[r.channel] || r.channel || "")} · ${esc(r.via || "")}</small></td></tr>`).join("")}</tbody></table><div id="logPager"></div></div>`
+        : `<div class="panel empty">Nothing logged yet for this filter.</div>`;
+      ViraUI.pager($("logPager"), rows.length, logPg, show);
+  };
+  const go = async () => {
+    const qs = new URLSearchParams({ result: $("lres").value, module: $("lmod").value, q: $("lq").value.trim() }), mine = ++seq;
+    try {
+      const got = await api(`/api/admin/log?${qs}`);
+      if (mine !== seq) return;                       // a newer search is on its way
+      rows = got; logPg.page = 1; show();
+    } catch (ex) { if (mine === seq) $("lout").innerHTML = `<p class="err">${esc(ex.message)}</p>`; }
+  };
+  $("lres").onchange = $("lmod").onchange = $("lrefresh").onclick = go;
+  $("lq").oninput = () => { clearTimeout(timer); timer = setTimeout(go, 300); };
+  go();
+}
+
+// ---------------------------------------------------------------- change history
+const ACTIONS = { "role.created": ["Created role", "var(--accent)"], "role.updated": ["Changed role", "var(--accent)"], "role.deleted": ["Deleted role", "var(--no)"],
+  "access.granted": ["Gave access", "var(--ok)"], "access.removed": ["Removed access", "var(--no)"], "access.changed": ["Changed end date", "var(--warn)"],
+  "access.expired": ["Access ended", "var(--faint)"], "module.locked": ["Locked module", "var(--accent)"], "module.opened": ["Opened module", "var(--ok)"],
+  "request.created": ["Requested access", "var(--info)"], "request.approved": ["Approved request", "var(--ok)"], "request.rejected": ["Rejected request", "var(--no)"],
+  "request.cancelled": ["Cancelled request", "var(--faint)"], "request.info": ["Asked for approval", "var(--warn)"], "request.resubmitted": ["Sent request again", "var(--accent)"], "request.files": ["Added files", "var(--info)"], "module.approval_on": ["Manager approves", "var(--warn)"], "module.approval_off": ["Admins approve", "var(--muted)"], "module.max_files": ["Document limit", "var(--info)"],
+  "request.to_manager": ["Sent to manager", "var(--info)"], "request.manager_approved": ["Manager approved", "var(--ok)"], "request.manager_rejected": ["Manager rejected", "var(--no)"], "request.emailed": ["Emailed decision", "var(--info)"], "request.email_failed": ["Email not sent", "var(--warn)"] };
+async function drawHistory() {
+  $("main").innerHTML = `<div class="loading">Loading…</div>`;
+  let rows;
+  try { rows = await api("/api/admin/audit"); } catch (ex) { $("main").innerHTML = `<p class="err">${esc(ex.message)}</p>`; return; }
+  if (!rows.length) { $("main").innerHTML = `<div class="panel empty">No changes yet.</div>`; return; }
+  const label = r => (ACTIONS[r.action] || [r.action])[0];
+  $("main").innerHTML = `<div class="bar"><input type="search" id="hq" placeholder="Search who, what or details…" style="flex:1;min-width:200px;max-width:340px">
+      <select id="hact"><option value="">Every kind of change</option>${[...new Set(rows.map(label))].sort().map(l => `<option>${esc(l)}</option>`).join("")}</select></div><div id="hout"></div>`;
+  const show = () => {
+    const q = $("hq").value.trim().toLowerCase(), act = $("hact").value;
+    const list = rows.filter(r => (!act || label(r) === act) && (!q || [r.actor || "VIRA", label(r), r.detail].join(" ").toLowerCase().includes(q)));
+    $("hout").innerHTML = list.length ? `<div class="panel"><table><thead><tr><th>When</th><th>Who</th><th>What</th></tr></thead><tbody>${ViraUI.page(list, auditPg).map(r => { const [t, c] = ACTIONS[r.action] || [r.action, "var(--muted)"];
+      return `<tr><td style="white-space:nowrap">${esc(when(r.at))}</td><td>${esc(r.actor || "VIRA")}</td><td><span class="badge dot" style="--b:${c}">${esc(t)}</span> <span style="color:var(--muted)">${esc(r.detail)}</span></td></tr>`; }).join("")}</tbody></table><div id="auditPager"></div></div>`
+      : `<div class="panel empty">Nothing matches.</div>`;
+    ViraUI.pager($("auditPager"), list.length, auditPg, show);
+  };
+  $("hq").oninput = $("hact").onchange = () => { auditPg.page = 1; show(); };
+  auditPg.page = 1; show();
+}
+document.addEventListener("click", e => { if (!e.target.closest(".finder")) document.querySelectorAll(".results").forEach(r => r.hidden = true); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("host").innerHTML = ""; });
+load().then(() => { if (!ASKED && S.requests.some(r => r.status === "pending")) { tab = "requests"; draw(); } })
+  .catch(ex => $("main").innerHTML = `<p class="err">${esc(ex.message)}</p>`);
+</script>
+</body>
+</html>

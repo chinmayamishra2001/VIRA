@@ -1,0 +1,855 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<!-- The downloadable dashboard (dashboard_render.py fills in __TITLE__ and __PAYLOAD__). One file, no internet needed.
+     The "figures" part of the script does the same calculations as dashboard_data.py: change both together. -->
+<style>
+:root{color-scheme:light dark;
+  --page:#f3f5f9;--card:#fff;--ink:#191919;--soft:#5f6670;--grid:#e7e7e7;--axis:#c2c2c2;--edge:rgba(11,11,11,.09);--brand:#1C3666;
+  --shadow:0 1px 2px rgba(16,24,40,.05),0 4px 14px rgba(16,24,40,.06);
+  --s0:#2F56A3;--s1:#D8833A;--s2:#00b894;--s3:#f2a600;--s4:#ee7fac;--s5:#008a17;--other:#9aa1ab}
+@media (prefers-color-scheme:dark){:root{
+  --page:#0b0b0b;--card:#191919;--ink:#efefef;--soft:#a3a3a3;--grid:#303030;--axis:#474747;--edge:rgba(255,255,255,.12);--brand:#9dc8f7;
+  --shadow:none;
+  --s0:#338ced;--s1:#e76624;--s2:#00a888;--s3:#d28e05;--s4:#e24d8b;--s5:#0aac23;--other:#7d838c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif}
+.topline{height:4px;background:linear-gradient(90deg,var(--s0) 0 62%,var(--s1) 62% 100%)}
+main{max-width:1360px;margin:0 auto;padding:22px 24px 40px}
+h1{margin:0;font-size:24px;line-height:1.25;font-weight:700;color:var(--brand);text-wrap:balance}
+h2{margin:0;font-size:15.5px;line-height:1.35;font-weight:650}
+.soft{color:var(--soft);font-size:12.5px}
+header.top{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.logo{width:56px;height:56px;flex:none;border-radius:14px;background:#fff;border:1px solid var(--edge);box-shadow:var(--shadow);padding:5px;display:grid;place-items:center}
+.logo img{width:100%;height:100%;object-fit:contain;display:block}
+.titles{min-width:0;display:grid;gap:2px}
+.tabs{display:flex;gap:2px;align-items:end;border-bottom:1px solid var(--edge);margin:0 0 16px;overflow-x:auto}
+.tab{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:9px 16px 8px;max-width:none;color:var(--soft);font-weight:600;white-space:nowrap}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--s0)}
+.tab.add{color:var(--s0)}
+.pagetools{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:-6px 0 14px;font-size:12.5px;color:var(--soft)}
+.filters{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin:0 0 16px;padding:12px 16px;background:var(--card);border:1px solid var(--edge);border-radius:14px;box-shadow:var(--shadow)}
+.filters label{display:grid;gap:4px;font-size:11.5px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--soft)}
+select,input,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--axis);border-radius:8px;padding:7px 10px;max-width:220px}
+.filters select,.filters input{min-width:130px;text-transform:none;letter-spacing:0;font-weight:400}
+button{cursor:pointer}
+button.ghost{border-color:var(--edge);background:transparent;color:var(--soft);font-size:12.5px;padding:6px 12px}
+button.ghost:hover{color:var(--ink);border-color:var(--axis)}
+:focus-visible{outline:2px solid var(--s0);outline-offset:2px}
+#count{margin-left:auto;align-self:center;padding:4px 12px;border-radius:999px;background:color-mix(in srgb,var(--s0) 10%,transparent);color:var(--ink);font-weight:600;font-size:12.5px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:14px}
+.box{background:var(--card);border:1px solid var(--edge);border-radius:14px;padding:18px;min-width:0;box-shadow:var(--shadow)}
+.kpi{display:flex;flex-direction:column;gap:10px}
+.kpi .top{display:flex;align-items:center;gap:12px;min-height:40px}
+.kpi .ic{width:40px;height:40px;flex:none;border-radius:11px;display:grid;place-items:center}
+.kpi .ic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.kpi .name{font-size:13px;font-weight:600;line-height:1.3;color:var(--soft);min-width:0;overflow-wrap:anywhere}
+.kpi b{display:block;font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.kpi .cap{margin-top:auto;font-size:12px;color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+.grid>*{grid-column:span 3}
+@media (max-width:900px){.grid>*{grid-column:1/-1!important}}
+figure{margin:0;display:flex;flex-direction:column;gap:12px}
+.head{display:flex;gap:12px;justify-content:space-between;align-items:start}
+.head>div{display:grid;gap:3px;min-width:0}
+.head button{flex:none}
+.plot{min-width:0;flex:1}
+.mark{margin-top:auto;padding-top:10px;border-top:1px solid var(--grid);font-size:12.5px;color:var(--soft)}
+.mark b{color:var(--ink);font-weight:600}
+svg{display:block;width:100%;overflow:visible}
+svg text{fill:var(--soft);font-size:11.5px;font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--soft);margin-bottom:8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;flex:none}
+.legend i.line{height:3px;width:14px}
+.bars{display:grid;grid-template-columns:fit-content(34%) minmax(0,1fr);gap:12px 12px;align-items:center;align-content:center;height:100%}
+.bars .name{overflow-wrap:anywhere;font-size:12.5px;line-height:1.25;text-align:end}
+.track{position:relative;height:20px}
+.track i{position:absolute;top:1px;height:18px;border-radius:0 4px 4px 0}
+.track i.neg{border-radius:4px 0 0 4px}
+.track b{position:absolute;top:0;font-weight:600;font-size:12px;line-height:20px;white-space:nowrap;color:var(--ink)}
+.split{display:flex;gap:2px;height:14px;margin:6px 0 12px;border-radius:7px;overflow:hidden}
+.split i{min-width:2px}
+td .dot,th .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:8px}
+.scroll{overflow:auto;max-height:340px}
+table{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;text-align:end;border-bottom:1px solid var(--grid);font-weight:400}
+thead th{color:var(--soft);position:sticky;top:0;background:var(--card);font-weight:600}
+th:first-child{text-align:start}
+table.heat{border-collapse:separate;border-spacing:2px}
+table.heat td{text-align:center;border:0;border-radius:4px}
+table.heat th{border:0}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--card);border:1px solid var(--edge);border-radius:8px;padding:8px 10px;
+  box-shadow:0 4px 16px rgba(0,0,0,.18);font-size:12.5px;max-width:280px}
+#tip div{display:flex;gap:8px;align-items:center}
+#tip i{width:12px;height:3px;border-radius:2px;flex:none}
+.notes{margin:16px 0 0;padding-left:18px}
+footer{margin-top:18px;padding-top:12px;border-top:1px solid var(--edge)}
+[hidden]{display:none!important}
+.editbar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;justify-content:flex-end;
+  margin:-22px -24px 16px;padding:10px 24px;background:color-mix(in srgb,var(--page) 88%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--edge)}
+.editbar label.inline,.pagetools label{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--soft)}
+button.primary{background:var(--s0);border-color:var(--s0);color:#fff;font-weight:600}
+button.primary:disabled{opacity:.6;cursor:default}
+.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tools.end{justify-content:flex-end;margin:-6px -6px 0 0}
+.tools select{padding:4px 8px;font-size:12.5px}
+.tools label{display:grid;gap:3px;font-size:12px;color:var(--soft)}
+button.tool{padding:3px 9px;font-size:13px;line-height:1.3;min-width:30px}
+.editable{outline:1px dashed var(--axis);outline-offset:3px;border-radius:4px;cursor:text}
+.editable:focus{outline:2px solid var(--s0)}
+.fname{display:inline-flex;gap:6px;align-items:center}
+.fname button.tool{padding:0 6px;min-width:0;font-size:11px}
+body.editing .box:not(.addbox){border-style:dashed}
+.addbox{border-style:dashed;justify-content:center;box-shadow:none}
+.livebar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:0 0 14px;padding:10px 14px;border:1px solid var(--edge);border-radius:12px;background:var(--card);font-size:13px}
+.livebar .dot{width:8px;height:8px;border-radius:50%;background:#00a35c;box-shadow:0 0 0 3px color-mix(in srgb,#00a35c 25%,transparent);flex:none}
+.livebar .where{flex:1 1 320px;min-width:0;color:var(--soft)} .livebar .where b{color:var(--ink);font-weight:600}
+.livebar .where a{color:inherit}
+.livebar .acts{display:flex;gap:8px;flex-wrap:wrap}
+.livebar .back{color:var(--soft);text-decoration:none;font-weight:600} .livebar .back:hover{color:var(--ink)}
+.livebar .state{font-weight:600}
+.livebar ul{flex-basis:100%;margin:4px 0 0;padding-left:20px;color:var(--soft)}
+.tools.stack{flex-direction:column;align-items:stretch;margin-top:6px}
+.tools.stack select{width:100%}
+@media print{.filters label,.filters button,.head button,.editbar,.tools,.addbox,.livebar .acts,.livebar .back,.tabs,.pagetools{display:none}
+  .box{break-inside:avoid;box-shadow:none}.filters{box-shadow:none}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="topline" aria-hidden="true"></div>
+<main>
+  <div class="editbar" id="editbar" hidden></div>
+  <div class="livebar" id="livebar" hidden></div>
+  <header class="top"><div class="logo" id="logo" hidden><img alt=""></div><div class="titles"><h1 id="title"></h1><div class="soft" id="source"></div></div></header>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Pages" hidden></nav>
+  <div class="pagetools" id="pagetools" hidden></div>
+  <div class="filters" id="filters"></div>
+  <section class="kpis" id="kpis" aria-label="Key figures"></section>
+  <section class="grid" id="charts" aria-label="Charts"></section>
+  <ul class="notes soft" id="notes"></ul>
+  <footer class="soft" id="footer"></footer>
+</main>
+<div id="tip" hidden></div>
+<script type="application/json" id="payload">__PAYLOAD__</script>
+<script>
+"use strict";
+const P = JSON.parse(document.getElementById("payload").textContent);
+/* figures: start (the same as dashboard_data.py) */
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const MAX_COLS = 24, MAX_HEAT = 10, MAX_POINTS = 200, DAY = 864e5;
+const addsUp = agg => agg === "count" || agg === "sum";
+function show(v, unit = "") {
+  if (v == null) return "–";
+  let size = Math.abs(v), suffix = "";
+  if (size >= 1e4) for (const [limit, s] of [[1e12, "T"], [1e9, "B"], [1e6, "M"], [1e3, "K"]])
+    if (size >= limit * 0.99995) { size /= limit; suffix = s; break; }
+  let text = size.toFixed(Number.isInteger(size) ? 0 : suffix || size >= 100 || unit === "%" ? 1 : 2);
+  if (text.includes(".")) text = text.replace(/\.?0+$/, "");
+  text = text.replace(/^\d+/, n => n.replace(/\B(?=(\d{3})+$)/g, ","));
+  const sign = v < 0 && /[1-9]/.test(text) ? "-" : "";
+  return unit === "%" ? `${sign}${text}${suffix}%` : `${sign}${unit}${text}${suffix}`;
+}
+const dayText = d => { const t = new Date(d * DAY); return `${t.getUTCDate()} ${MON[t.getUTCMonth()]} ${t.getUTCFullYear()}`; };
+function grainFor(first, last) {
+  const days = last - first;
+  return days <= 45 ? "day" : days <= 182 ? "week" : days <= 1500 ? "month" : days <= 3700 ? "quarter" : "year";
+}
+function bucket(d, grain) {
+  if (grain === "day") return d;
+  if (grain === "week") return d - (((d + 3) % 7) + 7) % 7;
+  const t = new Date(d * DAY), y = t.getUTCFullYear(), m = t.getUTCMonth();
+  return grain === "month" ? y * 12 + m : grain === "quarter" ? y * 4 + Math.floor(m / 3) : y;
+}
+function bucketText(k, grain) {
+  if (grain === "day" || grain === "week") return dayText(k);
+  if (grain === "month") return `${MON[k % 12]} ${Math.floor(k / 12)}`;
+  return grain === "quarter" ? `Q${k % 4 + 1} ${Math.floor(k / 4)}` : String(k);
+}
+function lastDay(k, grain) {
+  if (grain === "day" || grain === "week") return k + (grain === "week" ? 6 : 0);
+  const months = { month: k + 1, quarter: (k + 1) * 3, year: (k + 1) * 12 }[grain];
+  return Date.UTC(Math.floor(months / 12), months % 12, 1) / DAY - 1;
+}
+function matching(rows, where) {
+  for (const w of where || []) { const v = P.columns[w.column].v, ok = new Set(w.index); rows = rows.filter(i => ok.has(v[i])); }
+  return rows;
+}
+class Acc {
+  constructor() { this.count = this.sum = this.n = 0; this.min = this.max = null; this.seen = new Set(); }
+  add(v, agg) {
+    this.count++;
+    if (v == null || agg === "count") return;
+    if (agg === "distinct") { this.seen.add(v); return; }
+    this.n++; this.sum += v;
+    if (this.min === null || v < this.min) this.min = v;
+    if (this.max === null || v > this.max) this.max = v;
+  }
+  result(agg) {
+    if (agg === "count") return this.count;
+    if (agg === "distinct") return this.seen.size;
+    if (!this.n) return null;
+    return agg === "sum" ? this.sum : agg === "avg" ? this.sum / this.n : agg === "min" ? this.min : this.max;
+  }
+}
+function kpiValue(all, k) {
+  const rows = matching(all, k.where);
+  if (k.agg === "share") return all.length ? 100 * rows.length / all.length : null;
+  if (k.agg === "ratio") {                          // one total as a percentage of another (rows that have both)
+    const a = P.columns[k.column].v, b = P.columns[k.of].v; let top = 0, bottom = 0;
+    for (const i of rows) if (a[i] != null && b[i] != null) { top += a[i]; bottom += b[i]; }
+    return bottom ? 100 * top / bottom : null;
+  }
+  const v = k.column ? P.columns[k.column].v : null, acc = new Acc();
+  for (const i of rows) acc.add(v ? v[i] : null, k.agg);
+  return acc.result(k.agg);
+}
+function niceStep(span, parts = 8) {
+  const raw = span / parts, power = 10 ** Math.floor(Math.log10(raw));
+  return [1, 2, 2.5, 5, 10].map(m => m * power).find(s => s >= raw * 0.999999);
+}
+function histogram(c, rows) {
+  const col = P.columns[c.column], found = rows.map(i => col.v[i]).filter(v => v != null).sort((a, b) => a - b);
+  if (!found.length) return { labels: [], series: [], suffix: "", highlight: "" };
+  const low = found[0], high = found[found.length - 1];
+  let step = high > low ? niceStep(high - low) : 1;
+  if (found.every(Number.isInteger)) step = Math.max(1, Math.ceil(step));
+  const start = Math.floor(low / step), counts = Array(Math.floor(high / step) - start + 1).fill(0);
+  for (const v of found) counts[Math.floor(v / step) - start]++;
+  const mid = Math.floor(found.length / 2), median = found.length % 2 ? found[mid] : (found[mid - 1] + found[mid]) / 2;
+  return { labels: counts.map((_, i) => `${show((start + i) * step, col.unit)} – ${show((start + i + 1) * step, col.unit)}`),
+    series: [{ name: "Number of records", color: 0, values: counts }], suffix: "",
+    highlight: `Half of the records are at or below ${show(median, col.unit)}` };
+}
+function aggregate(all, c) {
+  let rows = matching(all, c.where);
+  if (c.type === "histogram") return histogram(c, rows);
+  const agg = c.agg, dim = P.columns[c.dimension], adds = addsUp(agg), values = c.column ? P.columns[c.column].v : null;
+  const ser = c.series ? P.columns[c.series] : null, dated = dim.kind === "date", every = rows.length;
+  rows = rows.filter(i => dim.v[i] != null);
+  if (!rows.length) return { labels: [], series: [], suffix: "", highlight: "" };
+  let suffix = "", left = [], keys, labels, keyOf = i => dim.v[i];
+  if (dated) {
+    let first = Infinity, last = -Infinity;
+    for (const i of rows) { const d = dim.v[i]; if (d < first) first = d; if (d > last) last = d; }
+    let grain = c.grain;
+    if (grain === "auto" || (last - first) / { day: 1, week: 7, month: 30, quarter: 91, year: 365 }[grain] > MAX_POINTS) grain = grainFor(first, last);
+    keyOf = i => bucket(dim.v[i], grain);
+    keys = [];
+    for (let k = bucket(first, grain), end = bucket(last, grain); k <= end; k += grain === "week" ? 7 : 1) keys.push(k);
+    labels = keys.map(k => bucketText(k, grain));
+    suffix = ` · by ${grain}`;
+    if (grain !== "day" && lastDay(keys[keys.length - 1], grain) - last > 3) suffix += ` · data ends ${dayText(last)}`;
+  }
+  const names = ser ? c.keep.map(i => ser.labels[i]) : [], known = new Map((ser ? c.keep : []).map((k, n) => [k, n]));
+  const whole = new Map(), parts = names.map(() => new Map()), other = new Map();
+  const put = (map, key, v) => { let a = map.get(key); if (!a) map.set(key, a = new Acc()); a.add(v, agg); };
+  for (const i of rows) {
+    const key = keyOf(i), v = values ? values[i] : null;
+    put(whole, key, v);
+    if (ser) put(known.has(ser.v[i]) ? parts[known.get(ser.v[i])] : other, key, v);
+  }
+  if (!dated) {
+    keys = dim.ordered ? dim.labels.map((_, i) => i).filter(i => whole.has(i))
+      : [...whole.keys()].filter(k => whole.get(k).result(agg) !== null).sort((a, b) => whole.get(b).result(agg) - whole.get(a).result(agg));
+    const limit = c.type === "heatmap" ? MAX_HEAT : dim.ordered && c.type !== "bar" ? MAX_COLS : c.top;
+    left = keys.slice(limit); keys = keys.slice(0, limit);
+    if (left.length) suffix += ` · ${dim.ordered ? "first" : "top"} ${keys.length} of ${keys.length + left.length}`;
+    labels = keys.map(k => dim.labels[k]);
+  }
+  if (every > rows.length) suffix += ` · ${(every - rows.length).toLocaleString("en-US")} without ${dim.words} not shown`;
+  const empty = adds ? 0 : null, valueOf = a => { const v = a ? a.result(agg) : null; return v === null ? empty : v; };
+  if (ser) {
+    const series = names.map((name, n) => ({ name, color: n, values: keys.map(k => valueOf(parts[n].get(k))) }));
+    if (other.size) {
+      if (c.type === "stacked") series.push({ name: "Other", color: -1, values: keys.map(k => valueOf(other.get(k))) });
+      else if (ser.labels.length > names.length) suffix += ` · ${names.length} largest of ${ser.labels.length} ${ser.words}`;
+    }
+    return { labels, series, suffix, highlight: "" };
+  }
+  const found = keys.map(k => valueOf(whole.get(k)));
+  let total = null, positive = true, highlight = "";
+  if (adds) { total = 0; for (const a of whole.values()) { const v = a.result(agg) || 0; total += v; if (v < 0) positive = false; } }
+  const real = found.map((v, i) => [v, labels[i]]).filter(p => p[0] !== null);
+  if (real.length > 1) {
+    const best = Math.max(...real.map(p => p[0]));
+    const share = adds && !dated && total > 0 && positive ? ` (${show(100 * best / total, "%")} of the total)` : "";
+    highlight = `Highest: ${real.find(p => p[0] === best)[1]}, ${show(best, c.unit)}${share}`;
+  }
+  const others = !!left.length && adds;
+  if (others) { labels.push(`All others (${left.length})`); found.push(left.reduce((s, k) => s + (whole.get(k).result(agg) || 0), 0)); }
+  return { labels, series: [{ name: c.measure, color: 0, values: found }], suffix, highlight, others };
+}
+/* figures: end */
+
+/* ---- drawing: every name from the data goes in with textContent, never as HTML ---- */
+const $ = id => document.getElementById(id);
+function el(tag, props = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) if (k === "style") Object.assign(e.style, v); else if (k in e) e[k] = v; else e.setAttribute(k, v);
+  e.append(...kids.filter(k => k != null));
+  return e;
+}
+function sv(tag, attrs = {}, text) {
+  const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs)) k === "fill" || k === "stroke" ? e.style[k] = v : e.setAttribute(k, v);
+  if (text != null) e.textContent = text;
+  return e;
+}
+const colour = s => s.color < 0 ? "var(--other)" : `var(--s${s.color % 6})`;
+function icon(name) {                             // dashboard_render.ICONS: paths, circles and rectangles on a 24 grid
+  const svg = sv("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" });
+  for (const [kind, ...a] of P.icons[name] || P.icons.hash || []) {
+    if (kind === "circle") svg.append(sv("circle", { cx: a[0], cy: a[1], r: a[2] }));
+    else if (kind === "rect") svg.append(sv("rect", { x: a[0], y: a[1], width: a[2], height: a[3], rx: a[4] }));
+    else svg.append(sv("path", { d: a[0] }));
+  }
+  return svg;
+}
+const tip = $("tip");
+function tipShow(x, y, title, rows) {
+  tip.replaceChildren(el("div", { className: "soft", textContent: title }),
+    ...rows.map(r => el("div", {}, el("i", { style: { background: r.colour } }), el("b", { textContent: r.value }), el("span", { className: "soft", textContent: r.name }))));
+  tip.hidden = false;
+  const b = tip.getBoundingClientRect();
+  tip.style.left = Math.max(8, x + 14 + b.width > innerWidth ? x - b.width - 14 : x + 14) + "px";
+  tip.style.top = Math.max(8, Math.min(y + 14, innerHeight - b.height - 8)) + "px";
+}
+const tipHide = () => { tip.hidden = true; };
+addEventListener("scroll", tipHide, true);
+function hover(node, title, rows) {
+  node.addEventListener("pointermove", e => tipShow(e.clientX, e.clientY, title, rows));
+  node.addEventListener("pointerleave", tipHide);
+}
+function legend(series, line) {
+  return el("div", { className: "legend" }, ...series.map(s => el("span", {}, el("i", { className: line ? "line" : "", style: { background: colour(s) } }), s.name)));
+}
+function ticks(low, high) {
+  if (high === low) high = low + 1;
+  const step = niceStep(high - low, 4), from = Math.floor(low / step), to = Math.ceil(high / step - 1e-9);
+  return Array.from({ length: to - from + 1 }, (_, i) => (from + i) * step);
+}
+
+/* lines, columns and stacked columns: one shared drawing, with a readout of every series at the nearest position */
+function drawAxes(box, c, r, width) {
+  const line = c.type === "trend", stacked = c.type === "stacked", n = r.labels.length, unit = c.unit;
+  const real = r.series.flatMap(s => s.values).filter(v => v != null);
+  if (!real.length) return empty(box);
+  const tops = stacked ? r.labels.map((_, i) => r.series.reduce((t, s) => t + (s.values[i] || 0), 0)) : real;
+  let low = Math.min(...tops), high = Math.max(...tops);
+  if (!(line && !addsUp(c.agg) && low > high / 2)) { low = Math.min(0, low); high = Math.max(0, high); }   // averages may zoom in
+  const ys = ticks(low, high), y0 = ys[0], y1 = ys[ys.length - 1], yText = ys.map(v => show(v, unit));
+  const H = 260, left = 12 + 6.6 * Math.max(...yText.map(t => t.length)), top = 10, bottom = 30;
+  const y = v => top + (H - top - bottom) * (1 - (v - y0) / (y1 - y0));
+  let right = 10, named = false;
+  if (line && r.series.length > 1) {                                  // names at the line ends when they sit well apart
+    const ends = r.series.map(s => s.values[n - 1]).map(v => v == null ? null : y(v));
+    const sorted = ends.filter(v => v != null).sort((a, b) => a - b);
+    named = sorted.length === r.series.length && sorted.every((v, i) => !i || v - sorted[i - 1] >= 14);
+    if (named) right = Math.min(130, 14 + 6.6 * Math.max(...r.series.map(s => s.name.length)));
+  }
+  const W = Math.max(width, 240), band = (W - left - right) / n, x = i => left + band * (i + .5);
+  const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, height: H, tabindex: 0, role: "img", "aria-label": `${c.title}. ${c.caption}. Use the arrow keys to read the values, or the Table button.` });
+  ys.forEach((v, i) => {
+    svg.append(sv("line", { x1: left, x2: W - right, y1: y(v), y2: y(v), stroke: Math.abs(v) < 1e-9 ? "var(--axis)" : "var(--grid)" }),
+      sv("text", { x: left - 8, y: y(v) + 4, "text-anchor": "end" }, yText[i]));
+  });
+  const every = Math.max(1, Math.ceil((6.6 * Math.max(...r.labels.map(l => Math.min(l.length, 16))) + 12) / band));
+  r.labels.forEach((l, i) => { if (i % every === 0) svg.append(sv("text", { x: x(i), y: H - 8, "text-anchor": "middle" }, l.length > 17 ? l.slice(0, 16) + "…" : l)); });
+  const cross = sv("line", { y1: top, y2: H - bottom, stroke: "var(--axis)", visibility: "hidden" });
+  svg.append(cross);
+  const dots = [];
+  if (line) {
+    for (const s of r.series) {
+      let d = "", area = "", open = null;
+      s.values.forEach((v, i) => {
+        if (v == null) { open = null; return; }
+        d += `${open === null ? "M" : "L"}${x(i)} ${y(v)}`; open = i;
+      });
+      if (r.series.length === 1 && !s.values.includes(null) && y0 <= 0 && y1 >= 0) {   // no fill on an axis that skips zero
+        area = `${d}L${x(n - 1)} ${y(0)}L${x(0)} ${y(0)}Z`;
+        svg.append(sv("path", { d: area, fill: colour(s), "fill-opacity": .1 }));
+      }
+      svg.append(sv("path", { d, fill: "none", stroke: colour(s), "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+      const dot = sv("circle", { r: 4.5, fill: colour(s), stroke: "var(--card)", "stroke-width": 2, visibility: n === 1 ? "visible" : "hidden", cx: x(0), cy: y(s.values[0] ?? y0) });
+      dots.push(dot); svg.append(dot);
+      if (named) svg.append(sv("text", { x: x(n - 1) + 8, y: y(s.values[n - 1]) + 4 }, s.name.length > 17 ? s.name.slice(0, 16) + "…" : s.name));
+    }
+  } else {
+    const thick = Math.min(24, Math.max(2, band - 4));
+    r.labels.forEach((_, i) => {
+      let base = 0;
+      r.series.forEach((s, k) => {
+        const v = s.values[i];
+        if (!v) return;
+        const a = y(stacked ? base : 0), b = y((stacked ? base : 0) + v), topmost = !stacked || r.series.slice(k + 1).every(o => !o.values[i]);
+        base += v;
+        const h = Math.max(1, Math.abs(a - b) - (stacked && !topmost ? 2 : 0)), up = v > 0, x0 = x(i) - thick / 2, q = topmost ? Math.min(4, h, thick / 2) : 0;
+        const yy = up ? a - h : a;
+        svg.append(sv("path", { fill: colour(s), d: up
+          ? `M${x0} ${yy + h}V${yy + q}Q${x0} ${yy} ${x0 + q} ${yy}H${x0 + thick - q}Q${x0 + thick} ${yy} ${x0 + thick} ${yy + q}V${yy + h}Z`
+          : `M${x0} ${yy}V${yy + h - q}Q${x0} ${yy + h} ${x0 + q} ${yy + h}H${x0 + thick - q}Q${x0 + thick} ${yy + h} ${x0 + thick} ${yy + h - q}V${yy}Z` }));
+      });
+    });
+  }
+  let at = -1;
+  const read = (i, cx, cy) => {
+    at = i;
+    cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility", line ? "visible" : "hidden");
+    dots.forEach((dot, k) => { const v = r.series[k].values[i]; dot.setAttribute("visibility", v == null ? "hidden" : "visible"); if (v != null) { dot.setAttribute("cx", x(i)); dot.setAttribute("cy", y(v)); } });
+    tipShow(cx, cy, r.labels[i], r.series.map(s => ({ name: s.name, value: show(s.values[i], unit), colour: colour(s) })));
+  };
+  const leave = () => { tipHide(); cross.setAttribute("visibility", "hidden"); if (n > 1) dots.forEach(d => d.setAttribute("visibility", "hidden")); };
+  svg.addEventListener("pointermove", e => {
+    const b = svg.getBoundingClientRect(), px = (e.clientX - b.left) * W / b.width;
+    read(Math.max(0, Math.min(n - 1, Math.floor((px - left) / band))), e.clientX, e.clientY);
+  });
+  svg.addEventListener("pointerleave", leave);
+  svg.addEventListener("blur", leave);
+  svg.addEventListener("keydown", e => {
+    const move = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!move) return;
+    e.preventDefault();
+    const i = Math.max(0, Math.min(n - 1, at + move)), b = svg.getBoundingClientRect();
+    read(i, b.left + x(i) * b.width / W, b.top + 40);
+  });
+  if (r.series.length > 1) box.append(legend(r.series, line));
+  box.append(svg);
+}
+
+function drawBars(box, c, r) {
+  const totals = r.labels.map((_, i) => r.series.reduce((t, s) => t + (s.values[i] || 0), 0));
+  const low = Math.min(0, ...totals), span = (Math.max(0, ...totals) - low || 1) / .82, zero = -low / span * 100;
+  if (r.series.length > 1) box.append(legend(r.series));
+  const bars = el("div", { className: "bars" });
+  r.labels.forEach((label, i) => {
+    const track = el("div", { className: "track" });
+    let from = zero;
+    r.series.forEach(s => {
+      const v = s.values[i];
+      if (!v) return;
+      const size = Math.abs(v) / span * 100, rest = r.others && i === r.labels.length - 1;
+      track.append(el("i", { className: v < 0 ? "neg" : "", style: { left: (v < 0 ? from - size : from) + "%", width: r.series.length > 1 ? `calc(${size}% - 2px)` : size + "%", minWidth: "1px",
+        background: rest ? "var(--other)" : colour(s) } }));
+      if (v > 0) from += size;
+    });
+    track.append(el("b", { textContent: show(r.series.length > 1 ? totals[i] : r.series[0].values[i], c.unit), style: { left: `calc(${from}% + 6px)` } }));
+    const name = el("div", { className: "name", textContent: label });
+    const rows = r.series.map(s => ({ name: s.name, value: show(s.values[i], c.unit), colour: colour(s) }));
+    hover(name, label, rows); hover(track, label, rows);
+    bars.append(name, track);
+  });
+  box.append(bars);
+}
+
+function drawSplit(box, c, r) {
+  const values = r.series[0].values, total = values.reduce((a, b) => a + b, 0), dim = P.columns[c.dimension];
+  if (!total) return empty(box);
+  const bar = el("div", { className: "split" }), list = el("tbody");
+  r.labels.forEach((label, i) => {
+    if (!values[i]) return;
+    const paint = `var(--s${dim.labels.indexOf(label) % 6})`, share = show(100 * values[i] / total, "%");
+    const part = el("i", { style: { flex: `${values[i]} 1 0`, background: paint } });
+    hover(part, label, [{ name: share + " of the total", value: show(values[i], c.unit), colour: paint }]);
+    bar.append(part);
+    list.append(el("tr", {}, el("th", { scope: "row" }, el("span", { className: "dot", style: { background: paint } }), label),
+      el("td", { textContent: show(values[i], c.unit) }), el("td", { className: "soft", textContent: share })));
+  });
+  box.append(bar, el("table", {}, list));
+}
+
+function drawHeat(box, c, r) {
+  const high = Math.max(...r.series.flatMap(s => s.values.map(v => Math.abs(v || 0)))) || 1;
+  const body = r.labels.map((label, i) => el("tr", {}, el("th", { scope: "row", textContent: label }), ...r.series.map(s => {
+    const v = s.values[i], p = Math.round(Math.abs(v || 0) / high * 100);
+    const td = el("td", { textContent: v == null || v === 0 && addsUp(c.agg) ? "·" : show(v, c.unit), style: { background: `color-mix(in srgb, var(--s0) ${p}%, var(--card))`, color: p > 50 ? "#fff" : "" } });
+    hover(td, `${label} · ${s.name}`, [{ name: c.measure, value: show(v, c.unit), colour: "var(--s0)" }]);
+    return td;
+  })));
+  box.append(el("div", { className: "scroll" }, el("table", { className: "heat" },
+    el("thead", {}, el("tr", {}, el("th"), ...r.series.map(s => el("th", { scope: "col", textContent: s.name, style: { textAlign: "center" } })))), el("tbody", {}, ...body))));
+}
+
+function drawTable(box, c, r) {
+  const exact = v => v == null ? "–" : v.toLocaleString("en-US", { maximumFractionDigits: 2 }) + (c.unit === "%" ? "%" : "");
+  const unit = c.unit && c.unit !== "%" ? ` (${c.unit})` : "";
+  box.append(el("div", { className: "scroll" }, el("table", {},
+    el("thead", {}, el("tr", {}, el("th", { scope: "col", textContent: c.dimensionWords }), ...r.series.map(s => el("th", { scope: "col", textContent: s.name + unit })))),
+    el("tbody", {}, ...r.labels.map((l, i) => el("tr", {}, el("th", { scope: "row", textContent: l }), ...r.series.map(s => el("td", { textContent: exact(s.values[i]) }))))))));
+}
+const empty = box => box.append(el("p", { className: "soft", textContent: "No records match these filters." }));
+
+/* ---- page ---- */
+const state = { choice: {}, from: null, to: null }, asTable = new Set(), ALL = Array.from({ length: P.rows }, (_, i) => i);
+const E = P.edit || null;                        // opened in VIRA to change it (dashboard_live.py); absent in the downloaded file
+const KIND = { bar: "Bar", column: "Column", trend: "Line", split: "Doughnut", stacked: "Stacked", heatmap: "Matrix", histogram: "Histogram" };
+let editing = false, cards = [];
+const items = E ? P.charts.map((_, i) => ({ raw: E.raw.charts[i], variants: E.variants[i], raws: E.rawVariants[i] })) : [];
+function arrange() {                              // as dashboard_render.arrange: each chart's width in sixths of a row, page by page
+  const cols = { two: 2, three: 3, one: 1 }[P.layout] || 2;
+  for (const page of new Set(P.charts.map(c => c.page || 0))) {
+    const group = P.charts.filter(c => (c.page || 0) === page);
+    group.forEach(c => { c.wide = cols === 1 || c.size === "wide"; });
+    const free = group.filter(c => !c.wide);
+    if (cols > 1 && free.length % cols && !group.some(c => c.size)) {
+      const overTime = free.find(c => c.dimension && P.columns[c.dimension] && P.columns[c.dimension].kind === "date");
+      if (overTime) overTime.wide = true;
+    }
+    let run = [];
+    const close = () => { run.forEach(c => { c.span = Math.floor(6 / run.length); }); run = []; };
+    for (const c of group) {
+      if (c.wide) { close(); c.span = 6; }
+      else { run.push(c); if (run.length === cols) close(); }
+    }
+    close();
+    group.forEach(c => { c.wide = c.span === 6; });
+  }
+}
+let pageAt = Math.max(0, Math.min(+(sessionStorage.getItem("vira-dash-page:" + location.pathname) || 0) || 0, (P.pages || [0]).length - 1));
+function goPage(i) {
+  pageAt = i;
+  try { sessionStorage.setItem("vira-dash-page:" + location.pathname, String(i)); } catch { /* private window */ }
+  buildTabs(); buildCards(); draw();
+}
+function buildTabs() {
+  const nav = $("tabs"), tools = $("pagetools");
+  nav.hidden = P.pages.length < 2 && !editing; tools.hidden = !editing;
+  nav.replaceChildren(...P.pages.map((name, i) => {
+    const b = el("button", { type: "button", className: "tab", role: "tab", textContent: name, onclick: () => goPage(i) });
+    b.setAttribute("aria-selected", String(i === pageAt)); b.tabIndex = i === pageAt ? 0 : -1;
+    b.addEventListener("keydown", e => {
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (!step) return;
+      e.preventDefault(); const next = (pageAt + step + P.pages.length) % P.pages.length; goPage(next); nav.children[next].focus();
+    });
+    return b;
+  }));
+  if (!editing) return;
+  if (P.pages.length < E.maxPages) nav.append(el("button", { type: "button", className: "tab add", textContent: "+ Add page", onclick: () => {
+    P.pages.push(`Page ${P.pages.length + 1}`); goPage(P.pages.length - 1); } }));
+  const name = el("input", { type: "text", value: P.pages[pageAt], maxLength: 30 });
+  name.oninput = () => { const t = name.value.replace(/\s+/g, " ").trim(); if (t) { P.pages[pageAt] = t; nav.children[pageAt].textContent = t; } };
+  const bits = [el("label", {}, "Page name", name)];
+  if (P.pages.length > 1) bits.push(el("button", { type: "button", className: "ghost", textContent: "Remove this page", onclick: () => {
+    const to = pageAt ? pageAt - 1 : 0;                 // its charts move to the page before (or the first)
+    P.charts.forEach((c, n) => { let pg = c.page || 0; pg = pg === pageAt ? to : pg > pageAt ? pg - 1 : pg; c.page = pg; items[n].raw.page = pg; });
+    P.pages.splice(pageAt, 1); arrange(); goPage(Math.max(0, Math.min(to, P.pages.length - 1)));
+  } }));
+  bits.push(el("span", { textContent: "Key figures and filters show on every page." }));
+  tools.replaceChildren(...bits);
+}
+// two charts that show the same thing: the rebuilt dashboard keeps only the first (dashboard_data._signature)
+const sig = r => JSON.stringify(["type", "agg", "column", "of", "dimension", "series", "where"].map(k => r[k] ?? null));
+function twin(raw, skip) { const n = items.findIndex((it, i) => i !== skip && sig(it.raw) === sig(raw)); return n < 0 ? null : P.charts[n]; }
+function tool(text, label, onclick) { const b = el("button", { type: "button", className: "tool", textContent: text, onclick }); b.setAttribute("aria-label", label); return b; }
+function editable(node, onchange) {
+  node.contentEditable = "plaintext-only"; node.classList.add("editable"); node.spellcheck = true;
+  node.addEventListener("input", () => onchange(node.textContent.replace(/\s+/g, " ").trim().slice(0, 90)));
+  node.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); node.blur(); } });
+}
+function move(n, by) {                            // to the next chart on the same page
+  let m = n + by;
+  while (m >= 0 && m < P.charts.length && (P.charts[m].page || 0) !== (P.charts[n].page || 0)) m += by;
+  if (m < 0 || m >= P.charts.length) return;
+  [P.charts[n], P.charts[m]] = [P.charts[m], P.charts[n]]; [items[n], items[m]] = [items[m], items[n]];
+  arrange(); buildCards(); draw();
+}
+function chartTools(c, n) {
+  const it = items[n], dim = c.dimension ? P.columns[c.dimension] : null;
+  const type = el("select", {}, ...Object.keys(it.variants).map(t => el("option", { value: t, textContent: KIND[t] || t, selected: t === c.type })));
+  type.setAttribute("aria-label", "Chart type");
+  type.onchange = () => {
+    const title = c.title, next = JSON.parse(JSON.stringify(it.variants[type.value]));
+    next.title = title; next.page = c.page || 0; if (c.size) next.size = c.size; else delete next.size;
+    P.charts[n] = next;
+    it.raw = { ...it.raws[type.value], title, page: next.page }; if (c.size) it.raw.size = c.size; else delete it.raw.size;
+    arrange(); buildCards(); draw();
+  };
+  const bits = [type];
+  if ((c.type === "bar" || c.type === "column") && dim && dim.kind !== "date") {
+    const top = el("select", {}, ...E.tops.map(t => el("option", { value: t, textContent: `Top ${t}`, selected: t === (c.top || 10) })));
+    top.setAttribute("aria-label", "How many to show");
+    top.onchange = () => { c.top = +top.value; it.raw.top = +top.value; draw(); };
+    bits.push(top);
+  }
+  const size = el("select", {}, ...[["", "Auto width"], ["wide", "Full row"], ["normal", "Not full row"]].map(([v, t]) => el("option", { value: v, textContent: t, selected: (c.size || "") === v })));
+  size.setAttribute("aria-label", "Width");
+  size.onchange = () => { if (size.value) { c.size = it.raw.size = size.value; } else { delete c.size; delete it.raw.size; } arrange(); buildCards(); draw(); };
+  if (P.layout !== "one") bits.push(size);
+  if (P.pages.length > 1) {
+    const page = el("select", {}, ...P.pages.map((name, i) => el("option", { value: i, textContent: `Page: ${name}`, selected: i === (c.page || 0) })));
+    page.setAttribute("aria-label", "Move to page");
+    page.onchange = () => { c.page = it.raw.page = +page.value; arrange(); buildCards(); draw(); };
+    bits.push(page);
+  }
+  bits.push(tool("↑", "Move up", () => move(n, -1)), tool("↓", "Move down", () => move(n, 1)),
+            tool("✕", "Remove this chart", () => { P.charts.splice(n, 1); items.splice(n, 1); arrange(); buildCards(); draw(); }));
+  return el("div", { className: "tools" }, ...bits);
+}
+function addChartBox() {
+  const measure = el("select", {}, ...E.measures.map(m => el("option", { value: m.value, textContent: m.label })));
+  const by = el("select", {}, ...E.dims.map(d => el("option", { value: d.value, textContent: d.label })));
+  const said = el("div", { className: "soft", role: "status" });
+  const add = el("button", { type: "button", className: "primary", textContent: "Add chart" });
+  add.onclick = async () => {
+    const [agg, column] = measure.value.split(/\|(.*)/s);
+    add.disabled = true; said.textContent = "";
+    try {
+      const r = await fetch(E.checkUrl, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+                                          body: JSON.stringify({ agg, column: column || null, dimension: by.value }) });
+      const out = await r.json();
+      if (!r.ok) throw new Error(out.error || "That chart couldn't be added.");
+      const same = twin(out.raw, -1);
+      if (same) throw new Error(`“${same.title}” already shows this. Choose something else.`);
+      out.chart.page = out.raw.page = pageAt;          // on the page being looked at
+      P.charts.push(out.chart); items.push({ raw: out.raw, variants: out.variants, raws: out.raws });
+      arrange(); buildCards(); draw();
+    } catch (e) { said.textContent = e.message; add.disabled = false; }
+  };
+  measure.setAttribute("aria-label", "What the new chart shows"); by.setAttribute("aria-label", "What to show it by");
+  return el("figure", { className: "box addbox" }, el("h2", { textContent: "Add a chart" }),
+    el("div", { className: "tools" }, el("label", {}, "Showing", measure), el("label", {}, "By", by), add), said);
+}
+let kpiBox = null;                                // "Add a key figure": kept while editing, so its choices survive redraws
+function addKpiBox() {
+  const measure = el("select", {}, ...E.kpiOptions.map(m => el("option", { value: m.value, textContent: m.label })));
+  const whereCol = el("select", {}, el("option", { value: "", textContent: "All records" }),
+                      ...E.filterOptions.filter(f => P.columns[f.value] && P.columns[f.value].labels).map(f => el("option", { value: f.value, textContent: f.label })));
+  const whereVal = el("select", { hidden: true });
+  const said = el("div", { className: "soft", role: "status" });
+  const add = el("button", { type: "button", className: "primary", textContent: "Add" });
+  whereCol.onchange = () => {
+    const col = P.columns[whereCol.value];
+    whereVal.replaceChildren(...(col ? col.labels.map(l => el("option", { value: l, textContent: l })) : []));
+    whereVal.hidden = !col;
+  };
+  add.onclick = async () => {
+    add.disabled = true; said.textContent = "";
+    try {
+      const r = await fetch(E.kpiUrl, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ measure: measure.value, where: whereCol.value ? { column: whereCol.value, value: whereVal.value } : null }) });
+      const out = await r.json();
+      if (!r.ok) throw new Error(out.error || "That key figure couldn't be added.");
+      if (E.raw.kpis.some(k => sig(k) === sig(out.raw))) throw new Error("You already have that key figure.");
+      P.kpis.push(out.kpi); E.raw.kpis.push(out.raw); draw();
+    } catch (e) { said.textContent = e.message; }
+    add.disabled = false;
+  };
+  measure.setAttribute("aria-label", "What the new key figure shows");
+  whereCol.setAttribute("aria-label", "Only some records"); whereVal.setAttribute("aria-label", "Which records");
+  return el("div", { className: "box kpi addbox" }, el("div", { className: "soft", textContent: "Add a key figure" }),
+    el("div", { className: "tools stack" }, measure, el("label", {}, "Only", whereCol), whereVal, add), said);
+}
+function buildCards() {
+  asTable.clear();
+  $("charts").replaceChildren();
+  cards = P.charts.flatMap((c, n) => (c.page || 0) !== pageAt ? [] : [c]).map(c => {
+    const n = P.charts.indexOf(c);
+    const caption = el("div", { className: "soft" }), plot = el("div", { className: "plot" }), mark = el("div", { className: "mark" });
+    const button = el("button", { type: "button", className: "ghost", textContent: "Table", "aria-pressed": "false" });
+    button.setAttribute("aria-label", `Show ${c.title} as a table`);
+    button.onclick = () => { asTable.has(n) ? asTable.delete(n) : asTable.add(n); button.textContent = asTable.has(n) ? "Chart" : "Table"; button.setAttribute("aria-pressed", asTable.has(n)); draw(); };
+    const h2 = el("h2", { textContent: c.title });
+    if (editing) editable(h2, text => { if (text) { c.title = text; items[n].raw.title = text; } });
+    const figure = el("figure", { className: "box", style: { gridColumn: `span ${c.span || 3}` } }, el("div", { className: "head" }, el("div", {}, h2, caption), button), plot, mark);
+    if (editing) figure.prepend(chartTools(c, n));
+    $("charts").append(figure);
+    return { c, n, caption, plot, mark };
+  });
+  if (editing && P.charts.length < E.maxCharts && E.dims.length) {
+    const add = addChartBox(), shown = cards.length, cols = { two: 2, three: 3, one: 1 }[P.layout] || 2;
+    add.style.gridColumn = `span ${cols === 1 ? 6 : 6 / cols}`;
+    $("charts").append(add);
+    if (!shown) add.style.gridColumn = "1 / -1";
+  }
+}
+function selected() {
+  let rows = ALL;
+  for (const [name, value] of Object.entries(state.choice)) { const v = P.columns[name].v; rows = rows.filter(i => v[i] === value); }
+  if (P.date && (state.from !== null || state.to !== null)) {
+    const v = P.columns[P.date].v;
+    rows = rows.filter(i => v[i] != null && (state.from === null || v[i] >= state.from) && (state.to === null || v[i] <= state.to));
+  }
+  return rows;
+}
+function draw() {
+  tipHide();
+  const rows = selected(), number = n => n.toLocaleString("en-US");
+  $("count").textContent = rows.length === P.rows ? `${number(P.rows)} records` : `${number(rows.length)} of ${number(P.rows)} records`;
+  $("kpis").replaceChildren(...P.kpis.map((k, i) => {
+    const v = kpiValue(rows, k), label = el("div", { className: "name", textContent: k.label }), tint = `var(--s${i % 4})`;
+    const badge = el("span", { className: "ic", style: { color: tint, background: `color-mix(in srgb, ${tint} 13%, transparent)` } }, icon(k.icon));
+    const box = el("div", { className: "box kpi" }, el("div", { className: "top" }, badge, label),
+      el("b", { textContent: show(v, k.unit), title: v == null ? "" : v.toLocaleString("en-US", { maximumFractionDigits: 2 }) }),
+      k.caption.toLowerCase() === k.label.toLowerCase() ? null : el("div", { className: "cap", textContent: k.caption }));
+    if (editing) {
+      editable(label, text => { if (text) { k.label = text; E.raw.kpis[i].label = text; } });
+      box.prepend(el("div", { className: "tools end" }, tool("✕", `Remove ${k.label}`, () => { P.kpis.splice(i, 1); E.raw.kpis.splice(i, 1); draw(); })));
+    }
+    return box;
+  }));
+  if (editing && P.kpis.length < E.maxKpis) $("kpis").append(kpiBox || (kpiBox = addKpiBox()));
+  for (const { c, n, caption, plot, mark } of cards) {
+    const r = aggregate(rows, c);
+    const about = c.caption + r.suffix;                        // not the title again when it already says it
+    caption.textContent = about.toLowerCase().startsWith(c.title.toLowerCase()) ? about.slice(c.title.length).replace(/^ · /, "") : about;
+    mark.textContent = r.highlight || ""; mark.hidden = !r.highlight;
+    plot.replaceChildren();
+    if (!r.labels.length) empty(plot);
+    else if (asTable.has(n)) drawTable(plot, c, r);
+    else if (c.type === "heatmap") drawHeat(plot, c, r);
+    else if (c.type === "split") drawSplit(plot, c, r);
+    else if (c.type === "bar" || c.type === "stacked" && P.columns[c.dimension].kind !== "date" && !P.columns[c.dimension].ordered) drawBars(plot, c, r);
+    else drawAxes(plot, c, r, plot.clientWidth);
+  }
+}
+function buildFilters() {
+  const bar = $("filters"), reset = [];
+  bar.replaceChildren();
+  for (const name of Object.keys(state.choice)) if (!P.filters.includes(name)) delete state.choice[name];
+  if (P.date) {
+    const v = P.columns[P.date].v.filter(d => d != null), min = v.reduce((a, b) => Math.min(a, b)), max = v.reduce((a, b) => Math.max(a, b));
+    const iso = d => new Date(d * DAY).toISOString().slice(0, 10), y0 = new Date(min * DAY).getUTCFullYear(), y1 = new Date(max * DAY).getUTCFullYear();
+    const presets = [["All dates", null, null]];
+    for (const [text, days] of [["Last 30 days of data", 30], ["Last 90 days of data", 90], ["Last 12 months of data", 365]]) if (max - min > days) presets.push([text, max - days + 1, max]);
+    if (y1 > y0) for (let y = y1; y >= Math.max(y0, y1 - 9); y--) presets.push([String(y), Date.UTC(y, 0, 1) / DAY, Date.UTC(y, 11, 31) / DAY]);
+    const pick = el("select", {}, ...presets.map((p, i) => el("option", { value: i, textContent: p[0] })), el("option", { value: "custom", textContent: "Choose dates…" }));
+    const [from, to] = [min, max].map(d => el("input", { type: "date", value: iso(d), min: iso(min), max: iso(max) }));
+    const range = [el("label", { hidden: true }, "From", from), el("label", { hidden: true }, "To", to)];
+    const day = input => input.value ? Date.parse(input.value) / DAY : null;
+    const change = () => {
+      const custom = pick.value === "custom";
+      range.forEach(l => { l.hidden = !custom; });
+      [state.from, state.to] = custom ? [day(from), day(to)] : presets[pick.value].slice(1);
+      draw();
+    };
+    pick.onchange = from.onchange = to.onchange = change;
+    bar.append(el("label", {}, P.columns[P.date].words, pick), ...range);
+    reset.push(() => { pick.value = 0; range.forEach(l => { l.hidden = true; }); state.from = state.to = null; });
+  }
+  for (const name of P.filters) {
+    const pick = el("select", {}, el("option", { value: "", textContent: "All" }), ...P.columns[name].labels.map((l, i) => el("option", { value: i, textContent: l, selected: state.choice[name] === i })));
+    pick.onchange = () => { if (pick.value === "") delete state.choice[name]; else state.choice[name] = +pick.value; draw(); };
+    const label = el("label", {}, editing ? el("span", { className: "fname" }, P.columns[name].words,
+      tool("✕", `Remove the ${P.columns[name].words} filter`, e => { e.preventDefault(); P.filters = P.filters.filter(f => f !== name); buildFilters(); draw(); })) : P.columns[name].words, pick);
+    bar.append(label);
+    reset.push(() => { pick.value = ""; delete state.choice[name]; });
+  }
+  if (editing && P.filters.length < E.maxFilters) {
+    const free = E.filterOptions.filter(f => !P.filters.includes(f.value) && P.columns[f.value]);
+    if (free.length) {
+      const add = el("select", {}, el("option", { value: "", textContent: "Add a filter…" }), ...free.map(f => el("option", { value: f.value, textContent: f.label })));
+      add.setAttribute("aria-label", "Add a filter");
+      add.onchange = () => { if (add.value) { P.filters.push(add.value); buildFilters(); draw(); } };
+      bar.append(el("label", { className: "addfilter" }, "New filter", add));
+    }
+  }
+  if (reset.length) bar.append(el("button", { type: "button", className: "ghost", textContent: "Reset", onclick: () => { reset.forEach(f => f()); draw(); } }));
+  bar.append(el("span", { id: "count", className: "soft", role: "status" }));
+}
+function applyTheme(name) {                       // the colour theme: the light set and the dark-screen set, at once
+  const t = E.themes[name]; if (!t) return;
+  E.theme = name;
+  let tag = $("themeVars"); if (!tag) { tag = el("style", { id: "themeVars" }); document.head.append(tag); }
+  const vars = set => set.map((c, i) => `--s${i}:${c}`).join(";");
+  tag.textContent = `:root{${vars(t.light)}}@media (prefers-color-scheme:dark){:root{${vars(t.dark)}}}`;
+}
+function buildEditBar() {
+  const bar = $("editbar"), said = el("span", { className: "soft", role: "status", id: "saved" });
+  bar.hidden = false; bar.replaceChildren();
+  if (E.saved) { bar.append(el("span", { className: "soft", textContent: E.live ? "Saved." : "Saved. The updated dashboard, with its PDF, is in your chat." })); return; }
+  if (!editing) { bar.append(el("button", { type: "button", className: "primary", textContent: "Edit dashboard", onclick: () => setEditing(true) }), said); return; }
+  const theme = el("select", {}, ...Object.entries(E.themes).map(([k, t]) => el("option", { value: k, textContent: t.name, selected: k === E.theme })));
+  theme.onchange = () => applyTheme(theme.value);
+  const layout = el("select", {}, ...E.layouts.map(([k, t]) => el("option", { value: k, textContent: t, selected: k === P.layout })));
+  layout.onchange = () => { P.layout = layout.value; arrange(); buildCards(); draw(); };
+  const save = el("button", { type: "button", className: "primary", textContent: "Save changes" });
+  save.onclick = async () => {
+    if (!P.charts.length && !P.kpis.length) { said.textContent = "Keep at least one chart or key figure."; return; }
+    const dup = items.findIndex((it, i) => twin(it.raw, i) && items.findIndex(x => sig(x.raw) === sig(it.raw)) < i);
+    if (dup >= 0) { said.textContent = `“${P.charts[dup].title}” shows the same as “${twin(items[dup].raw, dup).title}”. Change its type or remove one.`; return; }
+    save.disabled = true; said.textContent = "Saving…";
+    try {
+      const used = [...new Set(P.charts.map(c => c.page || 0))].sort((a, b) => a - b);   // pages left empty are dropped
+      const plan = { title: P.title, theme: E.theme, layout: P.layout, pages: used.map(i => P.pages[i]), filters: P.filters, kpis: E.raw.kpis,
+                     charts: items.map((it, i) => ({ ...it.raw, page: used.indexOf(P.charts[i].page || 0) })) };
+      if (!used.length) plan.pages = [P.pages[0]];
+      const r = await fetch(E.saveUrl, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+                                         body: JSON.stringify({ v: E.version, plan }) });
+      const out = await r.json();
+      if (!r.ok) throw new Error(out.error || "The changes couldn't be saved.");
+      E.saved = true; setEditing(false);
+      if (E.live) setTimeout(() => location.replace(location.pathname), 700);      // a live dashboard: shown again, saved
+      else if (window.parent !== window) setTimeout(() => window.parent.postMessage({ type: "vira-close" }, location.origin), 1800);
+    } catch (e) { said.textContent = e.message; save.disabled = false; }
+  };
+  bar.append(el("label", { className: "inline" }, "Layout", layout), el("label", { className: "inline" }, "Colours", theme), save,
+             el("button", { type: "button", textContent: "Cancel", onclick: () => location.reload() }), said);
+}
+/* ---- a live dashboard (live_dashboards.py): where the data is, and checking whether it changed while the page is open ---- */
+const L = P.live || null;
+function when(iso) {
+  const d = iso ? new Date(iso) : null; if (!d || isNaN(d)) return "";
+  const time = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), today = new Date();
+  if (d.toDateString() === today.toDateString()) return `today at ${time}`;
+  const y = new Date(today); y.setDate(today.getDate() - 1);
+  if (d.toDateString() === y.toDateString()) return `yesterday at ${time}`;
+  return d.toLocaleDateString([], { day: "numeric", month: "short", year: d.getFullYear() === today.getFullYear() ? undefined : "numeric" }) + ` at ${time}`;
+}
+let liveState = null, lastCheck = Date.now(), pending = false;
+function buildLiveBar() {
+  const bar = $("livebar"); bar.hidden = false;
+  const name = L.sourceUrl ? el("a", { href: L.sourceUrl, target: "_blank", rel: "noopener", textContent: L.source }) : el("b", { textContent: L.source });
+  const changed = L.changed ? ` · changed ${when(L.changed)}${L.by ? " by " + L.by : ""}` : "";
+  liveState = el("span", { className: "state", role: "status", textContent: `Checked ${when(L.checked)}` });
+  const where = el("span", { className: "where" }, "Live from ", name, ` (${L.kind})${changed} · `, liveState);
+  const refresh = el("button", { type: "button", textContent: "Refresh", onclick: () => { refresh.disabled = true; liveState.textContent = "Reading the data again…"; location.replace(location.pathname + "?refresh=1"); } });
+  refresh.setAttribute("aria-label", "Read the data again now");
+  bar.append(el("a", { href: L.listUrl, className: "back", textContent: "← Live dashboards" }), el("span", { className: "dot", title: "Live" }), where,
+             el("span", { className: "acts" }, refresh, el("button", { type: "button", textContent: "Download PDF", onclick: () => { location.href = L.pdfUrl; } })));
+  if (L.notes && L.notes.length) bar.append(el("ul", {}, ...L.notes.map(n => el("li", { textContent: n }))));
+  setInterval(() => { if (document.visibilityState === "visible" && Date.now() - lastCheck >= L.every * 1000) checkLive(); }, 15000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && Date.now() - lastCheck >= L.every * 1000) checkLive(); });
+}
+async function checkLive() {
+  if (pending) return; pending = true; lastCheck = Date.now();
+  try {
+    const r = await fetch(`${L.checkUrl}?stamp=${encodeURIComponent(L.stamp)}`, { credentials: "same-origin" });
+    const out = await r.json();
+    if (out.error) liveState.textContent = out.error;
+    else if (out.changed && editing) liveState.textContent = "New data is available: save or cancel your changes to see it.";
+    else if (out.changed) { liveState.textContent = "New data found. Updating…"; location.replace(location.pathname); }
+    else liveState.textContent = `Checked ${when(out.checked)}`;
+  } catch { liveState.textContent = "Couldn't check for new data just now."; }
+  pending = false;
+}
+function setEditing(on) {
+  editing = on; kpiBox = null;
+  document.body.classList.toggle("editing", on);
+  const h1 = $("title");
+  if (on) editable(h1, text => { if (text) P.title = text; });
+  else { h1.contentEditable = "false"; h1.classList.remove("editable"); }
+  buildEditBar(); buildTabs(); buildFilters(); buildCards(); draw();
+}
+$("title").textContent = P.title;
+$("source").textContent = P.source;
+if (P.logo) { const img = $("logo").querySelector("img"); img.src = P.logo; img.alt = `${P.logoName} logo`; $("logo").hidden = false; }
+P.layout = P.layout || "two"; P.pages = P.pages && P.pages.length ? P.pages : ["Overview"];
+arrange();
+buildTabs();
+$("footer").textContent = P.footer;
+$("notes").append(...P.notes.map(n => el("li", { textContent: n })));
+if (E) buildEditBar();
+if (P.live) buildLiveBar();
+buildFilters();
+buildCards();
+draw();
+let width = innerWidth, timer;
+addEventListener("resize", () => { if (innerWidth !== width) { width = innerWidth; clearTimeout(timer); timer = setTimeout(draw, 120); } });
+</script>
+</body>
+</html>
